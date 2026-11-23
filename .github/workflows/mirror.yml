@@ -1,0 +1,29 @@
+# Copies every branch and tag to the Epitech repository named by the
+# MIRROR_REPO variable, with the MIRROR_TOKEN secret, on each push.
+
+name: Mirror
+
+on:
+  push:
+  delete:
+  workflow_dispatch:
+
+concurrency: mirror
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    if: vars.MIRROR_REPO != ''
+    runs-on: ubuntu-slim
+    steps:
+      - env:
+          SOURCE_TOKEN: ${{ github.token }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          MIRROR_REPO: ${{ vars.MIRROR_REPO }}
+        run: |
+          git clone --mirror "https://x-access-token:${SOURCE_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+          git -C repo push --prune \
+            "https://x-access-token:${MIRROR_TOKEN}@github.com/${MIRROR_REPO}.git" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# Editors
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+\#*\#
+.#*
+*.sublime-workspace
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+
+# Logs and temporary files
+*.log
+*.tmp
