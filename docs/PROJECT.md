@@ -115,7 +115,15 @@ English and French on both clients with i18next and react-i18next, and expo-loca
 
 ### Method and tools
 
-Kanban on the [Area GitHub project](https://github.com/users/maty-millien/projects/16), with a limit of tasks in progress per person and a weekly sync. The three milestones are the deadlines.
+The [Area GitHub project](https://github.com/users/maty-millien/projects/16) in its timeline view. Each task is an issue with an assignee, a start date, an end date and its dependencies as GitHub's native issue relationships ("blocked by", "blocking"), which is the scheduled and assigned task breakdown Plan asks for. Each milestone's work is planned to end a few days before its deadline (Plan by 11-29 for 12-02, MVP by 12-16 for 12-20, Final by 01-12 for 01-17), so a slipped task eats into the margin rather than the deadline. A weekly sync moves dates that slip.
+
+To keep anyone from waiting on someone else, we build in this order:
+
+1. The contract first: routes, types and the `about.json` format are merged in the first days, returning fake data if needed. Through Eden, the app gets the real types and its screens can be built while the logic behind them is written.
+2. Docker Compose and CI in the first week, even nearly empty, since everyone depends on them.
+3. One workflow running end to end early, Timer to a Discord post with no condition, so the engine, hooks, database and deployment are connected before anyone builds on them.
+
+Then the four of us work in parallel. The engine is tested with Timer, Weather and iCal, which need no OAuth, while the OAuth connections are written. With AI coding tools, an issue can be a whole slice that works on its own, like a service with its Actions, REActions and tests, or the builder screen with its routes, and its pull request ships it complete. Anyone blocked for more than a day says so on Discord instead of waiting for the sync.
 
 ### Architecture question per member
 
