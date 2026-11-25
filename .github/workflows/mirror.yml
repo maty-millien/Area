@@ -1,6 +1,3 @@
-# Copies every branch and tag to the Epitech repository named by the
-# MIRROR_REPO variable, with the MIRROR_TOKEN secret, on each push.
-
 name: Mirror
 
 on:
