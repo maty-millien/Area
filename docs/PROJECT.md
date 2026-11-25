@@ -30,23 +30,23 @@ Options: student life (Epitech intranet, mail, Teams, calendar, GitHub), develop
 
 Which 5+ services, which 3+ use OAuth2, and which 10+ Actions and REActions? Each one should serve a workflow we actually want, not the count.
 
-**Decision:** 9 services, 5 of them through OAuth2, with 11 Actions and 6 REActions (17, for a minimum of 10). Discord goes through OAuth2 with the `webhook.incoming` scope, where the user picks a channel during consent, instead of a pasted webhook URL: it brings OAuth2 services to 5 of 9, and the subject requires at least half.
+**Decision:** 7 services with 10 Actions and 4 REActions (14, for a minimum of 10), kept small on purpose. The subject says each service offers at least two components, so every service has two, and no evaluator can discard one for having a single component. Gmail and Calendar share one Google consent, so an evaluator may count them as one service: we count them that way, which gives 3 OAuth2 services (Google, GitHub, Discord) out of 6, exactly the half the subject requires. If an evaluator also refuses Timer as a service, 3 of 5 remain. Discord goes through OAuth2 with the `bot` scope: the user adds our bot to their server during consent, and the bot both reads new messages (by polling the channel, with the Message Content intent, which needs no review under 100 servers) and posts. A webhook could only post.
 
 | Service | OAuth2 | Actions | REActions | Use case |
 |---|---|---|---|---|
 | Gmail | Google | New mail matching a search | Send a mail | Forward school mails, mail the team |
 | Google Calendar | Google | Event starts within N minutes | Create an event | Block time to fix or prepare |
-| Google Drive | Google | New file in a folder | Upload a file | Save attachments and reports |
-| GitHub | GitHub | New issue, new pull request, workflow run failed | Create an issue, comment on an issue | Follow our own repositories |
-| Discord | Discord | | Post a message in a channel | Team notifications |
+| GitHub | GitHub | Workflow run failed | Create an issue | Follow our own repositories |
+| Discord | Discord | New message in a channel | Post a message in a channel | Team notifications, commands from the team channel |
 | Timer | No | Every day at a time, every N minutes | | Scheduled workflows, reliable demo trigger |
-| iCal feed | No | Event starts within N minutes | | Epitech planning from its .ics URL |
-| RSS | No | New item in a feed | | News, release notes |
-| Weather | No | Rain forecast tomorrow (Open-Meteo) | | Daily personal reminders |
+| iCal feed | No | Event starts within N minutes, new event added | | Epitech planning from its .ics URL, alert when a defense is added |
+| Weather | No | Rain forecast tomorrow, temperature below a threshold tomorrow (Open-Meteo, no key) | | Daily personal reminders |
+
+We dropped Google Drive, Notion, RSS and the extra GitHub Actions and REActions to keep the work small. Any of them can come back later if a workflow needs it.
 
 Demo workflow with 4 reactions: a GitHub workflow run fails. If the branch is `main`, the workflow creates an issue with the run link, posts in the team's Discord channel, mails the commit author, and blocks one hour in their calendar the next morning. On any other branch, it only posts in Discord.
 
-Known limit: while our Google app stays in testing mode, Google lets at most 100 declared test users in and expires refresh tokens after 7 days, which stops Google hooks for that user. Gmail and Drive read scopes are restricted, so leaving testing mode would need a security review we won't do. We reconnect Google accounts before each demo and document it.
+Known limit: while our Google app stays in testing mode, Google lets at most 100 declared test users in and expires refresh tokens after 7 days, which stops Google hooks for that user. The Gmail read scope is restricted, so leaving testing mode would need a security review we won't do. We reconnect Google accounts before each demo and document it.
 
 ### Additional features
 
@@ -89,7 +89,7 @@ Hosts the builder, so it carries most of the UI work. Must meet WCAG AA and supp
 
 Options: React (Vite), Vue, Svelte. Builder form: canvas (React Flow), list of steps, form wizard.
 
-**Decision:** The web build of the Expo app, with the builder as a React Flow canvas isolated in a `.web.tsx` file. One codebase keeps both clients at the same features, since the subject counts the less complete one. Accepted cost: react-native-web produces less semantic HTML, so the WCAG AA audit will need more fixes.
+**Decision:** The web build of the Expo app. The builder is a list of steps made of plain React Native components: the trigger, then the reactions stacked below it, and a condition opening two side-by-side columns. It matches the model (linear chain, one condition, branches that never merge), works with a keyboard, and needs no web-only library. We dropped the React Flow canvas: it is a DOM library that doesn't run in React Native, so it would need a separate web-only component, and a canvas is hard to make keyboard accessible. One codebase keeps both clients at the same features, since the subject counts the less complete one. Accepted cost: react-native-web produces less semantic HTML, so the WCAG AA audit will need more fixes.
 
 ### Mobile client
 
@@ -107,7 +107,7 @@ Local accounts with email confirmation, plus OIDC login. Which OIDC provider, ho
 
 Options for OIDC: Google, GitHub (OAuth2 only, not OIDC), Microsoft. Session format: JWT or server sessions.
 
-**Decision:** Google for OIDC, because it is a real OIDC provider and the same Google account can grant OAuth2 access to Gmail, Drive and Calendar. Accounts, email confirmation, Google login and sessions use Better Auth, which has Elysia and Expo integrations, instead of writing them ourselves. Sessions are stored in PostgreSQL: a cookie on the web, a token in SecureStore on mobile. Accepted cost: Better Auth imposes its own tables, and we must be able to explain at the defense what it does for us. Service OAuth2 tokens (GitHub, Discord, Google scopes) are encrypted with AES-256-GCM before they reach the database, with the key in an environment variable on the VM. A database dump alone reveals no token, and GCM rejects a token altered in the database. Key rotation and token refresh are still open.
+**Decision:** Google for OIDC, because it is a real OIDC provider and the same Google account can grant OAuth2 access to Gmail and Calendar. Accounts, email confirmation, Google login and sessions use Better Auth, which has Elysia and Expo integrations, instead of writing them ourselves. Sessions are stored in PostgreSQL: a cookie on the web, a token in SecureStore on mobile. Accepted cost: Better Auth imposes its own tables, and we must be able to explain at the defense what it does for us. Service OAuth2 tokens (GitHub, Discord, Google scopes) are encrypted with AES-256-GCM before they reach the database, with the key in an environment variable on the VM. A database dump alone reveals no token, and GCM rejects a token altered in the database. Key rotation and token refresh are still open.
 
 ### Workflow model
 
@@ -119,7 +119,7 @@ How a workflow is stored and validated: a trigger, a linear chain of reactions, 
 - whether an empty branch is valid;
 - what a failed node does to the rest of the run.
 
-**Decision:** A workflow is one row with its graph (nodes and edges) in a JSONB column, validated against a schema on save. It maps directly to the React Flow canvas, and a save is a single atomic write. A reference to a value missing at runtime, like `{{ trigger.subject }}` on a mail without a subject, fails the node and ends the run as failed, with the missing key in the run record. Accepted cost: optional fields can fail runs, so Actions should publish an empty string rather than nothing when a field is optional. A failed node stops the run, marked as failed, and no later node runs, since later nodes may depend on its output. An empty condition branch is valid and ends the run as succeeded, which expresses "on `main` do X, otherwise nothing". Nodes reference earlier values as `{{ node.key }}`, like `{{ trigger.subject }}` or `{{ node_2.file_id }}`, as in the subject. Substitution is a plain text replacement that never evaluates code, and a reference to a key the node type doesn't declare is refused on save.
+**Decision:** A workflow is one row with its graph (nodes and edges) in a JSONB column, validated against a schema on save. It maps directly to the list the builder shows, and a save is a single atomic write. A reference to a value missing at runtime, like `{{ trigger.subject }}` on a mail without a subject, fails the node and ends the run as failed, with the missing key in the run record. Accepted cost: optional fields can fail runs, so Actions should publish an empty string rather than nothing when a field is optional. A failed node stops the run, marked as failed, and no later node runs, since later nodes may depend on its output. An empty condition branch is valid and ends the run as succeeded, which expresses "on `main` do X, otherwise nothing". Nodes reference earlier values as `{{ node.key }}`, like `{{ trigger.subject }}` or `{{ node_2.file_id }}`, as in the subject. Substitution is a plain text replacement that never evaluates code, and a reference to a key the node type doesn't declare is refused on save.
 
 ### Hooks
 
@@ -190,7 +190,7 @@ Who leads which part (server, web, mobile, infrastructure). The subject expects 
 
 | Member | Leads | Features |
 |---|---|---|
-| Amayyas | The Expo app: web builder with React Flow, mobile screens, i18n, accessibility | SEC-DEPS |
+| Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility | SEC-DEPS |
 | Maty | Server core: Elysia, workflow engine, validation, OpenAPI | AI-NODE, AI-PROMPT |
 | Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SYS-SECRETS |
 | Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
