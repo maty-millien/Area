@@ -1,6 +1,6 @@
 # Project
 
-This file lists every decision we need to make before building AREA. We brainstorm each one here, then record what we chose and why. Each section gives the question, what the [subject](SUBJECT.md) already imposes, and options worth comparing. Replace `Open` with the decision and its reason once the group agrees.
+This file lists every decision we need to make before building AREA. We brainstorm each one here, then record what we chose and why. Each section gives the question, what the [subject](SUBJECT.md) already imposes, and options worth comparing. Replace `Open` with the decision and its reason once the group agrees. Maty, as project lead, has the final say.
 
 The three technology selection documents and the architecture decision records due at Plan (milestone 1, one week after the start) will be written from the decisions taken here.
 
@@ -30,21 +30,40 @@ Options: student life (Epitech intranet, mail, Teams, calendar, GitHub), develop
 
 Which 5+ services, which 3+ use OAuth2, and which 10+ Actions and REActions? Each one should serve a workflow we actually want, not the count.
 
+**Decision:** 9 services, 5 of them through OAuth2, with 11 Actions and 6 REActions (17, for a minimum of 10). Discord goes through OAuth2 with the `webhook.incoming` scope, where the user picks a channel during consent, instead of a pasted webhook URL: it brings OAuth2 services to 5 of 9, and the subject requires at least half.
+
 | Service | OAuth2 | Actions | REActions | Use case |
 |---|---|---|---|---|
-| | | | | |
+| Gmail | Google | New mail matching a search | Send a mail | Forward school mails, mail the team |
+| Google Calendar | Google | Event starts within N minutes | Create an event | Block time to fix or prepare |
+| Google Drive | Google | New file in a folder | Upload a file | Save attachments and reports |
+| GitHub | GitHub | New issue, new pull request, workflow run failed | Create an issue, comment on an issue | Follow our own repositories |
+| Discord | Discord | | Post a message in a channel | Team notifications |
+| Timer | No | Every day at a time, every N minutes | | Scheduled workflows, reliable demo trigger |
+| iCal feed | No | Event starts within N minutes | | Epitech planning from its .ics URL |
+| RSS | No | New item in a feed | | News, release notes |
+| Weather | No | Rain forecast tomorrow (Open-Meteo) | | Daily personal reminders |
 
-**Decision:** Open.
+Demo workflow with 4 reactions: a GitHub workflow run fails. If the branch is `main`, the workflow creates an issue with the run link, posts in the team's Discord channel, mails the commit author, and blocks one hour in their calendar the next morning. On any other branch, it only posts in Discord.
+
+Known limit: while our Google app stays in testing mode, Google lets at most 100 declared test users in and expires refresh tokens after 7 days, which stops Google hooks for that user. Gmail and Drive read scopes are restricted, so leaving testing mode would need a security review we won't do. We reconnect Google accounts before each demo and document it.
 
 ### Additional features
 
 Which features add up to 8+ points, and who owns each? The subject asks us to pick against our weaknesses and across domains. Some features overlap with work we must do anyway: ENG-ADR (1) with the decision records, SEC-DEPS (1) and SYS-RELEASE (2) with the CI, ENG-EXT (2) with the connector design.
 
+**Decision:** 8 points, the exact minimum: one AI feature that puts a model inside workflows, and five small features that build on work the base already needs. Owners are proposed in Ownership.
+
 | Id | Points | Owner | Why we take it |
 |---|---|---|---|
-| | | | |
+| AI-NODE | 3 | Maty | A model node in workflows, for example summarizing a mail before posting it to Discord, or classifying an issue to feed the condition node. Behind an abstraction with a deterministic implementation and a real one on Azure OpenAI (`gpt-5-mini`), billed on the Azure for Students credits. Student subscriptions start at quota tier 0 (500 requests and 500k tokens per minute for `gpt-5-mini`). If our subscription can't deploy it, the fallback is the Gemini API free tier. |
+| AI-PROMPT | 1 | Maty | Prompts already have to live somewhere; keeping them as versioned files outside the code is little extra work once AI-NODE exists. |
+| SYS-HEALTH | 1 | Sefkan | One endpoint checking the database, Google and GitHub, and the hook scheduler. Useful on the VM anyway. |
+| SYS-SECRETS | 1 | Nawfal | We handle OAuth client secrets and tokens from day one; a `.env.example` and secret scanning in CI cover it. |
+| SEC-DEPS | 1 | Amayyas | A dependency scan job in the CI we already write, over the server and the Expo app. |
+| ENG-ADR | 1 | Sefkan | This file already records alternatives and consequences; the records reuse it. |
 
-**Decision:** Open.
+Accepted risk: no margin. If one feature isn't fully delivered, we fall under 8 points. We can still add one at the MVP milestone, the last point where the selection can change.
 
 ## Stack
 
@@ -78,7 +97,7 @@ Android, with a configurable server address. Lists, enables, disables and monito
 
 Options: Kotlin native (Jetpack Compose), React Native (shares language and maybe code with the web), Flutter.
 
-**Decision:** React Native with Expo. Same language and libraries as the server and the web client.
+**Decision:** React Native with Expo. Same language and libraries as the server and the web client. We all have iPhones, so we develop with Expo Go on them and test Android in the Android Studio emulator, where we install the APK built by Docker Compose. Retest OAuth redirects and secure storage on Android often, since they differ from iOS. The defense shows the APK in the emulator. iOS works from the same code and is the subject's bonus, but we only show it through Expo Go: a real iOS install needs the $99 per year Apple Developer account.
 
 ## Architecture
 
@@ -88,7 +107,7 @@ Local accounts with email confirmation, plus OIDC login. Which OIDC provider, ho
 
 Options for OIDC: Google, GitHub (OAuth2 only, not OIDC), Microsoft. Session format: JWT or server sessions.
 
-**Decision:** Google for OIDC, because it is a real OIDC provider and the same Google account can grant OAuth2 access to Gmail, Drive and Calendar. Identity linking, session format and token storage are still open.
+**Decision:** Google for OIDC, because it is a real OIDC provider and the same Google account can grant OAuth2 access to Gmail, Drive and Calendar. Accounts, email confirmation, Google login and sessions use Better Auth, which has Elysia and Expo integrations, instead of writing them ourselves. Sessions are stored in PostgreSQL: a cookie on the web, a token in SecureStore on mobile. Accepted cost: Better Auth imposes its own tables, and we must be able to explain at the defense what it does for us. Service OAuth2 tokens (GitHub, Discord, Google scopes) are encrypted with AES-256-GCM before they reach the database, with the key in an environment variable on the VM. A database dump alone reveals no token, and GCM rejects a token altered in the database. Key rotation and token refresh are still open.
 
 ### Workflow model
 
@@ -100,7 +119,7 @@ How a workflow is stored and validated: a trigger, a linear chain of reactions, 
 - whether an empty branch is valid;
 - what a failed node does to the rest of the run.
 
-**Decision:** Open.
+**Decision:** A workflow is one row with its graph (nodes and edges) in a JSONB column, validated against a schema on save. It maps directly to the React Flow canvas, and a save is a single atomic write. A reference to a value missing at runtime, like `{{ trigger.subject }}` on a mail without a subject, fails the node and ends the run as failed, with the missing key in the run record. Accepted cost: optional fields can fail runs, so Actions should publish an empty string rather than nothing when a field is optional. A failed node stops the run, marked as failed, and no later node runs, since later nodes may depend on its output. An empty condition branch is valid and ends the run as succeeded, which expresses "on `main` do X, otherwise nothing". Nodes reference earlier values as `{{ node.key }}`, like `{{ trigger.subject }}` or `{{ node_2.file_id }}`, as in the subject. Substitution is a plain text replacement that never evaluates code, and a reference to a key the node type doesn't declare is refused on save.
 
 ### Hooks
 
@@ -108,7 +127,7 @@ How Actions are detected without any client open, and how the same event is neve
 
 Options: polling on a schedule, webhooks when the service offers them, or both. Deduplication by event id or last seen cursor, persisted per subscription.
 
-**Decision:** Polling only, on a schedule. One mechanism to build and test, and no public URL needed. Accepted cost: detection is delayed by the polling interval, and API rate limits cap how often we can poll. Deduplication is still open.
+**Decision:** Polling only, on a schedule. One mechanism to build and test, and no public URL needed. Accepted cost: detection is delayed by the polling interval, and API rate limits cap how often we can poll. Each detected event id is stored with its workflow under a unique constraint, so an event already seen is skipped, even if it arrives late or out of order. A new workflow's first poll records the existing events without triggering anything, so enabling a Gmail workflow doesn't replay the whole inbox.
 
 ### API contract
 
@@ -116,29 +135,29 @@ The OpenAPI description is the contract between client and server developers, an
 
 Options: code-first (generated from the server), spec-first (written by hand, server validated against it). Typed clients generated from it or written by hand.
 
-**Decision:** Open.
+**Decision:** Code-first. Elysia generates the OpenAPI description from the TypeBox schema of each route and serves it with a browsable UI. A test calls the routes and checks each response against the served description, so it fails when they disagree. The description is also committed as a snapshot, so a pull request that changes the contract shows it in its diff. The app calls the server through Eden, typed from the server code.
 
 ### Service discovery
 
 The schema of the endpoint listing services, Actions and REActions with their parameters, so clients never hard-code the catalogue. It must be versioned.
 
-**Decision:** Open.
+**Decision:** `GET /about.json`, the name the subject's catalogue already uses. It carries a `schemaVersion`, and each Action and REAction gives its id, description, parameters as JSON Schema and the keys it publishes. The builder generates its forms from these schemas, so a new Action needs no client change.
 
 ## Delivery
 
 ### Repository and deployment
 
-One repository with `server/`, `web/` and `mobile/`, or another layout. Docker Compose must build and run everything and produce the Android APK. CI must lint, test and build each contribution, then deploy without manual steps. The product must be online behind a public URL.
+Docker Compose must build and run everything and produce the Android APK. CI must lint, test and build each contribution, then deploy without manual steps. The product must be online behind a public URL.
 
 **Decision:** Everything runs on one Azure VM paid with Azure for Students credits ($100 per member, no card). The VM runs the same `docker-compose.yml` we deliver, with Caddy in front for automatic HTTPS on the free Azure DNS name (`<label>.<region>.cloudapp.azure.com`), which Google accepts as an OAuth redirect. On each merge into `main`, GitHub Actions connects over SSH and rebuilds the stack on the VM. Nothing sleeps, so the polling hooks keep running.
 
-We rejected free PaaS tiers: Render and Koyeb put the server to sleep, which stops polling, and Render deletes its free Postgres after 30 days. Heroku (Student Pack credit) would need a second, Heroku-specific configuration. Accepted cost: we maintain the VM (updates, firewall, SSH keys), and building on it makes each deploy slower. The repository layout is still open.
+We rejected free PaaS tiers: Render and Koyeb put the server to sleep, which stops polling, and Render deletes its free Postgres after 30 days. Heroku (Student Pack credit) would need a second, Heroku-specific configuration. Accepted cost: we maintain the VM (updates, firewall, SSH keys), and building on it makes each deploy slower. The repository is a Bun workspaces monorepo: `server/` (Elysia) and `app/` (Expo, web and Android) with `docker-compose.yml` at the root. The app imports the server's types for Eden, and one CI covers both.
 
 ### Accessibility and languages
 
 Which 2 languages, which i18n library per client, and which tools for the WCAG AA audit (axe, Lighthouse, Android Accessibility Scanner).
 
-**Decision:** Open.
+**Decision:** English and French on both clients, with i18next and react-i18next, which work on web and Android alike. expo-localization picks the device or browser language. The audit uses axe only: axe-core in Playwright tests and in CI on the web build. Since the Android app renders the same screens from the same code, we audit those screens once, on the web. Accepted risk: Android draws native views, not HTML, so axe can't see Android-only issues such as TalkBack labels or touch target sizes, and an evaluator may ask for an Android check.
 
 ## Team
 
@@ -148,7 +167,7 @@ How we plan and split work. The GitHub project [Area](https://github.com/users/m
 
 Options: Kanban with weekly sync, short Scrum sprints matching the milestones.
 
-**Decision:** Open.
+**Decision:** Kanban on the GitHub project, with a limit of tasks in progress per person and a weekly sync. The subject's three milestones are the deadlines.
 
 ### Architecture question per member
 
@@ -156,13 +175,24 @@ Each member picks one significant technical question to investigate at Plan, and
 
 | Member | Question |
 |---|---|
-| Amayyas | |
-| Maty | |
-| Nawfal | |
-| Sefkan | |
+| Amayyas | How does the builder keep a workflow valid (one condition, no merging branches) and usable with a keyboard and a screen reader? |
+| Maty | How does the engine run a workflow, pass data between nodes and record failures? |
+| Nawfal | How do hooks poll many services on a schedule without missing or repeating events, within API rate limits? |
+| Sefkan | How do secrets and the token encryption key reach the VM without being in the repository, the images or the logs? |
+
+Proposed by Maty, to be confirmed by each member.
 
 ### Ownership
 
 Who leads which part (server, web, mobile, infrastructure). The subject expects work spread evenly.
 
-**Decision:** Open.
+**Decision:** Maty is the project lead, with the final say on every decision in this file. Maty takes part in every part of the project, reviewing work across the server, the app and the infrastructure. The split below says who leads each part day to day. Proposal, to be confirmed by the group.
+
+| Member | Leads | Features |
+|---|---|---|
+| Amayyas | The Expo app: web builder with React Flow, mobile screens, i18n, accessibility | SEC-DEPS |
+| Maty | Project lead. Server core: Elysia, workflow engine, validation, OpenAPI | AI-NODE, AI-PROMPT |
+| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SYS-SECRETS |
+| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
+
+Everyone adds Actions and REActions to the services they use.
