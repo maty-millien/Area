@@ -1,6 +1,6 @@
 # Project
 
-This file lists every decision we need to make before building AREA. We brainstorm each one here, then record what we chose and why. Each section gives the question, what the [subject](SUBJECT.md) already imposes, and options worth comparing. Replace `Open` with the decision and its reason once the group agrees. Maty, as project lead, has the final say.
+This file lists every decision we need to make before building AREA. We brainstorm each one here, then record what we chose and why. Each section gives the question, what the [subject](SUBJECT.md) already imposes, and options worth comparing. Replace `Open` with the decision and its reason once the group agrees.
 
 The three technology selection documents and the architecture decision records due at Plan (milestone 1, one week after the start) will be written from the decisions taken here.
 
@@ -186,12 +186,12 @@ Proposed by Maty, to be confirmed by each member.
 
 Who leads which part (server, web, mobile, infrastructure). The subject expects work spread evenly.
 
-**Decision:** Maty is the project lead, with the final say on every decision in this file. Maty takes part in every part of the project, reviewing work across the server, the app and the infrastructure. The split below says who leads each part day to day. Proposal, to be confirmed by the group.
+**Decision:** Proposal, to be confirmed by the group. Maty also works on every part of the project, across the server, the app and the infrastructure. The split below says who leads each part day to day.
 
 | Member | Leads | Features |
 |---|---|---|
 | Amayyas | The Expo app: web builder with React Flow, mobile screens, i18n, accessibility | SEC-DEPS |
-| Maty | Project lead. Server core: Elysia, workflow engine, validation, OpenAPI | AI-NODE, AI-PROMPT |
+| Maty | Server core: Elysia, workflow engine, validation, OpenAPI | AI-NODE, AI-PROMPT |
 | Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SYS-SECRETS |
 | Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
 
