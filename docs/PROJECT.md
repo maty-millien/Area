@@ -52,12 +52,12 @@ Known limit: while our Google app stays in testing mode, Google lets at most 100
 
 Which features add up to 8+ points, and who owns each? The subject asks us to pick against our weaknesses and across domains. Some features overlap with work we must do anyway: ENG-ADR (1) with the decision records, SEC-DEPS (1) and SYS-RELEASE (2) with the CI, ENG-EXT (2) with the connector design.
 
-**Decision:** 8 points, the exact minimum: one AI feature that puts a model inside workflows, and five small features that build on work the base already needs. Owners are proposed in Ownership.
+**Decision:** 8 points, each feature extending a part of the base we build anyway, so it is tested and used every day rather than added at the end. Owners are proposed in Ownership.
 
 | Id | Points | Owner | Why we take it |
 |---|---|---|---|
-| AI-NODE | 3 | Maty | A model node in workflows, for example summarizing a mail before posting it to Discord, or classifying an issue to feed the condition node. Behind an abstraction with a deterministic implementation and a real one on Azure OpenAI (`gpt-5-mini`), billed on the Azure for Students credits. Student subscriptions start at quota tier 0 (500 requests and 500k tokens per minute for `gpt-5-mini`). If our subscription can't deploy it, the fallback is the Gemini API free tier. |
-| AI-PROMPT | 1 | Maty | Prompts already have to live somewhere; keeping them as versioned files outside the code is little extra work once AI-NODE exists. |
+| SEC-CRYPTO | 2 | Nawfal | Service tokens are already encrypted with AES-256-GCM (see Authentication). What remains is showing a dump before and after, keeping tokens out of the logs and documenting key rotation. |
+| ENG-EXT | 2 | Maty | `about.json` and the builder forms already come from one registry of node types. What remains is `HOWTOCONTRIBUTE.md` and adding a trivial node live at the defense. |
 | SYS-HEALTH | 1 | Sefkan | One endpoint checking the database, Google and GitHub, and the hook scheduler. Useful on the VM anyway. |
 | SYS-SECRETS | 1 | Nawfal | We handle OAuth client secrets and tokens from day one; a `.env.example` and secret scanning in CI cover it. |
 | SEC-DEPS | 1 | Amayyas | A dependency scan job in the CI we already write, over the server and the Expo app. |
@@ -191,8 +191,8 @@ Who leads which part (server, web, mobile, infrastructure). The subject expects 
 | Member | Leads | Features |
 |---|---|---|
 | Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility | SEC-DEPS |
-| Maty | Server core: Elysia, workflow engine, validation, OpenAPI | AI-NODE, AI-PROMPT |
-| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SYS-SECRETS |
+| Maty | Server core: Elysia, workflow engine, validation, OpenAPI | ENG-EXT |
+| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SEC-CRYPTO, SYS-SECRETS |
 | Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
 
 Everyone adds Actions and REActions to the services they use.
