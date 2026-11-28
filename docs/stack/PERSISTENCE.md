@@ -30,17 +30,18 @@ The criteria come from [PROJECT.md](../PROJECT.md):
 | Workflow graph | `jsonb` column, `CHECK` constraint on its shape, and a GIN index to find workflows using a node type. | JSON stored as text or as SQLite's own JSONB, read with `json_extract`. No index on containment. | Native: a graph is a document. The most natural fit for this one table. |
 | Event deduplication | `UNIQUE (workflow_id, event_id)` with `INSERT ... ON CONFLICT DO NOTHING RETURNING`: one row back for a new event, none for a seen one, in one atomic statement. | Same `UNIQUE` and `ON CONFLICT DO NOTHING RETURNING`, with the same result. | Unique compound index. A duplicate insert fails with error `E11000`, which the code catches. |
 | Encrypted tokens | `bytea` columns for ciphertext, IV and authentication tag. | `BLOB` columns. | `BinData` fields. |
+| Security | Listens on a port, so Compose keeps it on the internal network with no published port, and the server connects with its own role instead of the superuser. 96 CVEs in 2026, none scored 9 or more, all fixed in minor releases such as 18.7. | Opens no port: the file is only reached through the server process. Its CVEs need attacker-written SQL or a crafted database file, and Area accepts neither. | Listens on a port, with the same precautions as PostgreSQL. CVE-2025-14847 (MongoBleed, December 2025) let an unauthenticated client read server memory and was exploited in the wild. |
 | Concurrent writes | Many writers at once, row-level locks. | One writer at a time for the whole file, even in WAL mode. Pollers and HTTP requests queue behind each other. | Many writers at once. Multi-document transactions need a replica set, even a single-node one. |
-| Job queue | `SELECT ... FOR UPDATE SKIP LOCKED`, which pg-boss is built on, so no broker is needed. | No `SKIP LOCKED`. A queue works only with the single writer. | Possible with atomic `findOneAndUpdate`, no ready library we would pick. |
+| Job queue | `SELECT ... FOR UPDATE SKIP LOCKED`, which pg-boss is built on, so no broker is needed. | No `SKIP LOCKED`. A queue works only with the single writer. | Agenda builds one on atomic `findOneAndUpdate`. |
 | Better Auth | Supported. | Supported. | Supported through its MongoDB adapter. |
 | Operations on the VM | One more container and a volume. Backups with `pg_dump`. | No server: a file on a volume. Backups need care while the server writes. | One more container, and a replica set to configure for transactions. |
 | Team knowledge | Maty used it with Drizzle on Survivor, the Tek3 pool project. | Nobody has used it on a project. | Nobody has used it on a project. |
 
-MongoDB fits the graph best but every other table worst: users, sessions, connections and seen events are relations, and without foreign keys each deletion and each consistency rule becomes application code we would have to test. SQLite would work on one VM, and needs no server. It loses on safety by default (foreign keys off, loose types) and on concurrent writes, since our pollers write seen events while users save workflows. PostgreSQL gives both the relations and the JSON without either trade-off.
+MongoDB fits the graph best but every other table worst: users, sessions, connections and seen events are relations, and without foreign keys each deletion and each consistency rule becomes application code we would have to test. SQLite would work on one VM, and needs no server. It loses on safety by default (foreign keys off, loose types) and on concurrent writes, since our pollers write seen events while users save workflows. SQLite also has the smallest attack surface, since it opens no port, but PostgreSQL's port never leaves the Compose network, so only our server can reach it. PostgreSQL gives both the relations and the JSON without either trade-off.
 
 ## Practical evidence
 
-The snippets below were run on a throwaway `postgres:18` container (PostgreSQL 18.7). They are not project code: the real schema will come with the first server routes.
+The snippets below were run on a throwaway `postgres:18` container (PostgreSQL 18.7). They are not project code: the real schema will come with the first server routes. Better Auth names its table `user` and generates text ids unless `advanced.database.generateId` is set to `"uuid"`, so the real foreign keys will follow that setting.
 
 A workflow is one row, and its graph one `jsonb` value. The `CHECK` refuses a graph that isn't a JSON object, and deleting a user deletes their workflows and, through them, their seen events.
 
@@ -98,12 +99,14 @@ Accepted costs:
 
 - One more container on the VM, with its memory, its updates and its backups (`pg_dump`), which Sefkan's infrastructure work takes on.
 - Workflow graphs are checked twice: PostgreSQL only checks that the graph is an object, and the full shape is validated by the server's schema on save.
+- Deduplication is at most once: the event is recorded before the workflow runs, so if the server stops between the two, that event never triggers. Retrying it would need a status on each seen event, which we leave out.
 - `seen_events` grows with every polled event. Old rows will need a cleanup job, once we know how long a service can resend an old event.
 
 ## Sources
 
 - PostgreSQL: [JSON types and containment](https://www.postgresql.org/docs/current/datatype-json.html), [jsonb indexing](https://www.postgresql.org/docs/current/datatype-json.html#JSON-INDEXING), [constraints and foreign keys](https://www.postgresql.org/docs/current/ddl-constraints.html), [INSERT ... ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT), [SKIP LOCKED](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE), [bytea](https://www.postgresql.org/docs/current/datatype-binary.html)
 - SQLite: [foreign keys](https://sqlite.org/foreignkeys.html), [type affinity](https://sqlite.org/datatype3.html), [STRICT tables](https://sqlite.org/stricttables.html), [WAL and concurrency](https://sqlite.org/wal.html), [JSON functions](https://sqlite.org/json1.html), [upsert](https://sqlite.org/lang_upsert.html)
+- Security: [PostgreSQL security information](https://www.postgresql.org/support/security/), [SQLite and CVEs](https://sqlite.org/cves.html), [CVE-2025-14847](https://nvd.nist.gov/vuln/detail/CVE-2025-14847)
 - MongoDB: [unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/), [transactions](https://www.mongodb.com/docs/manual/core/transactions/), [schema validation](https://www.mongodb.com/docs/manual/core/schema-validation/)
 - Better Auth: [database adapters](https://www.better-auth.com/docs/concepts/database)
-- pg-boss: [repository](https://github.com/timgit/pg-boss)
+- Job queues: [pg-boss](https://github.com/timgit/pg-boss), [Agenda](https://github.com/agenda/agenda)
