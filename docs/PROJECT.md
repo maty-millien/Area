@@ -44,10 +44,10 @@ Known limit: while our Google app is in testing mode, Google accepts at most 100
 
 | Id | Points | Owner | Why |
 |---|---|---|---|
-| SEC-CRYPTO | 2 | Nawfal | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation. |
+| SEC-CRYPTO | 2 | Sefkan | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation. |
 | ENG-EXT | 2 | Maty | `about.json` and the builder forms already come from one registry of node types. Remains: `HOWTOCONTRIBUTE.md` and a trivial node added live at the defense. |
 | SYS-HEALTH | 1 | Sefkan | One endpoint checking the database, Google, GitHub and the hook scheduler. |
-| SYS-SECRETS | 1 | Nawfal | A `.env.example` and secret scanning in CI. |
+| SYS-SECRETS | 1 | Sefkan | A `.env.example` and secret scanning in CI. |
 | SEC-DEPS | 1 | Amayyas | A dependency scan job in CI over the server and the Expo app. |
 | ENG-ADR | 1 | Sefkan | The records reuse the alternatives and consequences in this file. |
 
@@ -144,5 +144,5 @@ Proposed, to be confirmed by the group. Maty works across every part; the table 
 |---|---|---|
 | Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility | SEC-DEPS |
 | Maty | Server core: Elysia, workflow engine, validation, OpenAPI | ENG-EXT |
-| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SEC-CRYPTO, SYS-SECRETS |
-| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
+| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | |
+| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI, deployment and secrets | SYS-HEALTH, ENG-ADR, SEC-CRYPTO, SYS-SECRETS |
