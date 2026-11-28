@@ -44,10 +44,10 @@ Known limit: while our Google app is in testing mode, Google accepts at most 100
 
 | Id | Points | Owner | Why |
 |---|---|---|---|
-| SEC-CRYPTO | 2 | Nawfal | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation. |
+| SEC-CRYPTO | 2 | Sefkan | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation. |
 | ENG-EXT | 2 | Maty | `about.json` and the builder forms already come from one registry of node types. Remains: `HOWTOCONTRIBUTE.md` and a trivial node added live at the defense. |
 | SYS-HEALTH | 1 | Sefkan | One endpoint checking the database, Google, GitHub and the hook scheduler. |
-| SYS-SECRETS | 1 | Nawfal | A `.env.example` and secret scanning in CI. |
+| SYS-SECRETS | 1 | Sefkan | A `.env.example` and secret scanning in CI. |
 | SEC-DEPS | 1 | Amayyas | A dependency scan job in CI over the server and the Expo app. |
 | ENG-ADR | 1 | Sefkan | The records reuse the alternatives and consequences in this file. |
 
@@ -125,6 +125,8 @@ To keep anyone from waiting on someone else, we build in this order:
 
 Then the four of us work in parallel. The engine is tested with Timer, Weather and iCal, which need no OAuth, while the OAuth connections are written. With AI coding tools, an issue can be a whole slice that works on its own, like a service with its Actions, REActions and tests, or the builder screen with its routes, and its pull request ships it complete. Anyone blocked for more than a day says so on Discord instead of waiting for the sync.
 
+Each pull request is reviewed by a member who leads another part in the ownership table below. Everyone reads the code behind decisions they didn't take, so any of us can answer the evaluator on any of them, including what the product would look like under a rejected option.
+
 ### Architecture question per member
 
 Proposed by Maty, to be confirmed by each member.
@@ -144,5 +146,5 @@ Proposed, to be confirmed by the group. Maty works across every part; the table 
 |---|---|---|
 | Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility | SEC-DEPS |
 | Maty | Server core: Elysia, workflow engine, validation, OpenAPI | ENG-EXT |
-| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | SEC-CRYPTO, SYS-SECRETS |
-| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI and deployment | SYS-HEALTH, ENG-ADR |
+| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | |
+| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI, deployment and secrets | SYS-HEALTH, ENG-ADR, SEC-CRYPTO, SYS-SECRETS |
