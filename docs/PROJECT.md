@@ -125,6 +125,8 @@ To keep anyone from waiting on someone else, we build in this order:
 
 Then the four of us work in parallel. The engine is tested with Timer, Weather and iCal, which need no OAuth, while the OAuth connections are written. With AI coding tools, an issue can be a whole slice that works on its own, like a service with its Actions, REActions and tests, or the builder screen with its routes, and its pull request ships it complete. Anyone blocked for more than a day says so on Discord instead of waiting for the sync.
 
+Each pull request is reviewed by a member who leads another part in the ownership table below. Everyone reads the code behind decisions they didn't take, so any of us can answer the evaluator on any of them, including what the product would look like under a rejected option.
+
 ### Architecture question per member
 
 Proposed by Maty, to be confirmed by each member.
