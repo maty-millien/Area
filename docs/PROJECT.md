@@ -93,7 +93,7 @@ Polling only, on a schedule: one mechanism to build and test, and no public URL 
 
 ### API contract
 
-Code-first. Elysia generates the OpenAPI description from each route's TypeBox schema and serves it with a browsable UI. A test checks every response against the served description, and the description is committed as a snapshot so a contract change shows in the pull request diff. The app calls the server through Eden.
+Code-first. Elysia generates the OpenAPI description from each route's TypeBox schema and serves it with a browsable UI. A test checks that every route appears in the served description and that each route answers with the expected status. The app calls the server through Eden.
 
 ### Service discovery
 

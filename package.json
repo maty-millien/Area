@@ -10,7 +10,8 @@
     "dev:app": "bun --cwd app start",
     "check": "biome check --write --error-on-warnings .",
     "typecheck": "bun --cwd server typecheck && bun --cwd app typecheck",
-    "ci": "bun run check && bun run typecheck"
+    "test": "bun --cwd server test",
+    "ci": "bun run check && bun run typecheck && bun run test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9"
