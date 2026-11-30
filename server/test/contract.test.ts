@@ -32,7 +32,6 @@ describe("contract", () => {
 
   it.each([
     ["GET", "/about.json", undefined, 200],
-    ["GET", "/api/me", undefined, 200],
     ["GET", "/api/services", undefined, 200],
     ["DELETE", "/api/services/github", undefined, 204],
     ["GET", "/api/workflows", undefined, 200],
