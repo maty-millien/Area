@@ -151,7 +151,7 @@ Hooks must avoid treating the same occurrence as a new event indefinitely. How e
 
 ### Clients & Server
 
-Mobile and web clients handle presentation and interaction. Business logic and rules belong to the application server which serves an *OpenAPI* description of its **HTTP API**, together with a browsable interface.
+Mobile and web clients handle presentation and interaction. Business logic and rules belong to the application server which serves an _OpenAPI_ description of its **HTTP API**, together with a browsable interface.
 
 Clients and server are built in parallel by different members: this description is the contract between them. It covers every endpoint the clients call, error responses included. A test fails when the implementation and the description disagree.
 
@@ -163,7 +163,7 @@ The web client supports common browsers. The mobile client targets Android, and 
 > [!NOTE]
 > Targeting iOS as well is allowed, but should be considered as a bonus side quest.
 
-Both clients meet the AA level of the *WCAG* standard. An **accessibility audit report** is committed, stating what was measured, with which tool, on which screens, what was fixed, and what was left unfixed and why.
+Both clients meet the AA level of the _WCAG_ standard. An **accessibility audit report** is committed, stating what was measured, with which tool, on which screens, what was fixed, and what was left unfixed and why.
 
 Both clients are usable in at least two languages, on the whole main flow from registration to the creation of an **AREA**.
 
@@ -205,32 +205,32 @@ Documents are evidence only when their claims can be defended or reproduced. The
 
 Each entry is an index. Detailed information about each feature is provided in a separate document (see [Appendix A](#appendix-a-additional-features)).
 
-| Id | Topic | Category |
-|---|---|---|
-| AI-EVAL | Model evaluation | 2 |
-| AI-GUARD | Prompt injection defense | 2 |
-| AI-MULTIMODAL | Multimodal inputs | 2 |
-| AI-NODE | Autonomous AI node | 3 |
-| AI-PROMPT | Prompt versioning | 1 |
-| AI-REVIEW | Human validation | 2 |
-| ENG-ADMIN | Administration area | 2 |
-| ENG-ADR | Architecture decision records | 1 |
-| ENG-ASYNC | Asynchronous execution | 3 |
-| ENG-EXT | Extensible connectors | 2 |
-| ENG-RETRY | Retries and idempotency | 2 |
-| ENG-TEMPLATES | Shareable templates | 3 |
-| SEC-AUTH | Authentication hardening | 2 |
-| SEC-CRYPTO | Encryption at rest | 2 |
-| SEC-DEPS | Dependency scanning | 1 |
-| SEC-GDPR | Personal data compliance | 2 |
-| SEC-SSRF | SSRF protection | 2 |
-| SEC-THREAT | Threat modeling | 3 |
-| SYS-BACKUP | Backup and restore | 2 |
-| SYS-HEALTH | Health checks | 1 |
-| SYS-K8S | Container orchestration | 3 |
-| SYS-OBS | Observability | 3 |
-| SYS-RELEASE | Release automation | 2 |
-| SYS-SECRETS | Secrets management | 1 |
+| Id            | Topic                         | Category |
+| ------------- | ----------------------------- | -------- |
+| AI-EVAL       | Model evaluation              | 2        |
+| AI-GUARD      | Prompt injection defense      | 2        |
+| AI-MULTIMODAL | Multimodal inputs             | 2        |
+| AI-NODE       | Autonomous AI node            | 3        |
+| AI-PROMPT     | Prompt versioning             | 1        |
+| AI-REVIEW     | Human validation              | 2        |
+| ENG-ADMIN     | Administration area           | 2        |
+| ENG-ADR       | Architecture decision records | 1        |
+| ENG-ASYNC     | Asynchronous execution        | 3        |
+| ENG-EXT       | Extensible connectors         | 2        |
+| ENG-RETRY     | Retries and idempotency       | 2        |
+| ENG-TEMPLATES | Shareable templates           | 3        |
+| SEC-AUTH      | Authentication hardening      | 2        |
+| SEC-CRYPTO    | Encryption at rest            | 2        |
+| SEC-DEPS      | Dependency scanning           | 1        |
+| SEC-GDPR      | Personal data compliance      | 2        |
+| SEC-SSRF      | SSRF protection               | 2        |
+| SEC-THREAT    | Threat modeling               | 3        |
+| SYS-BACKUP    | Backup and restore            | 2        |
+| SYS-HEALTH    | Health checks                 | 1        |
+| SYS-K8S       | Container orchestration       | 3        |
+| SYS-OBS       | Observability                 | 3        |
+| SYS-RELEASE   | Release automation            | 2        |
+| SYS-SECRETS   | Secrets management            | 1        |
 
 > [!WARNING]
 > Most of these features are independent from one another, and can be taken on their own.
@@ -317,7 +317,7 @@ We expect that:
 
 - Some tests cover important behaviors.
 - On every contribution, automations run the linter, the tests and the build, and a failure is visible on that contribution.
-- The *OpenAPI* description is served and covers the endpoints of your MVP.
+- The _OpenAPI_ description is served and covers the endpoints of your MVP.
 - Every member explains their own contribution. The repository history supports that explanation, it does not replace it.
 - Plan changes are expected: if anything changed, you explain the evidence that caused the change and the cost of the decision. An unchanged plan is not inherently better than a revised one.
 - Meaningful progress has been made on several of your selected additional features: they are sufficiently advanced to be observed and demonstrated, rather than merely started.
@@ -341,10 +341,10 @@ We expect that:
 - You justify your choices regarding architecture, persistence, and data structures.
 - Hooks run autonomously, and business logic is isolated behind abstractions.
 - Both clients are responsive, visually consistent, and intuitive to navigate.
-- Both clients meet *WCAG AA* standards and internationalization requirements.
+- Both clients meet _WCAG AA_ standards and internationalization requirements.
 - Every acceptance criterion of your additional features can be observed.
 - Evidence for the additional security features follows the provided template.
-- Some tests prove that the *OpenAPI* description matches the implementation.
+- Some tests prove that the _OpenAPI_ description matches the implementation.
 - Unit and functional tests cover important success and failure paths.
 - Automations run the linter, the tests and the build on every contribution, and deploy the product without manual steps.
 - The presentation clearly communicates the product and its context.

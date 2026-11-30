@@ -6,11 +6,11 @@ The decisions we took before building AREA, and why. The technology selection do
 
 We are 4 (M = 4): Amayyas, Maty, Nawfal and Sefkan. Counts are taken on the less complete client, so a service only counts once both web and mobile offer it.
 
-| Quantity | Rule | Minimum for us |
-|---|---|---|
-| Services (S) | S >= 1 + M, half of them through OAuth2 | 5 services, 3 with OAuth2 |
-| Actions + REActions (A + R) | A + R >= 2M + 2 | 10 |
-| Additional features (D) | sum of categories >= 2M | 8 points |
+| Quantity                    | Rule                                    | Minimum for us            |
+| --------------------------- | --------------------------------------- | ------------------------- |
+| Services (S)                | S >= 1 + M, half of them through OAuth2 | 5 services, 3 with OAuth2 |
+| Actions + REActions (A + R) | A + R >= 2M + 2                         | 10                        |
+| Additional features (D)     | sum of categories >= 2M                 | 8 points                  |
 
 ## Product
 
@@ -24,15 +24,15 @@ A mix of student life, developer workflow and personal productivity. Each servic
 
 Discord uses OAuth2 with the `bot` scope: the user adds our bot to their server during consent, and the bot polls the channel for new messages (Message Content intent, no review under 100 servers) and posts. A webhook could only post.
 
-| Service | OAuth2 | Actions | REActions | Use case |
-|---|---|---|---|---|
-| Gmail | Google | New mail matching a search | Send a mail | Forward school mails, mail the team |
-| Google Calendar | Google | Event starts within N minutes | Create an event | Block time to fix or prepare |
-| GitHub | GitHub | Workflow run failed | Create an issue | Follow our own repositories |
-| Discord | Discord | New message in a channel | Post a message in a channel | Team notifications, commands from the team channel |
-| Timer | No | Every day at a time, every N minutes | | Scheduled workflows, reliable demo trigger |
-| iCal feed | No | Event starts within N minutes, new event added | | Epitech planning from its .ics URL, alert when a defense is added |
-| Weather | No | Rain forecast tomorrow, temperature below a threshold tomorrow (Open-Meteo, no key) | | Daily personal reminders |
+| Service         | OAuth2  | Actions                                                                             | REActions                   | Use case                                                          |
+| --------------- | ------- | ----------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| Gmail           | Google  | New mail matching a search                                                          | Send a mail                 | Forward school mails, mail the team                               |
+| Google Calendar | Google  | Event starts within N minutes                                                       | Create an event             | Block time to fix or prepare                                      |
+| GitHub          | GitHub  | Workflow run failed                                                                 | Create an issue             | Follow our own repositories                                       |
+| Discord         | Discord | New message in a channel                                                            | Post a message in a channel | Team notifications, commands from the team channel                |
+| Timer           | No      | Every day at a time, every N minutes                                                |                             | Scheduled workflows, reliable demo trigger                        |
+| iCal feed       | No      | Event starts within N minutes, new event added                                      |                             | Epitech planning from its .ics URL, alert when a defense is added |
+| Weather         | No      | Rain forecast tomorrow, temperature below a threshold tomorrow (Open-Meteo, no key) |                             | Daily personal reminders                                          |
 
 Demo workflow: a GitHub workflow run fails. On `main`, it creates an issue with the run link, posts in the team's Discord channel, mails the commit author, and blocks one hour the next morning in the workflow owner's calendar. On any other branch, it only posts in Discord.
 
@@ -42,14 +42,14 @@ Known limit: while our Google app is in testing mode, Google accepts at most 100
 
 8 points, each feature extending a part of the base we build anyway, so it is tested and used every day rather than added at the end.
 
-| Id | Points | Owner | Why |
-|---|---|---|---|
-| SEC-CRYPTO | 2 | Sefkan | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation. |
-| ENG-EXT | 2 | Maty | `about.json` and the builder forms already come from one registry of node types. Remains: `HOWTOCONTRIBUTE.md` and a trivial node added live at the defense. |
-| SYS-HEALTH | 1 | Sefkan | One endpoint checking the database, Google, GitHub and the hook scheduler. |
-| SYS-SECRETS | 1 | Sefkan | A `.env.example` and secret scanning in CI. |
-| SEC-DEPS | 1 | Amayyas | A dependency scan job in CI over the server and the Expo app. |
-| ENG-ADR | 1 | Sefkan | The records reuse the alternatives and consequences in this file. |
+| Id          | Points | Owner   | Why                                                                                                                                                          |
+| ----------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SEC-CRYPTO  | 2      | Sefkan  | Tokens are already encrypted with AES-256-GCM. Remains: a dump before and after, no token in the logs, documented key rotation.                              |
+| ENG-EXT     | 2      | Maty    | `about.json` and the builder forms already come from one registry of node types. Remains: `HOWTOCONTRIBUTE.md` and a trivial node added live at the defense. |
+| SYS-HEALTH  | 1      | Sefkan  | One endpoint checking the database, Google, GitHub and the hook scheduler.                                                                                   |
+| SYS-SECRETS | 1      | Sefkan  | A `.env.example` and secret scanning in CI.                                                                                                                  |
+| SEC-DEPS    | 1      | Amayyas | A dependency scan job in CI over the server and the Expo app.                                                                                                |
+| ENG-ADR     | 1      | Sefkan  | The records reuse the alternatives and consequences in this file.                                                                                            |
 
 Accepted risk: if one feature isn't fully delivered, we fall under 8 points. The selection can still change at the MVP milestone.
 
@@ -131,20 +131,20 @@ Each pull request is reviewed by a member who leads another part in the ownershi
 
 Proposed by Maty, to be confirmed by each member.
 
-| Member | Question |
-|---|---|
+| Member  | Question                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Amayyas | How does the builder keep a workflow valid (one condition, no merging branches) and usable with a keyboard and a screen reader? |
-| Maty | How does the engine run a workflow, pass data between nodes and record failures? |
-| Nawfal | How do hooks poll many services on a schedule without missing or repeating events, within API rate limits? |
-| Sefkan | How do secrets and the token encryption key reach the VM without being in the repository, the images or the logs? |
+| Maty    | How does the engine run a workflow, pass data between nodes and record failures?                                                |
+| Nawfal  | How do hooks poll many services on a schedule without missing or repeating events, within API rate limits?                      |
+| Sefkan  | How do secrets and the token encryption key reach the VM without being in the repository, the images or the logs?               |
 
 ### Ownership
 
 Proposed, to be confirmed by the group. Maty works across every part; the table says who leads each one day to day. Everyone adds Actions and REActions to the services they use.
 
-| Member | Leads | Features |
-|---|---|---|
-| Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility | SEC-DEPS |
-| Maty | Server core: Elysia, workflow engine, validation, OpenAPI | ENG-EXT |
-| Nawfal | Services and hooks: OAuth2 connections, token encryption, polling and deduplication | |
-| Sefkan | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI, deployment and secrets | SYS-HEALTH, ENG-ADR, SEC-CRYPTO, SYS-SECRETS |
+| Member  | Leads                                                                                          | Features                                     |
+| ------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Amayyas | The Expo app: web builder, mobile screens, i18n, accessibility                                 | SEC-DEPS                                     |
+| Maty    | Server core: Elysia, workflow engine, validation, OpenAPI                                      | ENG-EXT                                      |
+| Nawfal  | Services and hooks: OAuth2 connections, token encryption, polling and deduplication            |                                              |
+| Sefkan  | Infrastructure: Docker Compose with the APK build, Azure VM, Caddy, CI, deployment and secrets | SYS-HEALTH, ENG-ADR, SEC-CRYPTO, SYS-SECRETS |
