@@ -1,4 +1,4 @@
-import type { Workflow } from "./schemas";
+import type { Workflow } from "./schemas"
 
 export const demoWorkflow: Workflow = {
   id: "wf_1",
@@ -32,13 +32,19 @@ export const demoWorkflow: Workflow = {
       id: "notify_main",
       kind: "reaction",
       type: "discord.post_message",
-      params: { channelId: "123", content: "CI failed on main: {{ issue.issue_url }}" },
+      params: {
+        channelId: "123",
+        content: "CI failed on main: {{ issue.issue_url }}",
+      },
     },
     {
       id: "notify_branch",
       kind: "reaction",
       type: "discord.post_message",
-      params: { channelId: "123", content: "CI failed on {{ trigger.branch }}" },
+      params: {
+        channelId: "123",
+        content: "CI failed on {{ trigger.branch }}",
+      },
     },
   ],
   edges: [
@@ -49,4 +55,4 @@ export const demoWorkflow: Workflow = {
   ],
   createdAt: "2026-11-30T09:00:00.000Z",
   updatedAt: "2026-11-30T09:00:00.000Z",
-};
+}

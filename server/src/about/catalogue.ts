@@ -1,4 +1,4 @@
-import { type Static, t } from "elysia";
+import { type Static, t } from "elysia"
 
 export const NodeType = t.Object({
   id: t.String(),
@@ -6,7 +6,7 @@ export const NodeType = t.Object({
   description: t.String(),
   parameters: t.Record(t.String(), t.Unknown()),
   publishes: t.Array(t.String()),
-});
+})
 
 export const ServiceType = t.Object({
   id: t.String(),
@@ -14,9 +14,9 @@ export const ServiceType = t.Object({
   auth: t.Union([t.Literal("oauth2"), t.Literal("none")]),
   actions: t.Array(NodeType),
   reactions: t.Array(NodeType),
-});
+})
 
-export type ServiceType = Static<typeof ServiceType>;
+export type ServiceType = Static<typeof ServiceType>
 
 export const catalogue: ServiceType[] = [
   {
@@ -37,7 +37,11 @@ export const catalogue: ServiceType[] = [
         id: "gmail.send_mail",
         name: "Send a mail",
         description: "Sends a mail from the connected Gmail account.",
-        parameters: t.Object({ to: t.String(), subject: t.String(), body: t.String() }),
+        parameters: t.Object({
+          to: t.String(),
+          subject: t.String(),
+          body: t.String(),
+        }),
         publishes: ["message_id"],
       },
     ],
@@ -50,7 +54,8 @@ export const catalogue: ServiceType[] = [
       {
         id: "google_calendar.event_starts_soon",
         name: "Event starts within N minutes",
-        description: "Triggers when an event of the primary calendar starts within N minutes.",
+        description:
+          "Triggers when an event of the primary calendar starts within N minutes.",
         parameters: t.Object({ minutes: t.Integer({ minimum: 1 }) }),
         publishes: ["title", "start", "link"],
       },
@@ -77,7 +82,8 @@ export const catalogue: ServiceType[] = [
       {
         id: "github.workflow_run_failed",
         name: "Workflow run failed",
-        description: "Triggers when a GitHub Actions run fails in a repository.",
+        description:
+          "Triggers when a GitHub Actions run fails in a repository.",
         parameters: t.Object({ repository: t.String() }),
         publishes: ["branch", "commit", "author_email", "run_url"],
       },
@@ -87,7 +93,11 @@ export const catalogue: ServiceType[] = [
         id: "github.create_issue",
         name: "Create an issue",
         description: "Opens an issue in a repository.",
-        parameters: t.Object({ repository: t.String(), title: t.String(), body: t.String() }),
+        parameters: t.Object({
+          repository: t.String(),
+          title: t.String(),
+          body: t.String(),
+        }),
         publishes: ["issue_url"],
       },
     ],
@@ -100,7 +110,8 @@ export const catalogue: ServiceType[] = [
       {
         id: "discord.new_message",
         name: "New message in a channel",
-        description: "Triggers on each new message in a channel the bot can read.",
+        description:
+          "Triggers on each new message in a channel the bot can read.",
         parameters: t.Object({ channelId: t.String() }),
         publishes: ["author", "content", "link"],
       },
@@ -124,7 +135,9 @@ export const catalogue: ServiceType[] = [
         id: "timer.daily",
         name: "Every day at a time",
         description: "Triggers every day at the given time.",
-        parameters: t.Object({ time: t.String({ pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }) }),
+        parameters: t.Object({
+          time: t.String({ pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }),
+        }),
         publishes: ["date"],
       },
       {
@@ -145,7 +158,8 @@ export const catalogue: ServiceType[] = [
       {
         id: "ical.event_starts_soon",
         name: "Event starts within N minutes",
-        description: "Triggers when an event of an .ics feed starts within N minutes.",
+        description:
+          "Triggers when an event of an .ics feed starts within N minutes.",
         parameters: t.Object({
           url: t.String({ format: "uri" }),
           minutes: t.Integer({ minimum: 1 }),
@@ -170,14 +184,16 @@ export const catalogue: ServiceType[] = [
       {
         id: "weather.rain_tomorrow",
         name: "Rain forecast tomorrow",
-        description: "Triggers once a day when Open-Meteo forecasts rain tomorrow.",
+        description:
+          "Triggers once a day when Open-Meteo forecasts rain tomorrow.",
         parameters: t.Object({ latitude: t.Number(), longitude: t.Number() }),
         publishes: ["precipitation_mm"],
       },
       {
         id: "weather.cold_tomorrow",
         name: "Temperature below a threshold tomorrow",
-        description: "Triggers once a day when tomorrow's minimum is below the threshold.",
+        description:
+          "Triggers once a day when tomorrow's minimum is below the threshold.",
         parameters: t.Object({
           latitude: t.Number(),
           longitude: t.Number(),
@@ -188,4 +204,4 @@ export const catalogue: ServiceType[] = [
     ],
     reactions: [],
   },
-];
+]

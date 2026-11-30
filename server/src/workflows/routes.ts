@@ -1,11 +1,11 @@
-import { Elysia, t } from "elysia";
-import { ErrorBody } from "../errors";
-import { demoWorkflow } from "./fixtures";
-import { Workflow, WorkflowInput } from "./schemas";
+import { Elysia, t } from "elysia"
+import { ErrorBody } from "../errors"
+import { demoWorkflow } from "./fixtures"
+import { Workflow, WorkflowInput } from "./schemas"
 
-const params = t.Object({ id: t.String() });
-const notFound = { message: "Workflow not found" };
-const detail = { tags: ["Workflows"] };
+const params = t.Object({ id: t.String() })
+const notFound = { message: "Workflow not found" }
+const detail = { tags: ["Workflows"] }
 
 export const workflows = new Elysia({ prefix: "/workflows" })
   .get("", () => [demoWorkflow], {
@@ -15,8 +15,14 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   .post(
     "",
     ({ body, status }) => {
-      const now = new Date().toISOString();
-      return status(201, { ...body, id: "wf_2", enabled: false, createdAt: now, updatedAt: now });
+      const now = new Date().toISOString()
+      return status(201, {
+        ...body,
+        id: "wf_2",
+        enabled: false,
+        createdAt: now,
+        updatedAt: now,
+      })
     },
     {
       body: WorkflowInput,
@@ -26,7 +32,8 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   )
   .get(
     "/:id",
-    ({ params, status }) => (params.id === demoWorkflow.id ? demoWorkflow : status(404, notFound)),
+    ({ params, status }) =>
+      params.id === demoWorkflow.id ? demoWorkflow : status(404, notFound),
     {
       params,
       response: { 200: Workflow, 404: ErrorBody },
@@ -50,7 +57,11 @@ export const workflows = new Elysia({ prefix: "/workflows" })
     "/:id",
     ({ params, body, status }) =>
       params.id === demoWorkflow.id
-        ? { ...demoWorkflow, enabled: body.enabled, updatedAt: new Date().toISOString() }
+        ? {
+            ...demoWorkflow,
+            enabled: body.enabled,
+            updatedAt: new Date().toISOString(),
+          }
         : status(404, notFound),
     {
       params,
@@ -62,10 +73,12 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   .delete(
     "/:id",
     ({ params, status }) =>
-      params.id === demoWorkflow.id ? status(204, undefined) : status(404, notFound),
+      params.id === demoWorkflow.id
+        ? status(204, undefined)
+        : status(404, notFound),
     {
       params,
       response: { 204: t.Void(), 404: ErrorBody },
       detail: { ...detail, summary: "Delete a workflow" },
     },
-  );
+  )

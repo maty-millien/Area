@@ -1,5 +1,5 @@
-import { Elysia, t } from "elysia";
-import { catalogue, ServiceType } from "./catalogue";
+import { Elysia, t } from "elysia"
+import { catalogue, ServiceType } from "./catalogue"
 
 const About = t.Object({
   schemaVersion: t.Literal(1),
@@ -8,14 +8,20 @@ const About = t.Object({
     current_time: t.Integer({ description: "Unix time in seconds" }),
     services: t.Array(ServiceType),
   }),
-});
+})
 
 export const about = new Elysia().get(
   "/about.json",
   ({ request, server }) => ({
     schemaVersion: 1 as const,
     client: { host: server?.requestIP(request)?.address ?? "" },
-    server: { current_time: Math.floor(Date.now() / 1000), services: catalogue },
+    server: {
+      current_time: Math.floor(Date.now() / 1000),
+      services: catalogue,
+    },
   }),
-  { response: About, detail: { tags: ["Discovery"], summary: "Services, Actions and REActions" } },
-);
+  {
+    response: About,
+    detail: { tags: ["Discovery"], summary: "Services, Actions and REActions" },
+  },
+)
