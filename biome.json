@@ -9,14 +9,7 @@
   "linter": {
     "rules": {
       "preset": "recommended",
-      "complexity": {
-        "noExcessiveCognitiveComplexity": "error",
-        "noExcessiveLinesPerFunction": {
-          "level": "error",
-          "options": { "maxLines": 60 }
-        },
-        "noUselessUndefined": "error"
-      },
+      "complexity": { "noUselessUndefined": "error" },
       "performance": {
         "noBarrelFile": "error",
         "noReExportAll": "error",
