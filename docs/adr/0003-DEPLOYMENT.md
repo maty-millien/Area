@@ -1,4 +1,4 @@
-# ADR 0003 — Repository and deployment
+# ADR 0003: Repository and deployment
 
 - Date: 2026-11-30
 - Status: Accepted
@@ -11,12 +11,13 @@ This decision deserves a record because hosting affects whether polling continue
 
 ## Alternatives considered
 
-- **Free platform-as-a-service tiers such as those evaluated on Render and Koyeb.** A managed platform reduces VM maintenance. The evaluated tiers can put the server to sleep, which interrupts scheduled polling.
+- **Free platform-as-a-service tiers such as those evaluated on Render and Koyeb.** A managed platform reduces VM maintenance. The evaluated tiers can put the server to sleep, which interrupts scheduled polling, and Render deletes its free PostgreSQL database after 30 days.
+- **Separate repositories for the server and the clients.** Each repository would get its own history and pipeline. Changes to the API contract would then span two repositories, and the clients could not import the server's types directly.
 - **Heroku with student credits.** This would also reduce VM maintenance. The team would need a separate Heroku deployment configuration alongside the Docker Compose setup required for the project.
 
 ## Decision
 
-Use a Bun workspaces monorepo with `server/` for the Elysia API and `app/` for the Expo web and Android clients. Keep `docker-compose.yml` at the root and use one CI pipeline to lint, test and build both workspaces, including the Android artifact.
+Use a Bun workspaces monorepo with `server/` for the Elysia API and `app/` for the Expo web and Android clients. Keep `docker-compose.yml` at the root and use one CI pipeline to lint, typecheck and test both workspaces. Docker Compose builds the Android APK alongside the server and web images.
 
 Run the deployed stack on one Azure VM using student credits and the same Compose file. Put Caddy in front of the stack to serve HTTPS on the Azure DNS hostname, which is also used for the public OAuth callback. After a merge into `main`, GitHub Actions connects to the VM over SSH, rebuilds and updates the stack.
 
