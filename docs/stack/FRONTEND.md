@@ -74,7 +74,7 @@ axe DevTools (axe-core 4.13.0) scanned `http://localhost:8081/` with the WCAG 2.
 What this tells us:
 
 - The two WCAG failures are omissions in the template, each fixed in one line: a text alternative (or an empty one for a decorative image) and a page title with `expo-router/head`.
-- The 8 best-practice issues are the real cost of react-native-web: it renders `<div>` elements unless a component declares `role="heading"`, `role="main"` or `role="navigation"`. We will put that structure in a few shared components (a screen that sets the page title and the `main` landmark, a heading) so each screen gets it without thinking about it.
+- The 7 best-practice issues from the template are the real cost of react-native-web: it renders `<div>` elements unless a component declares `role="heading"`, `role="main"` or `role="navigation"`. We will put that structure in a few shared components (a screen that sets the page title and the `main` landmark, a heading) so each screen gets it without thinking about it.
 - A scan run in someone's browser picks up what their extensions inject. The audit of #23 will run axe in Playwright, in a clean browser, in CI.
 
 ### What the evidence doesn't cover
