@@ -10,7 +10,7 @@
     "dev:app": "bun --cwd app start",
     "check": "biome check --write --error-on-warnings .",
     "typecheck": "bun --cwd server typecheck && bun --cwd app typecheck",
-    "test": "bun --cwd server test",
+    "test": "bun run --cwd server test",
     "ci": "bun run check && bun run typecheck && bun run test"
   },
   "devDependencies": {
