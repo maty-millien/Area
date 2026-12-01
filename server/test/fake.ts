@@ -42,7 +42,10 @@ const fake: Service = {
       id: "fake.date",
       name: "Date",
       description: "Needs a date.",
-      parameters: t.Object({ at: t.String({ format: "date-time" }) }),
+      parameters: t.Object({
+        at: t.String({ format: "date-time" }),
+        hour: t.Optional(t.String({ pattern: "^\\d\\d$" })),
+      }),
       publishes: [],
       run: async () => ({}),
     }),

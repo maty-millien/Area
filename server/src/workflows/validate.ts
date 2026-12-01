@@ -29,6 +29,8 @@ export const validateGraph = (
   ]
   const allIds = new Set(["trigger", ...reactions.map(node => node.id)])
   const seen = new Set<string>()
+  if (graph.trigger.id !== "trigger")
+    report(graph.trigger.id, null, 'The trigger\'s id must be "trigger"')
   for (const { id } of reactions) {
     if (!idPattern.test(id))
       report(
@@ -77,7 +79,7 @@ export const validateGraph = (
     scope: Scope,
   ) => {
     for (const field of Object.keys(params))
-      if (!(field in schema.properties))
+      if (!Object.hasOwn(schema.properties, field))
         report(nodeId, field, "Unknown parameter")
     const reported = new Set<string>()
     for (const error of Value.Errors(schema, params)) {
@@ -95,7 +97,7 @@ export const validateGraph = (
         report(nodeId, field, error.message)
     }
     for (const [field, value] of Object.entries(params))
-      if (typeof value === "string" && field in schema.properties)
+      if (typeof value === "string" && Object.hasOwn(schema.properties, field))
         checkText(nodeId, field, value, scope)
   }
 

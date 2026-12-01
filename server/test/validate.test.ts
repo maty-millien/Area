@@ -69,6 +69,29 @@ describe("validateGraph", () => {
     ])
   })
 
+  it("rejects a trigger id other than trigger", () => {
+    expect(errorsOf({ trigger: { ...trigger, id: "Trigger" } })).toEqual([
+      'Trigger.null: The trigger\'s id must be "trigger"',
+    ])
+  })
+
+  it("rejects parameters named like built-in object properties", () => {
+    expect(
+      errorsOf({
+        steps: [
+          {
+            id: "step",
+            type: "fake.echo",
+            params: { text: "a", constructor: "b", toString: 5 },
+          },
+        ],
+      }),
+    ).toEqual([
+      "step.constructor: Unknown parameter",
+      "step.toString: Unknown parameter",
+    ])
+  })
+
   it("rejects missing, unknown and mistyped parameters", () => {
     expect(
       errorsOf({
@@ -163,6 +186,18 @@ describe("validateGraph", () => {
         ],
       }),
     ).toEqual(["step.prefix: Expected string length less or equal to 3"])
+  })
+
+  it("checks patterns only on values without references", () => {
+    const hour = (value: string) => ({
+      id: "step",
+      type: "fake.date",
+      params: { at: "2026-12-01T09:00:00Z", hour: value },
+    })
+    expect(errorsOf({ steps: [hour("9h")] })).toEqual([
+      "step.hour: Expected string to match '^\\d\\d$'",
+    ])
+    expect(errorsOf({ steps: [hour("{{ trigger.url }}")] })).toEqual([])
   })
 
   it("checks formats only on values without references", () => {

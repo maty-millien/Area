@@ -10,7 +10,7 @@ const Params = t.Record(t.String(), t.Unknown(), {
 })
 
 const Trigger = t.Object({
-  id: t.Literal("trigger"),
+  id: t.String({ description: "Always trigger" }),
   type: t.String({ description: "Action id from about.json" }),
   params: Params,
 })

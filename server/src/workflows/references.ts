@@ -29,7 +29,11 @@ export const substitute = (
   text.replace(referencePattern, raw => {
     const [reference] = findReferences(raw)
     if (!reference?.node) throw new Error(`${raw} is not a valid reference`)
-    const value = scope.get(reference.node)?.[reference.key]
+    const outputs = scope.get(reference.node)
+    const value =
+      outputs && Object.hasOwn(outputs, reference.key)
+        ? outputs[reference.key]
+        : undefined
     if (value === undefined)
       throw new MissingKey(`${reference.node}.${reference.key}`)
     return value

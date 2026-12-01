@@ -198,6 +198,32 @@ describe("execute", () => {
     )
   })
 
+  it("checks patterns after substitution", async () => {
+    const workflow = graph({
+      steps: [
+        {
+          id: "date",
+          type: "fake.date",
+          params: { at: "2026-12-01T09:00:00Z", hour: "{{ trigger.url }}" },
+        },
+      ],
+    })
+    expect((await summary(workflow)).failure?.message).toBe(
+      "Invalid parameter hour: Expected string to match '^\\d\\d$'",
+    )
+  })
+
+  it("treats built-in object properties as missing keys", async () => {
+    const workflow = graph({
+      steps: [echo("first", "{{ trigger.constructor }}")],
+    })
+    expect((await summary(workflow)).failure).toEqual({
+      nodeId: "first",
+      missingKey: "trigger.constructor",
+      message: "Missing {{ trigger.constructor }}",
+    })
+  })
+
   it("fails on a node type removed since the save", async () => {
     const workflow = graph({
       steps: [{ id: "gone", type: "fake.gone", params: {} }],
