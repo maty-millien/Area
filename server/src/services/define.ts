@@ -1,0 +1,55 @@
+import type { Static, TObject } from "@sinclair/typebox"
+import "elysia/type-system"
+
+export type Outputs<Key extends string = string> = Record<Key, string>
+
+export type NodeContext = { userId: string; signal: AbortSignal }
+
+export type TriggerEvent<Key extends string = string> = {
+  id: string
+  outputs: Outputs<Key>
+}
+
+type NodeInfo<Params extends TObject, Key extends string> = {
+  id: string
+  name: string
+  description: string
+  parameters: Params
+  publishes: readonly Key[]
+}
+
+export type ActionType<
+  Params extends TObject = TObject,
+  Key extends string = string,
+> = NodeInfo<Params, Key> & {
+  poll: (
+    params: Static<Params>,
+    context: NodeContext,
+  ) => Promise<TriggerEvent<Key>[]>
+}
+
+export type ReactionType<
+  Params extends TObject = TObject,
+  Key extends string = string,
+> = NodeInfo<Params, Key> & {
+  run: (params: Static<Params>, context: NodeContext) => Promise<Outputs<Key>>
+}
+
+export type Service = {
+  id: string
+  name: string
+  auth: "oauth2" | "none"
+  actions: ActionType[]
+  reactions: ReactionType[]
+}
+
+export const action = <Params extends TObject, const Key extends string>(
+  type: ActionType<Params, Key>,
+) => type as unknown as ActionType
+
+export const reaction = <Params extends TObject, const Key extends string>(
+  type: ReactionType<Params, Key>,
+) => type as unknown as ReactionType
+
+export const notImplemented = (id: string) => () =>
+  Promise.reject(new Error(`${id} is not implemented yet`))

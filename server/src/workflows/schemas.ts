@@ -1,49 +1,91 @@
 import { type Static, t } from "elysia"
 
-const ActionNode = t.Object({
-  id: t.String(),
-  kind: t.Literal("action"),
-  type: t.String({ description: "Action id from about.json" }),
-  params: t.Record(t.String(), t.Unknown()),
+const NodeId = t.String({
+  description:
+    "Unique in the workflow and used in references: a lowercase letter, then up to 63 lowercase letters, digits or _",
 })
 
-const ReactionNode = t.Object({
-  id: t.String(),
-  kind: t.Literal("reaction"),
-  type: t.String({ description: "REAction id from about.json" }),
-  params: t.Record(t.String(), t.Unknown()),
+const Params = t.Record(t.String(), t.Unknown(), {
+  description: "Values for the node type's parameters from about.json",
 })
 
-const ConditionNode = t.Object({
-  id: t.String(),
-  kind: t.Literal("condition"),
-  left: t.String({ description: "A reference such as {{ trigger.branch }}" }),
-  operator: t.Union([t.Literal("equals"), t.Literal("contains")]),
-  right: t.String(),
-})
+const strict = { additionalProperties: false }
 
-export const Node = t.Union([ActionNode, ReactionNode, ConditionNode])
+const Trigger = t.Object(
+  {
+    id: t.String({ description: "Always trigger" }),
+    type: t.String({ description: "Action id from about.json" }),
+    params: Params,
+  },
+  strict,
+)
 
-export const Edge = t.Object({
-  from: t.String(),
-  to: t.String(),
-  branch: t.Optional(t.Union([t.Literal("true"), t.Literal("false")])),
-})
+const Reaction = t.Object(
+  {
+    id: NodeId,
+    type: t.String({ description: "REAction id from about.json" }),
+    params: Params,
+  },
+  strict,
+)
+
+const Condition = t.Object(
+  {
+    left: t.String({
+      description:
+        "Text with at least one reference, such as {{ trigger.branch }}",
+    }),
+    operator: t.Union([t.Literal("equals"), t.Literal("contains")]),
+    right: t.String(),
+    ifTrue: t.Array(Reaction, {
+      description: "Runs when the comparison is true",
+    }),
+    ifFalse: t.Array(Reaction, {
+      description: "Runs when the comparison is false",
+    }),
+  },
+  strict,
+)
+
+export const Graph = t.Object(
+  {
+    trigger: Trigger,
+    steps: t.Array(Reaction, {
+      description: "Runs in order after the trigger",
+    }),
+    condition: t.Optional(Condition),
+  },
+  strict,
+)
 
 export const WorkflowInput = t.Object({
   name: t.String({ minLength: 1 }),
-  nodes: t.Array(Node),
-  edges: t.Array(Edge),
+  graph: Graph,
 })
 
 export const Workflow = t.Object({
   id: t.String(),
   name: t.String(),
   enabled: t.Boolean(),
-  nodes: t.Array(Node),
-  edges: t.Array(Edge),
+  graph: Graph,
   createdAt: t.String({ format: "date-time" }),
   updatedAt: t.String({ format: "date-time" }),
 })
 
+export const InvalidWorkflow = t.Object({
+  message: t.String(),
+  errors: t.Array(
+    t.Object({
+      nodeId: t.String({ description: "trigger, condition or a node id" }),
+      field: t.Nullable(
+        t.String({ description: "Parameter name, or left for a condition" }),
+      ),
+      message: t.String(),
+    }),
+  ),
+})
+
+export type Graph = Static<typeof Graph>
+export type ReactionNode = Static<typeof Reaction>
 export type Workflow = Static<typeof Workflow>
+export type ValidationError = Static<typeof InvalidWorkflow>["errors"][number]

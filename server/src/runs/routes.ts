@@ -1,50 +1,21 @@
-import { Elysia, type Static, t } from "elysia"
+import { and, desc, eq } from "drizzle-orm"
+import { Elysia, t } from "elysia"
+import { db, isUuid } from "../db/client"
+import { runs as table, workflows } from "../db/schema"
 import { ErrorBody } from "../errors"
-import { demoWorkflow } from "../workflows/fixtures"
+import { devUserId } from "../session"
+import { ownedWorkflow } from "../workflows/routes"
+import { Run } from "./schemas"
 
-const Run = t.Object({
-  id: t.String(),
-  workflowId: t.String(),
-  status: t.Union([
-    t.Literal("running"),
-    t.Literal("succeeded"),
-    t.Literal("failed"),
-  ]),
-  startedAt: t.String({ format: "date-time" }),
-  finishedAt: t.Nullable(t.String({ format: "date-time" })),
-  failure: t.Nullable(
-    t.Object({
-      nodeId: t.String(),
-      missingKey: t.Nullable(
-        t.String({ description: "Referenced key absent at runtime" }),
-      ),
-      message: t.String(),
-    }),
-  ),
+const toRun = ({
+  startedAt,
+  finishedAt,
+  ...run
+}: typeof table.$inferSelect) => ({
+  ...run,
+  startedAt: startedAt.toISOString(),
+  finishedAt: finishedAt?.toISOString() ?? null,
 })
-
-const fixtures: Static<typeof Run>[] = [
-  {
-    id: "run_2",
-    workflowId: demoWorkflow.id,
-    status: "failed",
-    startedAt: "2026-11-30T10:00:00.000Z",
-    finishedAt: "2026-11-30T10:00:02.000Z",
-    failure: {
-      nodeId: "issue",
-      missingKey: "run_url",
-      message: "Missing {{ trigger.run_url }}",
-    },
-  },
-  {
-    id: "run_1",
-    workflowId: demoWorkflow.id,
-    status: "succeeded",
-    startedAt: "2026-11-30T09:30:00.000Z",
-    finishedAt: "2026-11-30T09:30:03.000Z",
-    failure: null,
-  },
-]
 
 const params = t.Object({ id: t.String() })
 const detail = { tags: ["Runs"] }
@@ -52,21 +23,43 @@ const detail = { tags: ["Runs"] }
 export const runs = new Elysia()
   .get(
     "/workflows/:id/runs",
-    ({ params, status }) =>
-      params.id === demoWorkflow.id
-        ? fixtures
-        : status(404, { message: "Workflow not found" }),
+    async ({ params, status }) => {
+      const where = ownedWorkflow(params.id, devUserId)
+      const [workflow] = where
+        ? await db.select({ id: workflows.id }).from(workflows).where(where)
+        : []
+      if (!workflow) return status(404, { message: "Workflow not found" })
+      const rows = await db
+        .select()
+        .from(table)
+        .where(eq(table.workflowId, workflow.id))
+        .orderBy(desc(table.startedAt))
+        .limit(100)
+      return rows.map(toRun)
+    },
     {
       params,
       response: { 200: t.Array(Run), 404: ErrorBody },
-      detail: { ...detail, summary: "Runs of a workflow, newest first" },
+      detail: {
+        ...detail,
+        summary: "Last 100 runs of a workflow, newest first",
+      },
     },
   )
   .get(
     "/runs/:id",
-    ({ params, status }) =>
-      fixtures.find(run => run.id === params.id) ??
-      status(404, { message: "Run not found" }),
+    async ({ params, status }) => {
+      const [row] = isUuid(params.id)
+        ? await db
+            .select({ run: table })
+            .from(table)
+            .innerJoin(workflows, eq(workflows.id, table.workflowId))
+            .where(
+              and(eq(table.id, params.id), eq(workflows.userId, devUserId)),
+            )
+        : []
+      return row ? toRun(row.run) : status(404, { message: "Run not found" })
+    },
     {
       params,
       response: { 200: Run, 404: ErrorBody },

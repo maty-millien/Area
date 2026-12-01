@@ -81,7 +81,7 @@ Service tokens (GitHub, Discord, Google scopes) are encrypted with AES-256-GCM b
 
 ### Workflow model
 
-A workflow is one row with its graph (nodes and edges) in a JSONB column, validated against a schema on save. It maps directly to the builder's list, and a save is one atomic write.
+A workflow is one row with a JSONB column shaped as the builder's list: the trigger, the reactions after it, and an optional condition holding its two branches as two more lists. A list can't loop or merge and the format has no room for a second condition, so the schema alone refuses the shapes the subject forbids. A save is one atomic write.
 
 Nodes reference earlier values as `{{ node.key }}`, like `{{ trigger.subject }}` or `{{ node_2.file_id }}`. Substitution is plain text replacement that never evaluates code, and a reference to a key the node type doesn't declare is refused on save. A condition compares one reference to a fixed value with `equals` or `contains`, like `{{ trigger.branch }} equals main`, and takes its first branch when true, its second otherwise.
 

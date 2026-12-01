@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia"
-import { catalogue } from "../about/catalogue"
+import { registry } from "./registry"
 
 const Service = t.Object({
   id: t.String(),
@@ -12,7 +12,7 @@ export const services = new Elysia({ prefix: "/services" })
   .get(
     "",
     () =>
-      catalogue.map(({ id, name, auth }) => ({
+      registry.services.map(({ id, name, auth }) => ({
         id,
         name,
         auth,
