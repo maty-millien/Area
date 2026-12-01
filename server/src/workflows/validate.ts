@@ -92,12 +92,18 @@ export const validateGraph = (
         continue
       }
       if (reported.has(field)) continue
+      const withReference = hasReference(params[field])
+      const isText = schema.properties[field]?.type === "string"
+      if (withReference && isText && checkedAfterSubstitution.has(error.type))
+        continue
       reported.add(field)
-      if (!hasReference(params[field])) report(nodeId, field, error.message)
-      else if (schema.properties[field]?.type !== "string")
-        report(nodeId, field, "References are only allowed in text parameters")
-      else if (!checkedAfterSubstitution.has(error.type))
-        report(nodeId, field, error.message)
+      report(
+        nodeId,
+        field,
+        withReference && !isText
+          ? "References are only allowed in text parameters"
+          : error.message,
+      )
     }
     for (const [field, value] of Object.entries(params))
       if (typeof value === "string" && Object.hasOwn(schema.properties, field))

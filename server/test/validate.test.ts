@@ -229,7 +229,9 @@ describe("validateGraph", () => {
             id: "strange.node",
             name: "Strange",
             description: "Declares a format nobody registered.",
-            parameters: t.Object({ value: t.String({ format: "nothing" }) }),
+            parameters: t.Object({
+              value: t.String({ pattern: "^x$", format: "nothing" }),
+            }),
             publishes: [],
             run: async () => ({}),
           }),
