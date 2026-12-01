@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { db, isUuid } from "../db/client"
 import { workflows as table } from "../db/schema"
@@ -100,9 +100,7 @@ export const workflows = new Elysia({ prefix: "/workflows" })
         .update(table)
         .set({
           ...body,
-          baselinePending:
-            current.baselinePending ||
-            !Bun.deepEquals(current.graph.trigger, body.graph.trigger),
+          baselinePending: sql`${table.baselinePending} OR ${table.graph} -> 'trigger' IS DISTINCT FROM ${JSON.stringify(body.graph.trigger)}::jsonb`,
           updatedAt: new Date(),
         })
         .where(eq(table.id, current.id))

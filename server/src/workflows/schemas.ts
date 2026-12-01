@@ -9,38 +9,54 @@ const Params = t.Record(t.String(), t.Unknown(), {
   description: "Values for the node type's parameters from about.json",
 })
 
-const Trigger = t.Object({
-  id: t.String({ description: "Always trigger" }),
-  type: t.String({ description: "Action id from about.json" }),
-  params: Params,
-})
+const strict = { additionalProperties: false }
 
-const Reaction = t.Object({
-  id: NodeId,
-  type: t.String({ description: "REAction id from about.json" }),
-  params: Params,
-})
+const Trigger = t.Object(
+  {
+    id: t.String({ description: "Always trigger" }),
+    type: t.String({ description: "Action id from about.json" }),
+    params: Params,
+  },
+  strict,
+)
 
-const Condition = t.Object({
-  left: t.String({
-    description:
-      "Text with at least one reference, such as {{ trigger.branch }}",
-  }),
-  operator: t.Union([t.Literal("equals"), t.Literal("contains")]),
-  right: t.String(),
-  ifTrue: t.Array(Reaction, {
-    description: "Runs when the comparison is true",
-  }),
-  ifFalse: t.Array(Reaction, {
-    description: "Runs when the comparison is false",
-  }),
-})
+const Reaction = t.Object(
+  {
+    id: NodeId,
+    type: t.String({ description: "REAction id from about.json" }),
+    params: Params,
+  },
+  strict,
+)
 
-export const Graph = t.Object({
-  trigger: Trigger,
-  steps: t.Array(Reaction, { description: "Runs in order after the trigger" }),
-  condition: t.Optional(Condition),
-})
+const Condition = t.Object(
+  {
+    left: t.String({
+      description:
+        "Text with at least one reference, such as {{ trigger.branch }}",
+    }),
+    operator: t.Union([t.Literal("equals"), t.Literal("contains")]),
+    right: t.String(),
+    ifTrue: t.Array(Reaction, {
+      description: "Runs when the comparison is true",
+    }),
+    ifFalse: t.Array(Reaction, {
+      description: "Runs when the comparison is false",
+    }),
+  },
+  strict,
+)
+
+export const Graph = t.Object(
+  {
+    trigger: Trigger,
+    steps: t.Array(Reaction, {
+      description: "Runs in order after the trigger",
+    }),
+    condition: t.Optional(Condition),
+  },
+  strict,
+)
 
 export const WorkflowInput = t.Object({
   name: t.String({ minLength: 1 }),

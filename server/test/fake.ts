@@ -8,6 +8,8 @@ import {
 import { createRegistry } from "../src/services/registry"
 import type { Graph } from "../src/workflows/schemas"
 
+export const slowSignals: AbortSignal[] = []
+
 const fake: Service = {
   id: "fake",
   name: "Fake",
@@ -63,7 +65,10 @@ const fake: Service = {
       description: "Never answers.",
       parameters: t.Object({}),
       publishes: [],
-      run: () => new Promise<Record<never, string>>(() => {}),
+      run: (_, { signal }) => {
+        slowSignals.push(signal)
+        return new Promise<Record<never, string>>(() => {})
+      },
     }),
   ],
 }

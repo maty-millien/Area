@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { execute } from "../src/runs/engine"
 import type { Graph } from "../src/workflows/schemas"
-import { echo, graph, registry } from "./fake"
+import { echo, graph, registry, slowSignals } from "./fake"
 
 const run = (
   workflow: Graph,
@@ -185,6 +185,7 @@ describe("execute", () => {
     expect((await summary(workflow)).failure?.message).toBe(
       "No answer after 0.05 s",
     )
+    expect(slowSignals.at(-1)?.aborted).toBe(true)
   })
 
   it("checks parameters after substitution", async () => {

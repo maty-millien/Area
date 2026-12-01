@@ -94,6 +94,63 @@ describe("saving a workflow", () => {
   })
 })
 
+describe("updating a workflow", () => {
+  const resetBaseline = (id: string) =>
+    db
+      .update(workflows)
+      .set({ baselinePending: false })
+      .where(eq(workflows.id, id))
+
+  it("asks for a baseline poll when only the trigger type changes", async () => {
+    const { id } = await create()
+    await resetBaseline(id)
+    const body = workflowInput()
+    body.graph.trigger.type = "gcalendar.event_starts_soon"
+    body.graph.steps = []
+    expect((await request("PUT", `/api/workflows/${id}`, body)).status).toBe(
+      200,
+    )
+    expect((await row(id)).baselinePending).toBe(true)
+  })
+
+  it("keeps the baseline when the trigger is unchanged", async () => {
+    const { id } = await create()
+    await resetBaseline(id)
+    const body = workflowInput()
+    body.graph.steps = []
+    expect((await request("PUT", `/api/workflows/${id}`, body)).status).toBe(
+      200,
+    )
+    expect((await row(id)).baselinePending).toBe(false)
+  })
+
+  it("refuses an invalid graph without saving it", async () => {
+    const { id } = await create()
+    const response = await request(
+      "PUT",
+      `/api/workflows/${id}`,
+      workflowInput(0),
+    )
+    expect(response.status).toBe(422)
+    expect((await response.json()).errors).toEqual([
+      {
+        nodeId: "trigger",
+        field: "minutes",
+        message: "Expected integer to be greater or equal to 1",
+      },
+    ])
+    expect((await row(id)).graph.trigger.params).toEqual({ minutes: 5 })
+  })
+
+  it("refuses keys the format doesn't declare", async () => {
+    const body = {
+      ...workflowInput(),
+      graph: { ...workflowInput().graph, conditon: {} },
+    }
+    expect((await request("POST", "/api/workflows", body)).status).toBe(422)
+  })
+})
+
 describe("running a workflow", () => {
   it("records the failing node and the missing key", async () => {
     const { id } = await create()

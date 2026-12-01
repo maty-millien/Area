@@ -6,7 +6,7 @@ import { runs } from "./runs/routes"
 import { services } from "./services/routes"
 import { workflows } from "./workflows/routes"
 
-export const app = new Elysia()
+export const app = new Elysia({ normalize: false })
   .use(cors())
   .use(
     openapi({

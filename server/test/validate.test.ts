@@ -92,6 +92,15 @@ describe("validateGraph", () => {
     ])
   })
 
+  it("rejects an id shared by a step and a branch", () => {
+    expect(
+      errorsOf({
+        steps: [echo("shared", "a")],
+        condition: { ...condition, ifTrue: [echo("shared", "b")] },
+      }),
+    ).toEqual(['shared.null: The id "shared" is used twice'])
+  })
+
   it("rejects missing, unknown and mistyped parameters", () => {
     expect(
       errorsOf({
