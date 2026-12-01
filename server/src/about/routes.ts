@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia"
-import { catalogue, ServiceType } from "./catalogue"
+import { registry } from "../services/registry"
+import { describeService, ServiceType } from "./schema"
 
 const About = t.Object({
   schemaVersion: t.Literal(1),
@@ -17,7 +18,7 @@ export const about = new Elysia().get(
     client: { host: server?.requestIP(request)?.address ?? "" },
     server: {
       current_time: Math.floor(Date.now() / 1000),
-      services: catalogue,
+      services: registry.services.map(describeService),
     },
   }),
   {

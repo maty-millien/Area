@@ -1,39 +1,88 @@
+import { and, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
+import { db, isUuid } from "../db/client"
+import { workflows as table } from "../db/schema"
 import { ErrorBody } from "../errors"
-import { demoWorkflow } from "./fixtures"
-import { Workflow, WorkflowInput } from "./schemas"
+import { registry } from "../services/registry"
+import { devUserId } from "../session"
+import { InvalidWorkflow, Workflow, WorkflowInput } from "./schemas"
+import { validateGraph } from "./validate"
+
+export const ownedWorkflow = (id: string, userId: string) =>
+  isUuid(id) ? and(eq(table.id, id), eq(table.userId, userId)) : undefined
+
+const findWorkflow = async (id: string, userId: string) => {
+  const where = ownedWorkflow(id, userId)
+  if (!where) return
+  const [row] = await db.select().from(table).where(where)
+  return row
+}
+
+const toWorkflow = ({
+  id,
+  name,
+  enabled,
+  graph,
+  createdAt,
+  updatedAt,
+}: typeof table.$inferSelect) => ({
+  id,
+  name,
+  enabled,
+  graph,
+  createdAt: createdAt.toISOString(),
+  updatedAt: updatedAt.toISOString(),
+})
+
+const invalid = (body: typeof WorkflowInput.static) => {
+  const errors = validateGraph(body.graph, registry)
+  return errors.length > 0 ? { message: "Invalid workflow", errors } : null
+}
 
 const params = t.Object({ id: t.String() })
 const notFound = { message: "Workflow not found" }
 const detail = { tags: ["Workflows"] }
 
 export const workflows = new Elysia({ prefix: "/workflows" })
-  .get("", () => [demoWorkflow], {
-    response: t.Array(Workflow),
-    detail: { ...detail, summary: "List workflows" },
-  })
+  .get(
+    "",
+    async () =>
+      (
+        await db
+          .select()
+          .from(table)
+          .where(eq(table.userId, devUserId))
+          .orderBy(table.createdAt)
+      ).map(toWorkflow),
+    {
+      response: t.Array(Workflow),
+      detail: { ...detail, summary: "List workflows" },
+    },
+  )
   .post(
     "",
-    ({ body, status }) => {
-      const now = new Date().toISOString()
-      return status(201, {
-        ...body,
-        id: "wf_2",
-        enabled: false,
-        createdAt: now,
-        updatedAt: now,
-      })
+    async ({ body, status }) => {
+      const error = invalid(body)
+      if (error) return status(422, error)
+      const [row] = await db
+        .insert(table)
+        .values({ ...body, userId: devUserId })
+        .returning()
+      if (!row) throw new Error("The workflow was not saved")
+      return status(201, toWorkflow(row))
     },
     {
       body: WorkflowInput,
-      response: { 201: Workflow },
+      response: { 201: Workflow, 422: InvalidWorkflow },
       detail: { ...detail, summary: "Create a workflow, disabled" },
     },
   )
   .get(
     "/:id",
-    ({ params, status }) =>
-      params.id === demoWorkflow.id ? demoWorkflow : status(404, notFound),
+    async ({ params, status }) => {
+      const row = await findWorkflow(params.id, devUserId)
+      return row ? toWorkflow(row) : status(404, notFound)
+    },
     {
       params,
       response: { 200: Workflow, 404: ErrorBody },
@@ -42,27 +91,44 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   )
   .put(
     "/:id",
-    ({ params, body, status }) =>
-      params.id === demoWorkflow.id
-        ? { ...demoWorkflow, ...body, updatedAt: new Date().toISOString() }
-        : status(404, notFound),
+    async ({ params, body, status }) => {
+      const current = await findWorkflow(params.id, devUserId)
+      if (!current) return status(404, notFound)
+      const error = invalid(body)
+      if (error) return status(422, error)
+      const [row] = await db
+        .update(table)
+        .set({
+          ...body,
+          baselinePending:
+            current.baselinePending ||
+            !Bun.deepEquals(current.graph.trigger, body.graph.trigger),
+          updatedAt: new Date(),
+        })
+        .where(eq(table.id, current.id))
+        .returning()
+      return row ? toWorkflow(row) : status(404, notFound)
+    },
     {
       params,
       body: WorkflowInput,
-      response: { 200: Workflow, 404: ErrorBody },
+      response: { 200: Workflow, 404: ErrorBody, 422: InvalidWorkflow },
       detail: { ...detail, summary: "Replace a workflow's name and graph" },
     },
   )
   .patch(
     "/:id",
-    ({ params, body, status }) =>
-      params.id === demoWorkflow.id
-        ? {
-            ...demoWorkflow,
-            enabled: body.enabled,
-            updatedAt: new Date().toISOString(),
-          }
-        : status(404, notFound),
+    async ({ params, body, status }) => {
+      const where = ownedWorkflow(params.id, devUserId)
+      const [row] = where
+        ? await db
+            .update(table)
+            .set({ enabled: body.enabled, updatedAt: new Date() })
+            .where(where)
+            .returning()
+        : []
+      return row ? toWorkflow(row) : status(404, notFound)
+    },
     {
       params,
       body: t.Object({ enabled: t.Boolean() }),
@@ -72,10 +138,13 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   )
   .delete(
     "/:id",
-    ({ params, status }) =>
-      params.id === demoWorkflow.id
-        ? status(204, undefined)
-        : status(404, notFound),
+    async ({ params, status }) => {
+      const where = ownedWorkflow(params.id, devUserId)
+      const [row] = where
+        ? await db.delete(table).where(where).returning({ id: table.id })
+        : []
+      return row ? status(204, undefined) : status(404, notFound)
+    },
     {
       params,
       response: { 204: t.Void(), 404: ErrorBody },

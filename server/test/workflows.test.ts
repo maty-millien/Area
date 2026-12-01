@@ -1,0 +1,130 @@
+import { afterEach, describe, expect, it } from "bun:test"
+import { eq } from "drizzle-orm"
+import { db } from "../src/db/client"
+import { runs, workflows } from "../src/db/schema"
+import { failInterruptedRuns, runWorkflow } from "../src/runs/engine"
+import { request, workflowInput } from "./request"
+
+const created: string[] = []
+
+const create = async (body = workflowInput()) => {
+  const workflow = await (await request("POST", "/api/workflows", body)).json()
+  created.push(workflow.id)
+  return workflow
+}
+
+const row = async (id: string) => {
+  const [found] = await db.select().from(workflows).where(eq(workflows.id, id))
+  if (!found) throw new Error(`Workflow ${id} not found`)
+  return found
+}
+
+afterEach(async () => {
+  for (const id of created.splice(0))
+    await request("DELETE", `/api/workflows/${id}`)
+})
+
+describe("saving a workflow", () => {
+  it("lists every error with its node and field", async () => {
+    const body = workflowInput(0)
+    body.graph.steps.push({
+      id: "notify",
+      type: "discord.post_message",
+      params: { channelId: "1", content: "{{ later.message_id }}" },
+    })
+    const response = await request("POST", "/api/workflows", body)
+    expect(response.status).toBe(422)
+    expect(await response.json()).toEqual({
+      message: "Invalid workflow",
+      errors: [
+        {
+          nodeId: "notify",
+          field: null,
+          message: 'The id "notify" is used twice',
+        },
+        {
+          nodeId: "trigger",
+          field: "minutes",
+          message: "Expected integer to be greater or equal to 1",
+        },
+        {
+          nodeId: "notify",
+          field: "content",
+          message: '{{ later.message_id }} refers to an unknown step "later"',
+        },
+      ],
+    })
+  })
+
+  it("asks for a baseline poll when the trigger changes", async () => {
+    const { id } = await create()
+    await db
+      .update(workflows)
+      .set({ baselinePending: false })
+      .where(eq(workflows.id, id))
+
+    const renamed = { ...workflowInput(), name: "Renamed" }
+    expect((await request("PUT", `/api/workflows/${id}`, renamed)).status).toBe(
+      200,
+    )
+    expect((await row(id)).baselinePending).toBe(false)
+
+    expect(
+      (await request("PUT", `/api/workflows/${id}`, workflowInput(10))).status,
+    ).toBe(200)
+    expect((await row(id)).baselinePending).toBe(true)
+  })
+})
+
+describe("running a workflow", () => {
+  it("records the failing node and the missing key", async () => {
+    const { id } = await create()
+    const result = await runWorkflow(await row(id), {})
+    const response = await request("GET", `/api/runs/${result.id}`)
+    expect(await response.json()).toMatchObject({
+      workflowId: id,
+      status: "failed",
+      failure: {
+        nodeId: "notify",
+        missingKey: "trigger.time",
+        message: "Missing {{ trigger.time }}",
+      },
+      steps: [{ nodeId: "notify", status: "failed" }],
+    })
+  })
+
+  it("lists runs newest first", async () => {
+    const { id } = await create()
+    const workflow = await row(id)
+    const first = await runWorkflow(workflow, {})
+    const second = await runWorkflow(workflow, { time: "09:00" })
+    const listed = await (
+      await request("GET", `/api/workflows/${id}/runs`)
+    ).json()
+    expect(listed.map((run: { id: string }) => run.id)).toEqual([
+      second.id,
+      first.id,
+    ])
+    expect(listed[0].failure.message).toBe(
+      "discord.post_message is not implemented yet",
+    )
+  })
+
+  it("fails runs left running by a stopped server", async () => {
+    const { id } = await create()
+    const [run] = await db.insert(runs).values({ workflowId: id }).returning()
+    await failInterruptedRuns()
+    const response = await request("GET", `/api/runs/${run?.id}`)
+    expect(await response.json()).toMatchObject({
+      status: "failed",
+      failure: { nodeId: null, message: "The server stopped during the run" },
+    })
+  })
+
+  it("deletes runs with their workflow", async () => {
+    const { id } = await create()
+    const { id: runId } = await runWorkflow(await row(id), {})
+    await request("DELETE", `/api/workflows/${id}`)
+    expect(await db.select().from(runs).where(eq(runs.id, runId))).toEqual([])
+  })
+})

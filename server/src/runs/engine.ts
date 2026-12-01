@@ -1,0 +1,185 @@
+import { Value } from "@sinclair/typebox/value"
+import { eq } from "drizzle-orm"
+import { db } from "../db/client"
+import { runs } from "../db/schema"
+import type { Outputs, ReactionType } from "../services/define"
+import {
+  registry as defaultRegistry,
+  type Registry,
+} from "../services/registry"
+import { MissingKey, substitute } from "../workflows/references"
+import type { Graph, ReactionNode } from "../workflows/schemas"
+import type { Failure, RunStatus, Step } from "./schemas"
+
+export type Execution = {
+  status: Exclude<RunStatus, "running">
+  steps: Step[]
+  failure: Failure | null
+}
+
+type Options = { registry: Registry; userId: string; timeoutMs?: number }
+
+class RunFailed extends Error {
+  constructor(readonly failure: Failure) {
+    super(failure.message)
+  }
+}
+
+const withTimeout = async <T>(
+  start: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+) => {
+  const controller = new AbortController()
+  let timer: Timer | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error(`No answer after ${timeoutMs / 1000} s`))
+    }, timeoutMs)
+  })
+  try {
+    return await Promise.race([start(controller.signal), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const resolveParams = (
+  type: ReactionType,
+  params: Record<string, unknown>,
+  scope: Map<string, Outputs>,
+) => {
+  const resolved = Object.fromEntries(
+    Object.entries(params).map(([field, value]) => [
+      field,
+      typeof value === "string" ? substitute(value, scope) : value,
+    ]),
+  )
+  const [error] = Value.Errors(type.parameters, resolved)
+  if (error)
+    throw new Error(
+      `Invalid parameter ${error.path.slice(1) || "list"}: ${error.message}`,
+    )
+  return resolved
+}
+
+export const execute = async (
+  graph: Graph,
+  triggerOutputs: Outputs,
+  { registry, userId, timeoutMs = 30_000 }: Options,
+): Promise<Execution> => {
+  const scope = new Map([["trigger", triggerOutputs]])
+  const steps: Step[] = []
+
+  const step = async (
+    nodeId: string,
+    work: () => Promise<Pick<Step, "branch">>,
+  ) => {
+    const startedAt = new Date().toISOString()
+    try {
+      const extra = await work()
+      steps.push({
+        nodeId,
+        status: "succeeded",
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        ...extra,
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      steps.push({
+        nodeId,
+        status: "failed",
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        error: message,
+      })
+      throw new RunFailed({
+        nodeId,
+        missingKey: error instanceof MissingKey ? error.key : null,
+        message,
+      })
+    }
+  }
+
+  const runReactions = async (nodes: ReactionNode[]) => {
+    for (const node of nodes)
+      await step(node.id, async () => {
+        const type = registry.reactions.get(node.type)
+        if (!type) throw new Error(`Unknown REAction "${node.type}"`)
+        const params = resolveParams(type, node.params, scope)
+        const outputs = await withTimeout(
+          signal => type.run(params, { userId, signal }),
+          timeoutMs,
+        )
+        scope.set(node.id, outputs)
+        return {}
+      })
+  }
+
+  try {
+    await runReactions(graph.steps)
+    const { condition } = graph
+    if (condition) {
+      let matches = false
+      await step("condition", async () => {
+        const left = substitute(condition.left, scope)
+        matches =
+          condition.operator === "equals"
+            ? left === condition.right
+            : left.includes(condition.right)
+        return { branch: matches ? "true" : "false" }
+      })
+      await runReactions(matches ? condition.ifTrue : condition.ifFalse)
+    }
+    return { status: "succeeded", steps, failure: null }
+  } catch (error) {
+    if (!(error instanceof RunFailed)) throw error
+    return { status: "failed", steps, failure: error.failure }
+  }
+}
+
+export const runWorkflow = async (
+  workflow: { id: string; userId: string; graph: Graph },
+  triggerOutputs: Outputs,
+  registry = defaultRegistry,
+) => {
+  const [run] = await db
+    .insert(runs)
+    .values({ workflowId: workflow.id })
+    .returning({ id: runs.id })
+  if (!run) throw new Error("The run was not recorded")
+  const execution = await execute(workflow.graph, triggerOutputs, {
+    registry,
+    userId: workflow.userId,
+  }).catch(
+    (error): Execution => ({
+      status: "failed",
+      steps: [],
+      failure: {
+        nodeId: null,
+        missingKey: null,
+        message: error instanceof Error ? error.message : String(error),
+      },
+    }),
+  )
+  await db
+    .update(runs)
+    .set({ ...execution, finishedAt: new Date() })
+    .where(eq(runs.id, run.id))
+  return { id: run.id, ...execution }
+}
+
+export const failInterruptedRuns = () =>
+  db
+    .update(runs)
+    .set({
+      status: "failed",
+      finishedAt: new Date(),
+      failure: {
+        nodeId: null,
+        missingKey: null,
+        message: "The server stopped during the run",
+      },
+    })
+    .where(eq(runs.status, "running"))

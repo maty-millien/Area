@@ -1,0 +1,115 @@
+import type { TObject } from "@sinclair/typebox"
+import { Value } from "@sinclair/typebox/value"
+import type { Registry } from "../services/registry"
+import { findReferences, hasReference } from "./references"
+import type { Graph, ReactionNode, ValidationError } from "./schemas"
+
+type Scope = Map<string, readonly string[] | null>
+
+const reservedIds = new Set(["trigger", "condition"])
+
+export const validateGraph = (
+  graph: Graph,
+  registry: Registry,
+): ValidationError[] => {
+  const errors: ValidationError[] = []
+  const report = (nodeId: string, field: string | null, message: string) =>
+    errors.push({ nodeId, field, message })
+
+  const reactions = [
+    ...graph.steps,
+    ...(graph.condition?.ifTrue ?? []),
+    ...(graph.condition?.ifFalse ?? []),
+  ]
+  const allIds = new Set(["trigger", ...reactions.map(node => node.id)])
+  const seen = new Set<string>()
+  for (const { id } of reactions) {
+    if (reservedIds.has(id)) report(id, null, `The id "${id}" is reserved`)
+    else if (seen.has(id)) report(id, null, `The id "${id}" is used twice`)
+    seen.add(id)
+  }
+
+  const checkText = (
+    nodeId: string,
+    field: string,
+    text: string,
+    scope: Scope,
+  ) => {
+    for (const { raw, node, key } of findReferences(text)) {
+      if (!node) {
+        report(nodeId, field, `${raw} is not a reference like {{ node.key }}`)
+        continue
+      }
+      const publishes = scope.get(node)
+      if (publishes === undefined)
+        report(
+          nodeId,
+          field,
+          allIds.has(node)
+            ? `${raw} refers to "${node}", which doesn't run before this step`
+            : `${raw} refers to an unknown step "${node}"`,
+        )
+      else if (publishes && !publishes.includes(key))
+        report(
+          nodeId,
+          field,
+          `${raw}: "${node}" publishes ${publishes.join(", ") || "nothing"}`,
+        )
+    }
+  }
+
+  const checkParams = (
+    nodeId: string,
+    schema: TObject,
+    params: Record<string, unknown>,
+    scope: Scope,
+  ) => {
+    for (const field of Object.keys(params))
+      if (!(field in schema.properties))
+        report(nodeId, field, "Unknown parameter")
+    const reported = new Set<string>()
+    for (const error of Value.Errors(schema, params)) {
+      const field = error.path.split("/")[1]
+      if (!field) {
+        report(nodeId, null, error.message)
+        continue
+      }
+      if (reported.has(field)) continue
+      reported.add(field)
+      if (!hasReference(params[field])) report(nodeId, field, error.message)
+      else if (schema.properties[field]?.type !== "string")
+        report(nodeId, field, "References are only allowed in text parameters")
+    }
+    for (const [field, value] of Object.entries(params))
+      if (typeof value === "string" && field in schema.properties)
+        checkText(nodeId, field, value, scope)
+  }
+
+  const checkReactions = (nodes: ReactionNode[], scope: Scope) => {
+    for (const node of nodes) {
+      const type = registry.reactions.get(node.type)
+      if (type) checkParams(node.id, type.parameters, node.params, scope)
+      else report(node.id, null, `Unknown REAction "${node.type}"`)
+      scope.set(node.id, type?.publishes ?? null)
+    }
+  }
+
+  const trigger = registry.actions.get(graph.trigger.type)
+  const scope: Scope = new Map([["trigger", trigger?.publishes ?? null]])
+  if (trigger)
+    checkParams("trigger", trigger.parameters, graph.trigger.params, new Map())
+  else report("trigger", null, `Unknown Action "${graph.trigger.type}"`)
+
+  checkReactions(graph.steps, scope)
+
+  const { condition } = graph
+  if (condition) {
+    if (findReferences(condition.left).length === 0)
+      report("condition", "left", "The condition must compare a reference")
+    checkText("condition", "left", condition.left, scope)
+    checkReactions(condition.ifTrue, new Map(scope))
+    checkReactions(condition.ifFalse, new Map(scope))
+  }
+
+  return errors
+}
