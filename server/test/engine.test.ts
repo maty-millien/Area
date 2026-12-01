@@ -82,6 +82,27 @@ describe("execute", () => {
     ])
   })
 
+  it("fails the run when a step can't be recorded", async () => {
+    const result = await execute(
+      graph({ steps: [echo("first", "a"), echo("second", "b")] }),
+      {},
+      {
+        registry,
+        userId: "test",
+        onStep: () => Promise.reject(new Error("Database unreachable")),
+      },
+    )
+    expect(result).toMatchObject({
+      status: "failed",
+      steps: [{ nodeId: "first", status: "succeeded" }],
+      failure: {
+        nodeId: null,
+        missingKey: null,
+        message: "Database unreachable",
+      },
+    })
+  })
+
   it("does not substitute references inside values", async () => {
     const workflow = graph({
       steps: [

@@ -1,4 +1,7 @@
 import { describe, expect, it } from "bun:test"
+import { Type as t } from "@sinclair/typebox"
+import { reaction } from "../src/services/define"
+import { createRegistry } from "../src/services/registry"
 import { validateGraph } from "../src/workflows/validate"
 import { echo, graph, registry, trigger } from "./fake"
 
@@ -70,8 +73,13 @@ describe("validateGraph", () => {
   })
 
   it("rejects a trigger id other than trigger", () => {
-    expect(errorsOf({ trigger: { ...trigger, id: "Trigger" } })).toEqual([
-      'Trigger.null: The trigger\'s id must be "trigger"',
+    expect(
+      errorsOf({
+        trigger: { ...trigger, id: "step" },
+        steps: [echo("step", "a")],
+      }),
+    ).toEqual([
+      'trigger.null: The trigger\'s id is "step" but must be "trigger"',
     ])
   })
 
@@ -207,6 +215,43 @@ describe("validateGraph", () => {
       "step.hour: Expected string to match '^\\d\\d$'",
     ])
     expect(errorsOf({ steps: [hour("{{ trigger.url }}")] })).toEqual([])
+  })
+
+  it("reports an unknown format at save", () => {
+    const strange = createRegistry([
+      {
+        id: "strange",
+        name: "Strange",
+        auth: "none",
+        actions: [],
+        reactions: [
+          reaction({
+            id: "strange.node",
+            name: "Strange",
+            description: "Declares a format nobody registered.",
+            parameters: t.Object({ value: t.String({ format: "nothing" }) }),
+            publishes: [],
+            run: async () => ({}),
+          }),
+        ],
+      },
+      ...registry.services,
+    ])
+    const errors = validateGraph(
+      graph({
+        steps: [
+          {
+            id: "step",
+            type: "strange.node",
+            params: { value: "{{ trigger.url }}" },
+          },
+        ],
+      }),
+      strange,
+    )
+    expect(errors).toEqual([
+      { nodeId: "step", field: "value", message: "Unknown format 'nothing'" },
+    ])
   })
 
   it("checks formats only on values without references", () => {

@@ -140,8 +140,15 @@ export const execute = async (
     }
     return { status: "succeeded", steps, failure: null }
   } catch (error) {
-    if (!(error instanceof RunFailed)) throw error
-    return { status: "failed", steps, failure: error.failure }
+    const failure =
+      error instanceof RunFailed
+        ? error.failure
+        : {
+            nodeId: null,
+            missingKey: null,
+            message: error instanceof Error ? error.message : String(error),
+          }
+    return { status: "failed", steps, failure }
   }
 }
 
@@ -155,25 +162,11 @@ export const runWorkflow = async (
     .values({ workflowId: workflow.id })
     .returning({ id: runs.id })
   if (!run) throw new Error("The run was not recorded")
-  let recorded: Step[] = []
   const execution = await execute(workflow.graph, triggerOutputs, {
     registry,
     userId: workflow.userId,
-    onStep: steps => {
-      recorded = [...steps]
-      return db.update(runs).set({ steps }).where(eq(runs.id, run.id))
-    },
-  }).catch(
-    (error): Execution => ({
-      status: "failed",
-      steps: recorded,
-      failure: {
-        nodeId: null,
-        missingKey: null,
-        message: error instanceof Error ? error.message : String(error),
-      },
-    }),
-  )
+    onStep: steps => db.update(runs).set({ steps }).where(eq(runs.id, run.id)),
+  })
   await db
     .update(runs)
     .set({ ...execution, finishedAt: new Date() })

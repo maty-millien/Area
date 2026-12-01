@@ -10,7 +10,6 @@ const reservedIds = new Set(["trigger", "condition"])
 const idPattern = /^[a-z][a-z0-9_]{0,63}$/
 const checkedAfterSubstitution = new Set([
   ValueErrorType.StringFormat,
-  ValueErrorType.StringFormatUnknown,
   ValueErrorType.StringPattern,
 ])
 
@@ -30,7 +29,11 @@ export const validateGraph = (
   const allIds = new Set(["trigger", ...reactions.map(node => node.id)])
   const seen = new Set<string>()
   if (graph.trigger.id !== "trigger")
-    report(graph.trigger.id, null, 'The trigger\'s id must be "trigger"')
+    report(
+      "trigger",
+      null,
+      `The trigger's id is "${graph.trigger.id}" but must be "trigger"`,
+    )
   for (const { id } of reactions) {
     if (!idPattern.test(id))
       report(
