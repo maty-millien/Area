@@ -10,7 +10,7 @@ The criteria come from [PROJECT.md](../PROJECT.md):
 
 - Hold users, sessions and accounts for Better Auth, and delete everything that belongs to a user when the user is deleted.
 - Store service tokens (Google, GitHub, Discord) as AES-256-GCM ciphertext, never in clear.
-- Store each workflow graph (nodes and edges) as one value, so a save is one atomic write, and refuse a malformed graph.
+- Store each workflow graph as one value, so a save is one atomic write, and refuse a malformed graph.
 - Deduplicate hook events: an event id seen once for a workflow must never trigger it again, even when two polls overlap.
 - Hold a job queue if polling outgrows an in-process scheduler.
 - Run in our `docker-compose.yml` on a single Azure VM.
