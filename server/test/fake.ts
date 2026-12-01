@@ -33,6 +33,7 @@ const fake: Service = {
       parameters: t.Object({
         text: t.String(),
         times: t.Optional(t.Integer()),
+        prefix: t.Optional(t.String({ maxLength: 3 })),
       }),
       publishes: ["echo"],
       run: async ({ text }) => ({ echo: text }),

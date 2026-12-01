@@ -56,6 +56,24 @@ describe("saving a workflow", () => {
     })
   })
 
+  it("reports a malformed id in the same format", async () => {
+    const body = workflowInput()
+    body.graph.steps[0] = {
+      ...body.graph.steps[0],
+      id: "My-Step",
+    } as (typeof body.graph.steps)[0]
+    const response = await request("POST", "/api/workflows", body)
+    expect(response.status).toBe(422)
+    expect((await response.json()).errors).toEqual([
+      {
+        nodeId: "My-Step",
+        field: null,
+        message:
+          'The id "My-Step" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _',
+      },
+    ])
+  })
+
   it("asks for a baseline poll when the trigger changes", async () => {
     const { id } = await create()
     await db
@@ -126,5 +144,38 @@ describe("running a workflow", () => {
     const { id: runId } = await runWorkflow(await row(id), {})
     await request("DELETE", `/api/workflows/${id}`)
     expect(await db.select().from(runs).where(eq(runs.id, runId))).toEqual([])
+  })
+})
+
+describe("another user's data", () => {
+  it("is never visible or editable", async () => {
+    const [other] = await db
+      .insert(workflows)
+      .values({ ...workflowInput(), userId: "other" })
+      .returning()
+    if (!other) throw new Error("The workflow was not saved")
+    const { id: runId } = await runWorkflow(other, {})
+    const attempts = [
+      ["GET", `/api/workflows/${other.id}`, undefined],
+      ["PUT", `/api/workflows/${other.id}`, workflowInput()],
+      ["PATCH", `/api/workflows/${other.id}`, { enabled: true }],
+      ["DELETE", `/api/workflows/${other.id}`, undefined],
+      ["GET", `/api/workflows/${other.id}/runs`, undefined],
+      ["GET", `/api/runs/${runId}`, undefined],
+    ] as const
+    const statuses = []
+    for (const [method, path, body] of attempts)
+      statuses.push((await request(method, path, body)).status)
+    const listed = await (await request("GET", "/api/workflows")).json()
+    const [unchanged] = await db
+      .select()
+      .from(workflows)
+      .where(eq(workflows.id, other.id))
+    await db.delete(workflows).where(eq(workflows.id, other.id))
+    expect(statuses).toEqual([404, 404, 404, 404, 404, 404])
+    expect(listed.map((workflow: { id: string }) => workflow.id)).not.toContain(
+      other.id,
+    )
+    expect(unchanged).toEqual(other)
   })
 })

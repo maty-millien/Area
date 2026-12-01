@@ -1,9 +1,8 @@
 import { type Static, t } from "elysia"
 
 const NodeId = t.String({
-  pattern: "^[a-z][a-z0-9_]*$",
-  maxLength: 64,
-  description: "Unique in the workflow, used in references",
+  description:
+    "Unique in the workflow and used in references: a lowercase letter, then up to 63 lowercase letters, digits or _",
 })
 
 const Params = t.Record(t.String(), t.Unknown(), {

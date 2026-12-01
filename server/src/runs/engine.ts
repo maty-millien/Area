@@ -17,7 +17,12 @@ export type Execution = {
   failure: Failure | null
 }
 
-type Options = { registry: Registry; userId: string; timeoutMs?: number }
+type Options = {
+  registry: Registry
+  userId: string
+  timeoutMs?: number
+  onStep?: (steps: Step[]) => PromiseLike<unknown>
+}
 
 class RunFailed extends Error {
   constructor(readonly failure: Failure) {
@@ -66,7 +71,7 @@ const resolveParams = (
 export const execute = async (
   graph: Graph,
   triggerOutputs: Outputs,
-  { registry, userId, timeoutMs = 30_000 }: Options,
+  { registry, userId, timeoutMs = 30_000, onStep }: Options,
 ): Promise<Execution> => {
   const scope = new Map([["trigger", triggerOutputs]])
   const steps: Step[] = []
@@ -76,30 +81,31 @@ export const execute = async (
     work: () => Promise<Pick<Step, "branch">>,
   ) => {
     const startedAt = new Date().toISOString()
+    let extra: Pick<Step, "branch"> = {}
+    let failure: Failure | null = null
     try {
-      const extra = await work()
-      steps.push({
-        nodeId,
-        status: "succeeded",
-        startedAt,
-        finishedAt: new Date().toISOString(),
-        ...extra,
-      })
+      extra = await work()
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      steps.push({
-        nodeId,
-        status: "failed",
-        startedAt,
-        finishedAt: new Date().toISOString(),
-        error: message,
-      })
-      throw new RunFailed({
+      failure = {
         nodeId,
         missingKey: error instanceof MissingKey ? error.key : null,
-        message,
-      })
+        message: error instanceof Error ? error.message : String(error),
+      }
     }
+    const finishedAt = new Date().toISOString()
+    steps.push(
+      failure
+        ? {
+            nodeId,
+            status: "failed",
+            startedAt,
+            finishedAt,
+            error: failure.message,
+          }
+        : { nodeId, status: "succeeded", startedAt, finishedAt, ...extra },
+    )
+    await onStep?.(steps)
+    if (failure) throw new RunFailed(failure)
   }
 
   const runReactions = async (nodes: ReactionNode[]) => {
@@ -149,13 +155,18 @@ export const runWorkflow = async (
     .values({ workflowId: workflow.id })
     .returning({ id: runs.id })
   if (!run) throw new Error("The run was not recorded")
+  let recorded: Step[] = []
   const execution = await execute(workflow.graph, triggerOutputs, {
     registry,
     userId: workflow.userId,
+    onStep: steps => {
+      recorded = [...steps]
+      return db.update(runs).set({ steps }).where(eq(runs.id, run.id))
+    },
   }).catch(
     (error): Execution => ({
       status: "failed",
-      steps: [],
+      steps: recorded,
       failure: {
         nodeId: null,
         missingKey: null,

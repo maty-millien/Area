@@ -58,6 +58,30 @@ describe("execute", () => {
     })
   })
 
+  it("reports the steps after each one ends", async () => {
+    const reported: string[][] = []
+    await execute(
+      graph({
+        steps: [
+          echo("first", "a"),
+          { id: "broken", type: "fake.fail", params: {} },
+        ],
+      }),
+      {},
+      {
+        registry,
+        userId: "test",
+        onStep: async steps => {
+          reported.push(steps.map(step => `${step.nodeId} ${step.status}`))
+        },
+      },
+    )
+    expect(reported).toEqual([
+      ["first succeeded"],
+      ["first succeeded", "broken failed"],
+    ])
+  })
+
   it("does not substitute references inside values", async () => {
     const workflow = graph({
       steps: [

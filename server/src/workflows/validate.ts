@@ -1,5 +1,5 @@
 import type { TObject } from "@sinclair/typebox"
-import { Value } from "@sinclair/typebox/value"
+import { Value, ValueErrorType } from "@sinclair/typebox/value"
 import type { Registry } from "../services/registry"
 import { findReferences, hasReference } from "./references"
 import type { Graph, ReactionNode, ValidationError } from "./schemas"
@@ -7,6 +7,12 @@ import type { Graph, ReactionNode, ValidationError } from "./schemas"
 type Scope = Map<string, readonly string[] | null>
 
 const reservedIds = new Set(["trigger", "condition"])
+const idPattern = /^[a-z][a-z0-9_]{0,63}$/
+const checkedAfterSubstitution = new Set([
+  ValueErrorType.StringFormat,
+  ValueErrorType.StringFormatUnknown,
+  ValueErrorType.StringPattern,
+])
 
 export const validateGraph = (
   graph: Graph,
@@ -24,7 +30,13 @@ export const validateGraph = (
   const allIds = new Set(["trigger", ...reactions.map(node => node.id)])
   const seen = new Set<string>()
   for (const { id } of reactions) {
-    if (reservedIds.has(id)) report(id, null, `The id "${id}" is reserved`)
+    if (!idPattern.test(id))
+      report(
+        id,
+        null,
+        `The id "${id}" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _`,
+      )
+    else if (reservedIds.has(id)) report(id, null, `The id "${id}" is reserved`)
     else if (seen.has(id)) report(id, null, `The id "${id}" is used twice`)
     seen.add(id)
   }
@@ -79,6 +91,8 @@ export const validateGraph = (
       if (!hasReference(params[field])) report(nodeId, field, error.message)
       else if (schema.properties[field]?.type !== "string")
         report(nodeId, field, "References are only allowed in text parameters")
+      else if (!checkedAfterSubstitution.has(error.type))
+        report(nodeId, field, error.message)
     }
     for (const [field, value] of Object.entries(params))
       if (typeof value === "string" && field in schema.properties)
@@ -107,6 +121,8 @@ export const validateGraph = (
     if (findReferences(condition.left).length === 0)
       report("condition", "left", "The condition must compare a reference")
     checkText("condition", "left", condition.left, scope)
+    if (hasReference(condition.right))
+      report("condition", "right", "The compared value can't hold a reference")
     checkReactions(condition.ifTrue, new Map(scope))
     checkReactions(condition.ifFalse, new Map(scope))
   }

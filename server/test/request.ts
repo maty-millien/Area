@@ -13,7 +13,7 @@ export const workflowInput = (minutes = 5) => ({
   name: "Test",
   graph: {
     trigger: {
-      id: "trigger",
+      id: "trigger" as const,
       type: "timer.every_n_minutes",
       params: { minutes },
     },

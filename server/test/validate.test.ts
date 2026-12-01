@@ -60,6 +60,15 @@ describe("validateGraph", () => {
     ])
   })
 
+  it("rejects malformed ids", () => {
+    expect(
+      errorsOf({ steps: [echo("My-Step", "a"), echo("x".repeat(65), "b")] }),
+    ).toEqual([
+      'My-Step.null: The id "My-Step" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _',
+      `${"x".repeat(65)}.null: The id "${"x".repeat(65)}" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _`,
+    ])
+  })
+
   it("rejects missing, unknown and mistyped parameters", () => {
     expect(
       errorsOf({
@@ -134,6 +143,26 @@ describe("validateGraph", () => {
     expect(errorsOf({ condition: { ...condition, left: "main" } })).toEqual([
       "condition.left: The condition must compare a reference",
     ])
+  })
+
+  it("rejects a reference in the compared value", () => {
+    expect(
+      errorsOf({ condition: { ...condition, right: "{{ trigger.url }}" } }),
+    ).toEqual(["condition.right: The compared value can't hold a reference"])
+  })
+
+  it("checks lengths even on values with references", () => {
+    expect(
+      errorsOf({
+        steps: [
+          {
+            id: "step",
+            type: "fake.echo",
+            params: { text: "a", prefix: "{{ trigger.url }}" },
+          },
+        ],
+      }),
+    ).toEqual(["step.prefix: Expected string length less or equal to 3"])
   })
 
   it("checks formats only on values without references", () => {
