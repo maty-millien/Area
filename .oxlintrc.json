@@ -53,7 +53,8 @@
     "unicorn/prefer-at": "error",
     "unicorn/prefer-logical-operator-over-ternary": "error",
     "unicorn/prefer-math-min-max": "error",
-    "unicorn/prefer-array-some": "error"
+    "unicorn/prefer-array-some": "error",
+    "typescript/consistent-return": "off"
   },
   "ignorePatterns": ["**/drizzle/**", "**/.expo/**"]
 }
