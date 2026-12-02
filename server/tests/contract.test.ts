@@ -1,15 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test"
+
+import { Type as t } from "@sinclair/typebox"
+import { Value } from "@sinclair/typebox/value"
+
 import { app } from "../src/app"
-import { request, workflowInput } from "./request"
+import { api, ok, request, workflowInput } from "./request"
 
 const unknownId = "00000000-0000-4000-8000-000000000000"
 let id = ""
 let deletedId = ""
 let runId = ""
 
+const create = async () => ok(await api.workflows.post(workflowInput())).id
+
 beforeAll(async () => {
-  const create = async () =>
-    (await (await request("POST", "/api/workflows", workflowInput())).json()).id
   id = await create()
   deletedId = await create()
   const { runWorkflow } = await import("../src/runs/engine")
@@ -24,20 +28,23 @@ afterAll(() => request("DELETE", `/api/workflows/${id}`))
 
 describe("contract", () => {
   it("documents every route", async () => {
-    const served = await (await request("GET", "/openapi/json")).json()
+    const served = Value.Parse(
+      t.Object({
+        paths: t.Record(t.String(), t.Record(t.String(), t.Unknown()))
+      }),
+      await (await request("GET", "/openapi/json")).json()
+    )
     const documented = Object.entries(served.paths).flatMap(
       ([path, operations]) =>
-        Object.keys(operations as object).map(
-          method => `${method.toUpperCase()} ${path}`,
-        ),
+        Object.keys(operations).map(method => `${method.toUpperCase()} ${path}`)
     )
     const routes = app.routes
       .filter(
         route =>
-          route.method !== "OPTIONS" && !route.path.startsWith("/openapi"),
+          route.method !== "OPTIONS" && !route.path.startsWith("/openapi")
       )
       .map(route => `${route.method} ${route.path.replace(/:(\w+)/g, "{$1}")}`)
-    expect(documented.sort()).toEqual(routes.sort())
+    expect(documented.toSorted()).toEqual(routes.toSorted())
   })
 
   it.each([
@@ -55,7 +62,7 @@ describe("contract", () => {
     ["DELETE", "/api/workflows/:deleted", undefined, 404],
     ["GET", "/api/workflows/:id/runs", undefined, 200],
     ["GET", "/api/runs/:run", undefined, 200],
-    ["GET", "/api/runs/unknown", undefined, 404],
+    ["GET", "/api/runs/unknown", undefined, 404]
   ] as const)("%s %s answers %#", async (method, path, body, expected) => {
     const url = path
       .replace(":id", id)
@@ -65,14 +72,14 @@ describe("contract", () => {
     if (method === "POST")
       await request(
         "DELETE",
-        `/api/workflows/${(await response.clone().json()).id}`,
+        `/api/workflows/${Value.Parse(t.Object({ id: t.String() }), await response.clone().json()).id}`
       )
     expect(response.status).toBe(expected)
   })
 
   it("rejects a malformed workflow", async () => {
     expect((await request("POST", "/api/workflows", { name: "" })).status).toBe(
-      422,
+      422
     )
   })
 })

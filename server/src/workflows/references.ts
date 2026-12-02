@@ -24,7 +24,7 @@ export class MissingKey extends Error {
 
 export const substitute = (
   text: string,
-  scope: ReadonlyMap<string, Readonly<Record<string, string>>>,
+  scope: ReadonlyMap<string, Readonly<Record<string, string>>>
 ) =>
   text.replace(referencePattern, raw => {
     const [reference] = findReferences(raw)

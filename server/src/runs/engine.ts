@@ -1,11 +1,12 @@
 import { Value } from "@sinclair/typebox/value"
 import { eq } from "drizzle-orm"
+
 import { db } from "../db/client"
 import { runs } from "../db/schema"
 import type { Outputs, ReactionType } from "../services/define"
 import {
   registry as defaultRegistry,
-  type Registry,
+  type Registry
 } from "../services/registry"
 import { MissingKey, substitute } from "../workflows/references"
 import type { Graph, ReactionNode } from "../workflows/schemas"
@@ -32,7 +33,7 @@ class RunFailed extends Error {
 
 const withTimeout = async <T>(
   start: (signal: AbortSignal) => Promise<T>,
-  timeoutMs: number,
+  timeoutMs: number
 ) => {
   const controller = new AbortController()
   let timer: Timer | undefined
@@ -52,18 +53,18 @@ const withTimeout = async <T>(
 const resolveParams = (
   type: ReactionType,
   params: Record<string, unknown>,
-  scope: Map<string, Outputs>,
+  scope: Map<string, Outputs>
 ) => {
   const resolved = Object.fromEntries(
     Object.entries(params).map(([field, value]) => [
       field,
-      typeof value === "string" ? substitute(value, scope) : value,
-    ]),
+      typeof value === "string" ? substitute(value, scope) : value
+    ])
   )
   const [error] = Value.Errors(type.parameters, resolved)
   if (error)
     throw new Error(
-      `Invalid parameter ${error.path.slice(1) || "list"}: ${error.message}`,
+      `Invalid parameter ${error.path.slice(1) || "list"}: ${error.message}`
     )
   return resolved
 }
@@ -71,14 +72,14 @@ const resolveParams = (
 export const execute = async (
   graph: Graph,
   triggerOutputs: Outputs,
-  { registry, userId, timeoutMs = 30_000, onStep }: Options,
+  { registry, userId, timeoutMs = 30_000, onStep }: Options
 ): Promise<Execution> => {
   const scope = new Map([["trigger", triggerOutputs]])
   const steps: Step[] = []
 
   const step = async (
     nodeId: string,
-    work: () => Promise<Pick<Step, "branch">>,
+    work: () => Promise<Pick<Step, "branch">>
   ) => {
     const startedAt = new Date().toISOString()
     let extra: Pick<Step, "branch"> = {}
@@ -89,7 +90,7 @@ export const execute = async (
       failure = {
         nodeId,
         missingKey: error instanceof MissingKey ? error.key : null,
-        message: error instanceof Error ? error.message : String(error),
+        message: error instanceof Error ? error.message : String(error)
       }
     }
     const finishedAt = new Date().toISOString()
@@ -100,9 +101,9 @@ export const execute = async (
             status: "failed",
             startedAt,
             finishedAt,
-            error: failure.message,
+            error: failure.message
           }
-        : { nodeId, status: "succeeded", startedAt, finishedAt, ...extra },
+        : { nodeId, status: "succeeded", startedAt, finishedAt, ...extra }
     )
     await onStep?.(steps)
     if (failure) throw new RunFailed(failure)
@@ -110,13 +111,14 @@ export const execute = async (
 
   const runReactions = async (nodes: ReactionNode[]) => {
     for (const node of nodes)
+      // oxlint-disable-next-line eslint/no-await-in-loop
       await step(node.id, async () => {
         const type = registry.reactions.get(node.type)
         if (!type) throw new Error(`Unknown REAction "${node.type}"`)
         const params = resolveParams(type, node.params, scope)
         const outputs = await withTimeout(
           signal => type.run(params, { userId, signal }),
-          timeoutMs,
+          timeoutMs
         )
         scope.set(node.id, outputs)
         return {}
@@ -146,7 +148,7 @@ export const execute = async (
         : {
             nodeId: null,
             missingKey: null,
-            message: error instanceof Error ? error.message : String(error),
+            message: error instanceof Error ? error.message : String(error)
           }
     return { status: "failed", steps, failure }
   }
@@ -155,7 +157,7 @@ export const execute = async (
 export const runWorkflow = async (
   workflow: { id: string; userId: string; graph: Graph },
   triggerOutputs: Outputs,
-  registry = defaultRegistry,
+  registry = defaultRegistry
 ) => {
   const [run] = await db
     .insert(runs)
@@ -165,7 +167,7 @@ export const runWorkflow = async (
   const execution = await execute(workflow.graph, triggerOutputs, {
     registry,
     userId: workflow.userId,
-    onStep: steps => db.update(runs).set({ steps }).where(eq(runs.id, run.id)),
+    onStep: steps => db.update(runs).set({ steps }).where(eq(runs.id, run.id))
   })
   await db
     .update(runs)
@@ -183,7 +185,7 @@ export const failInterruptedRuns = () =>
       failure: {
         nodeId: null,
         missingKey: null,
-        message: "The server stopped during the run",
-      },
+        message: "The server stopped during the run"
+      }
     })
     .where(eq(runs.status, "running"))

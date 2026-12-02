@@ -1,4 +1,5 @@
 import { Type as t } from "@sinclair/typebox"
+
 import { action, notImplemented, type Service } from "./define"
 
 export const weather: Service = {
@@ -13,7 +14,7 @@ export const weather: Service = {
         "Triggers once a day when Open-Meteo forecasts rain tomorrow.",
       parameters: t.Object({ latitude: t.Number(), longitude: t.Number() }),
       publishes: ["precipitation_mm"],
-      poll: notImplemented("weather.rain_tomorrow"),
+      poll: notImplemented("weather.rain_tomorrow")
     }),
     action({
       id: "weather.cold_tomorrow",
@@ -23,11 +24,11 @@ export const weather: Service = {
       parameters: t.Object({
         latitude: t.Number(),
         longitude: t.Number(),
-        belowCelsius: t.Number(),
+        belowCelsius: t.Number()
       }),
       publishes: ["min_celsius"],
-      poll: notImplemented("weather.cold_tomorrow"),
-    }),
+      poll: notImplemented("weather.cold_tomorrow")
+    })
   ],
-  reactions: [],
+  reactions: []
 }

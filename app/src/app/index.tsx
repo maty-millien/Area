@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { FlatList, StyleSheet, Text } from "react-native"
+
 import { api } from "../api/client"
 
 type About = NonNullable<
@@ -11,13 +12,13 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    api["about.json"].get().then(({ data, error }) => {
+    void api["about.json"].get().then(({ data, error: failure }) => {
       if (data) setServices(data.server.services)
       else
         setError(
-          error?.status
-            ? `Server answered ${error.status}`
-            : "Server unreachable",
+          failure?.status
+            ? `Server answered ${failure.status}`
+            : "Server unreachable"
         )
     })
   }, [])

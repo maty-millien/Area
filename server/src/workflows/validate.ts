@@ -1,5 +1,6 @@
 import type { TObject } from "@sinclair/typebox"
 import { Value, ValueErrorType } from "@sinclair/typebox/value"
+
 import type { Registry } from "../services/registry"
 import { findReferences, hasReference } from "./references"
 import type { Graph, ReactionNode, ValidationError } from "./schemas"
@@ -10,12 +11,12 @@ const reservedIds = new Set(["trigger", "condition"])
 const idPattern = /^[a-z][a-z0-9_]{0,63}$/
 const checkedAfterSubstitution = new Set([
   ValueErrorType.StringFormat,
-  ValueErrorType.StringPattern,
+  ValueErrorType.StringPattern
 ])
 
 export const validateGraph = (
   graph: Graph,
-  registry: Registry,
+  registry: Registry
 ): ValidationError[] => {
   const errors: ValidationError[] = []
   const report = (nodeId: string, field: string | null, message: string) =>
@@ -24,7 +25,7 @@ export const validateGraph = (
   const reactions = [
     ...graph.steps,
     ...(graph.condition?.ifTrue ?? []),
-    ...(graph.condition?.ifFalse ?? []),
+    ...(graph.condition?.ifFalse ?? [])
   ]
   const allIds = new Set(["trigger", ...reactions.map(node => node.id)])
   const seen = new Set<string>()
@@ -32,14 +33,14 @@ export const validateGraph = (
     report(
       "trigger",
       null,
-      `The trigger's id is "${graph.trigger.id}" but must be "trigger"`,
+      `The trigger's id is "${graph.trigger.id}" but must be "trigger"`
     )
   for (const { id } of reactions) {
     if (!idPattern.test(id))
       report(
         id,
         null,
-        `The id "${id}" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _`,
+        `The id "${id}" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _`
       )
     else if (reservedIds.has(id)) report(id, null, `The id "${id}" is reserved`)
     else if (seen.has(id)) report(id, null, `The id "${id}" is used twice`)
@@ -50,7 +51,7 @@ export const validateGraph = (
     nodeId: string,
     field: string,
     text: string,
-    scope: Scope,
+    scope: Scope
   ) => {
     for (const { raw, node, key } of findReferences(text)) {
       if (!node) {
@@ -64,13 +65,13 @@ export const validateGraph = (
           field,
           allIds.has(node)
             ? `${raw} refers to "${node}", which doesn't run before this step`
-            : `${raw} refers to an unknown step "${node}"`,
+            : `${raw} refers to an unknown step "${node}"`
         )
       else if (publishes && !publishes.includes(key))
         report(
           nodeId,
           field,
-          `${raw}: "${node}" publishes ${publishes.join(", ") || "nothing"}`,
+          `${raw}: "${node}" publishes ${publishes.join(", ") || "nothing"}`
         )
     }
   }
@@ -79,7 +80,7 @@ export const validateGraph = (
     nodeId: string,
     schema: TObject,
     params: Record<string, unknown>,
-    scope: Scope,
+    scope: Scope
   ) => {
     for (const field of Object.keys(params))
       if (!Object.hasOwn(schema.properties, field))
@@ -102,7 +103,7 @@ export const validateGraph = (
         field,
         withReference && !isText
           ? "References are only allowed in text parameters"
-          : error.message,
+          : error.message
       )
     }
     for (const [field, value] of Object.entries(params))

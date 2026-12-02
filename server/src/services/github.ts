@@ -1,4 +1,5 @@
 import { Type as t } from "@sinclair/typebox"
+
 import { action, notImplemented, reaction, type Service } from "./define"
 
 export const github: Service = {
@@ -12,8 +13,8 @@ export const github: Service = {
       description: "Triggers when a GitHub Actions run fails in a repository.",
       parameters: t.Object({ repository: t.String() }),
       publishes: ["branch", "commit", "author_email", "run_url"],
-      poll: notImplemented("github.workflow_run_failed"),
-    }),
+      poll: notImplemented("github.workflow_run_failed")
+    })
   ],
   reactions: [
     reaction({
@@ -23,10 +24,10 @@ export const github: Service = {
       parameters: t.Object({
         repository: t.String(),
         title: t.String(),
-        body: t.String(),
+        body: t.String()
       }),
       publishes: ["issue_url"],
-      run: notImplemented("github.create_issue"),
-    }),
-  ],
+      run: notImplemented("github.create_issue")
+    })
+  ]
 }

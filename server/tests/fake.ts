@@ -1,9 +1,11 @@
 import { Type as t } from "@sinclair/typebox"
+
 import {
   action,
   notImplemented,
+  type Outputs,
   reaction,
-  type Service,
+  type Service
 } from "../src/services/define"
 import { createRegistry } from "../src/services/registry"
 import type { Graph } from "../src/workflows/schemas"
@@ -21,11 +23,11 @@ const fake: Service = {
       description: "A fake event.",
       parameters: t.Object({
         count: t.Integer(),
-        label: t.Optional(t.String()),
+        label: t.Optional(t.String())
       }),
       publishes: ["branch", "url"],
-      poll: notImplemented("fake.event"),
-    }),
+      poll: notImplemented("fake.event")
+    })
   ],
   reactions: [
     reaction({
@@ -35,10 +37,10 @@ const fake: Service = {
       parameters: t.Object({
         text: t.String(),
         times: t.Optional(t.Integer()),
-        prefix: t.Optional(t.String({ maxLength: 3 })),
+        prefix: t.Optional(t.String({ maxLength: 3 }))
       }),
       publishes: ["echo"],
-      run: async ({ text }) => ({ echo: text }),
+      run: async ({ text }) => ({ echo: text })
     }),
     reaction({
       id: "fake.date",
@@ -46,10 +48,10 @@ const fake: Service = {
       description: "Needs a date.",
       parameters: t.Object({
         at: t.String({ format: "date-time" }),
-        hour: t.Optional(t.String({ pattern: "^\\d\\d$" })),
+        hour: t.Optional(t.String({ pattern: "^\\d\\d$" }))
       }),
       publishes: [],
-      run: async () => ({}),
+      run: async () => ({})
     }),
     reaction({
       id: "fake.fail",
@@ -57,7 +59,7 @@ const fake: Service = {
       description: "Always fails.",
       parameters: t.Object({}),
       publishes: [],
-      run: () => Promise.reject(new Error("Provider down")),
+      run: () => Promise.reject(new Error("Provider down"))
     }),
     reaction({
       id: "fake.slow",
@@ -67,10 +69,10 @@ const fake: Service = {
       publishes: [],
       run: (_, { signal }) => {
         slowSignals.push(signal)
-        return new Promise<Record<never, string>>(() => {})
-      },
-    }),
-  ],
+        return new Promise<Outputs>(() => {})
+      }
+    })
+  ]
 }
 
 export const registry = createRegistry([fake])
@@ -78,17 +80,17 @@ export const registry = createRegistry([fake])
 export const trigger = {
   id: "trigger" as const,
   type: "fake.event",
-  params: { count: 1 },
+  params: { count: 1 }
 }
 
 export const echo = (id: string, text: string) => ({
   id,
   type: "fake.echo",
-  params: { text },
+  params: { text }
 })
 
 export const graph = (overrides: Partial<Graph> = {}): Graph => ({
   trigger,
   steps: [],
-  ...overrides,
+  ...overrides
 })

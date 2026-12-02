@@ -1,6 +1,7 @@
 import { cors } from "@elysiajs/cors"
 import { openapi } from "@elysiajs/openapi"
 import { Elysia } from "elysia"
+
 import { about } from "./about/routes"
 import { runs } from "./runs/routes"
 import { services } from "./services/routes"
@@ -12,9 +13,9 @@ export const app = new Elysia({ normalize: false })
     openapi({
       exclude: { staticFile: false },
       documentation: {
-        info: { title: "AREA API", version: "0.1.0" },
-      },
-    }),
+        info: { title: "AREA API", version: "0.1.0" }
+      }
+    })
   )
   .use(about)
   .group("/api", api => api.use(services).use(workflows).use(runs))

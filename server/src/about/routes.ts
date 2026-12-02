@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia"
+
 import { registry } from "../services/registry"
 import { describeService, ServiceType } from "./schema"
 
@@ -7,8 +8,8 @@ const About = t.Object({
   client: t.Object({ host: t.String() }),
   server: t.Object({
     current_time: t.Integer({ description: "Unix time in seconds" }),
-    services: t.Array(ServiceType),
-  }),
+    services: t.Array(ServiceType)
+  })
 })
 
 export const about = new Elysia().get(
@@ -18,11 +19,11 @@ export const about = new Elysia().get(
     client: { host: server?.requestIP(request)?.address ?? "" },
     server: {
       current_time: Math.floor(Date.now() / 1000),
-      services: registry.services.map(describeService),
-    },
+      services: registry.services.map(describeService)
+    }
   }),
   {
     response: About,
-    detail: { tags: ["Discovery"], summary: "Services, Actions and REActions" },
-  },
+    detail: { tags: ["Discovery"], summary: "Services, Actions and REActions" }
+  }
 )

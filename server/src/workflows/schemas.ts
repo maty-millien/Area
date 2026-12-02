@@ -2,11 +2,11 @@ import { type Static, t } from "elysia"
 
 const NodeId = t.String({
   description:
-    "Unique in the workflow and used in references: a lowercase letter, then up to 63 lowercase letters, digits or _",
+    "Unique in the workflow and used in references: a lowercase letter, then up to 63 lowercase letters, digits or _"
 })
 
 const Params = t.Record(t.String(), t.Unknown(), {
-  description: "Values for the node type's parameters from about.json",
+  description: "Values for the node type's parameters from about.json"
 })
 
 const strict = { additionalProperties: false }
@@ -15,52 +15,52 @@ const Trigger = t.Object(
   {
     id: t.String({ description: "Always trigger" }),
     type: t.String({ description: "Action id from about.json" }),
-    params: Params,
+    params: Params
   },
-  strict,
+  strict
 )
 
 const Reaction = t.Object(
   {
     id: NodeId,
     type: t.String({ description: "REAction id from about.json" }),
-    params: Params,
+    params: Params
   },
-  strict,
+  strict
 )
 
 const Condition = t.Object(
   {
     left: t.String({
       description:
-        "Text with at least one reference, such as {{ trigger.branch }}",
+        "Text with at least one reference, such as {{ trigger.branch }}"
     }),
     operator: t.Union([t.Literal("equals"), t.Literal("contains")]),
     right: t.String(),
     ifTrue: t.Array(Reaction, {
-      description: "Runs when the comparison is true",
+      description: "Runs when the comparison is true"
     }),
     ifFalse: t.Array(Reaction, {
-      description: "Runs when the comparison is false",
-    }),
+      description: "Runs when the comparison is false"
+    })
   },
-  strict,
+  strict
 )
 
 export const Graph = t.Object(
   {
     trigger: Trigger,
     steps: t.Array(Reaction, {
-      description: "Runs in order after the trigger",
+      description: "Runs in order after the trigger"
     }),
-    condition: t.Optional(Condition),
+    condition: t.Optional(Condition)
   },
-  strict,
+  strict
 )
 
 export const WorkflowInput = t.Object({
   name: t.String({ minLength: 1 }),
-  graph: Graph,
+  graph: Graph
 })
 
 export const Workflow = t.Object({
@@ -69,7 +69,7 @@ export const Workflow = t.Object({
   enabled: t.Boolean(),
   graph: Graph,
   createdAt: t.String({ format: "date-time" }),
-  updatedAt: t.String({ format: "date-time" }),
+  updatedAt: t.String({ format: "date-time" })
 })
 
 export const InvalidWorkflow = t.Object({
@@ -78,11 +78,11 @@ export const InvalidWorkflow = t.Object({
     t.Object({
       nodeId: t.String({ description: "trigger, condition or a node id" }),
       field: t.Nullable(
-        t.String({ description: "Parameter name, or left for a condition" }),
+        t.String({ description: "Parameter name, or left for a condition" })
       ),
-      message: t.String(),
-    }),
-  ),
+      message: t.String()
+    })
+  )
 })
 
 export type Graph = Static<typeof Graph>

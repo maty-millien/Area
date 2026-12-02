@@ -8,8 +8,8 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "test": "bun test --preload ./test/setup.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "bun test --preload ./tests/setup.ts",
+    "db:generate": "drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
@@ -20,6 +20,7 @@
     "postgres": "^4.2.0"
   },
   "devDependencies": {
+    "@elysiajs/eden": "^1.4.9",
     "@types/bun": "^1.4.5",
     "drizzle-kit": "^0.31.11",
     "typescript": "~6.0.3"

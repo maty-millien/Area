@@ -1,4 +1,5 @@
 import { Type as t } from "@sinclair/typebox"
+
 import { action, notImplemented, reaction, type Service } from "./define"
 
 export const gcalendar: Service = {
@@ -13,8 +14,8 @@ export const gcalendar: Service = {
         "Triggers when an event of the primary calendar starts within N minutes.",
       parameters: t.Object({ minutes: t.Integer({ minimum: 1 }) }),
       publishes: ["title", "start", "link"],
-      poll: notImplemented("gcalendar.event_starts_soon"),
-    }),
+      poll: notImplemented("gcalendar.event_starts_soon")
+    })
   ],
   reactions: [
     reaction({
@@ -24,10 +25,10 @@ export const gcalendar: Service = {
       parameters: t.Object({
         title: t.String(),
         start: t.String({ format: "date-time" }),
-        durationMinutes: t.Integer({ minimum: 1 }),
+        durationMinutes: t.Integer({ minimum: 1 })
       }),
       publishes: ["event_id", "link"],
-      run: notImplemented("gcalendar.create_event"),
-    }),
-  ],
+      run: notImplemented("gcalendar.create_event")
+    })
+  ]
 }

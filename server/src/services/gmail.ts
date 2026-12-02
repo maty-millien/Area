@@ -1,4 +1,5 @@
 import { Type as t } from "@sinclair/typebox"
+
 import { action, notImplemented, reaction, type Service } from "./define"
 
 export const gmail: Service = {
@@ -12,8 +13,8 @@ export const gmail: Service = {
       description: "Triggers on each new mail matching a Gmail search query.",
       parameters: t.Object({ query: t.String() }),
       publishes: ["from", "subject", "snippet", "link"],
-      poll: notImplemented("gmail.new_mail"),
-    }),
+      poll: notImplemented("gmail.new_mail")
+    })
   ],
   reactions: [
     reaction({
@@ -23,10 +24,10 @@ export const gmail: Service = {
       parameters: t.Object({
         to: t.String(),
         subject: t.String(),
-        body: t.String(),
+        body: t.String()
       }),
       publishes: ["message_id"],
-      run: notImplemented("gmail.send_mail"),
-    }),
-  ],
+      run: notImplemented("gmail.send_mail")
+    })
+  ]
 }

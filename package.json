@@ -8,12 +8,14 @@
   "scripts": {
     "dev:server": "bun --cwd server dev",
     "dev:app": "bun --cwd app start",
-    "check": "biome check --write --error-on-warnings .",
-    "typecheck": "bun --cwd server typecheck && bun --cwd app typecheck",
+    "check": "oxfmt && oxlint --fix",
+    "typecheck": "bun check --no-script -p server && bun check --no-script -p app",
     "test": "bun run --cwd server test",
     "ci": "bun run check && bun run typecheck && bun run test"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9"
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009"
   }
 }

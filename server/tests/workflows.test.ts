@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it } from "bun:test"
+
 import { eq } from "drizzle-orm"
+
 import { db } from "../src/db/client"
 import { runs, workflows } from "../src/db/schema"
 import { failInterruptedRuns, runWorkflow } from "../src/runs/engine"
-import { request, workflowInput } from "./request"
+import { api, ok, request, workflowInput } from "./request"
 
 const created: string[] = []
 
 const create = async (body = workflowInput()) => {
-  const workflow = await (await request("POST", "/api/workflows", body)).json()
+  const workflow = ok(await api.workflows.post(body))
   created.push(workflow.id)
   return workflow
 }
@@ -19,10 +21,17 @@ const row = async (id: string) => {
   return found
 }
 
-afterEach(async () => {
-  for (const id of created.splice(0))
-    await request("DELETE", `/api/workflows/${id}`)
-})
+const resetBaseline = (id: string) =>
+  db
+    .update(workflows)
+    .set({ baselinePending: false })
+    .where(eq(workflows.id, id))
+
+afterEach(() =>
+  Promise.all(
+    created.splice(0).map(id => request("DELETE", `/api/workflows/${id}`))
+  )
+)
 
 describe("saving a workflow", () => {
   it("lists every error with its node and field", async () => {
@@ -30,29 +39,29 @@ describe("saving a workflow", () => {
     body.graph.steps.push({
       id: "notify",
       type: "discord.post_message",
-      params: { channelId: "1", content: "{{ later.message_id }}" },
+      params: { channelId: "1", content: "{{ later.message_id }}" }
     })
-    const response = await request("POST", "/api/workflows", body)
-    expect(response.status).toBe(422)
-    expect(await response.json()).toEqual({
+    const { status, error } = await api.workflows.post(body)
+    expect(status).toBe(422)
+    expect(error?.value).toEqual({
       message: "Invalid workflow",
       errors: [
         {
           nodeId: "notify",
           field: null,
-          message: 'The id "notify" is used twice',
+          message: 'The id "notify" is used twice'
         },
         {
           nodeId: "trigger",
           field: "minutes",
-          message: "Expected integer to be greater or equal to 1",
+          message: "Expected integer to be greater or equal to 1"
         },
         {
           nodeId: "notify",
           field: "content",
-          message: '{{ later.message_id }} refers to an unknown step "later"',
-        },
-      ],
+          message: '{{ later.message_id }} refers to an unknown step "later"'
+        }
+      ]
     })
   })
 
@@ -60,18 +69,20 @@ describe("saving a workflow", () => {
     const body = workflowInput()
     body.graph.steps[0] = {
       ...body.graph.steps[0],
-      id: "My-Step",
-    } as (typeof body.graph.steps)[0]
-    const response = await request("POST", "/api/workflows", body)
-    expect(response.status).toBe(422)
-    expect((await response.json()).errors).toEqual([
-      {
-        nodeId: "My-Step",
-        field: null,
-        message:
-          'The id "My-Step" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _',
-      },
-    ])
+      id: "My-Step"
+    }
+    const { status, error } = await api.workflows.post(body)
+    expect(status).toBe(422)
+    expect(error?.value).toMatchObject({
+      errors: [
+        {
+          nodeId: "My-Step",
+          field: null,
+          message:
+            'The id "My-Step" must start with a lowercase letter and hold at most 64 lowercase letters, digits or _'
+        }
+      ]
+    })
   })
 
   it("asks for a baseline poll when the trigger changes", async () => {
@@ -83,24 +94,18 @@ describe("saving a workflow", () => {
 
     const renamed = { ...workflowInput(), name: "Renamed" }
     expect((await request("PUT", `/api/workflows/${id}`, renamed)).status).toBe(
-      200,
+      200
     )
     expect((await row(id)).baselinePending).toBe(false)
 
     expect(
-      (await request("PUT", `/api/workflows/${id}`, workflowInput(10))).status,
+      (await request("PUT", `/api/workflows/${id}`, workflowInput(10))).status
     ).toBe(200)
     expect((await row(id)).baselinePending).toBe(true)
   })
 })
 
 describe("updating a workflow", () => {
-  const resetBaseline = (id: string) =>
-    db
-      .update(workflows)
-      .set({ baselinePending: false })
-      .where(eq(workflows.id, id))
-
   it("asks for a baseline poll when only the trigger type changes", async () => {
     const { id } = await create()
     await resetBaseline(id)
@@ -108,7 +113,7 @@ describe("updating a workflow", () => {
     body.graph.trigger.type = "gcalendar.event_starts_soon"
     body.graph.steps = []
     expect((await request("PUT", `/api/workflows/${id}`, body)).status).toBe(
-      200,
+      200
     )
     expect((await row(id)).baselinePending).toBe(true)
   })
@@ -119,33 +124,31 @@ describe("updating a workflow", () => {
     const body = workflowInput()
     body.graph.steps = []
     expect((await request("PUT", `/api/workflows/${id}`, body)).status).toBe(
-      200,
+      200
     )
     expect((await row(id)).baselinePending).toBe(false)
   })
 
   it("refuses an invalid graph without saving it", async () => {
     const { id } = await create()
-    const response = await request(
-      "PUT",
-      `/api/workflows/${id}`,
-      workflowInput(0),
-    )
-    expect(response.status).toBe(422)
-    expect((await response.json()).errors).toEqual([
-      {
-        nodeId: "trigger",
-        field: "minutes",
-        message: "Expected integer to be greater or equal to 1",
-      },
-    ])
+    const { status, error } = await api.workflows({ id }).put(workflowInput(0))
+    expect(status).toBe(422)
+    expect(error?.value).toMatchObject({
+      errors: [
+        {
+          nodeId: "trigger",
+          field: "minutes",
+          message: "Expected integer to be greater or equal to 1"
+        }
+      ]
+    })
     expect((await row(id)).graph.trigger.params).toEqual({ minutes: 5 })
   })
 
   it("refuses keys the format doesn't declare", async () => {
     const body = {
       ...workflowInput(),
-      graph: { ...workflowInput().graph, conditon: {} },
+      graph: { ...workflowInput().graph, conditon: {} }
     }
     expect((await request("POST", "/api/workflows", body)).status).toBe(422)
   })
@@ -155,16 +158,16 @@ describe("running a workflow", () => {
   it("records the failing node and the missing key", async () => {
     const { id } = await create()
     const result = await runWorkflow(await row(id), {})
-    const response = await request("GET", `/api/runs/${result.id}`)
-    expect(await response.json()).toMatchObject({
+    const { data } = await api.runs({ id: result.id }).get()
+    expect(data).toMatchObject({
       workflowId: id,
       status: "failed",
       failure: {
         nodeId: "notify",
         missingKey: "trigger.time",
-        message: "Missing {{ trigger.time }}",
+        message: "Missing {{ trigger.time }}"
       },
-      steps: [{ nodeId: "notify", status: "failed" }],
+      steps: [{ nodeId: "notify", status: "failed" }]
     })
   })
 
@@ -173,15 +176,10 @@ describe("running a workflow", () => {
     const workflow = await row(id)
     const first = await runWorkflow(workflow, {})
     const second = await runWorkflow(workflow, { time: "09:00" })
-    const listed = await (
-      await request("GET", `/api/workflows/${id}/runs`)
-    ).json()
-    expect(listed.map((run: { id: string }) => run.id)).toEqual([
-      second.id,
-      first.id,
-    ])
-    expect(listed[0].failure.message).toBe(
-      "discord.post_message is not implemented yet",
+    const listed = ok(await api.workflows({ id }).runs.get())
+    expect(listed.map(run => run.id)).toEqual([second.id, first.id])
+    expect(listed[0]?.failure?.message).toBe(
+      "discord.post_message is not implemented yet"
     )
   })
 
@@ -189,10 +187,10 @@ describe("running a workflow", () => {
     const { id } = await create()
     const [run] = await db.insert(runs).values({ workflowId: id }).returning()
     await failInterruptedRuns()
-    const response = await request("GET", `/api/runs/${run?.id}`)
-    expect(await response.json()).toMatchObject({
+    const { data } = await api.runs({ id: run?.id ?? "" }).get()
+    expect(data).toMatchObject({
       status: "failed",
-      failure: { nodeId: null, message: "The server stopped during the run" },
+      failure: { nodeId: null, message: "The server stopped during the run" }
     })
   })
 
@@ -218,21 +216,22 @@ describe("another user's data", () => {
       ["PATCH", `/api/workflows/${other.id}`, { enabled: true }],
       ["DELETE", `/api/workflows/${other.id}`, undefined],
       ["GET", `/api/workflows/${other.id}/runs`, undefined],
-      ["GET", `/api/runs/${runId}`, undefined],
+      ["GET", `/api/runs/${runId}`, undefined]
     ] as const
-    const statuses = []
-    for (const [method, path, body] of attempts)
-      statuses.push((await request(method, path, body)).status)
-    const listed = await (await request("GET", "/api/workflows")).json()
+    const statuses = await Promise.all(
+      attempts.map(
+        async ([method, path, body]) =>
+          (await request(method, path, body)).status
+      )
+    )
+    const listed = ok(await api.workflows.get())
     const [unchanged] = await db
       .select()
       .from(workflows)
       .where(eq(workflows.id, other.id))
     await db.delete(workflows).where(eq(workflows.id, other.id))
     expect(statuses).toEqual([404, 404, 404, 404, 404, 404])
-    expect(listed.map((workflow: { id: string }) => workflow.id)).not.toContain(
-      other.id,
-    )
+    expect(listed.map(workflow => workflow.id)).not.toContain(other.id)
     expect(unchanged).toEqual(other)
   })
 })

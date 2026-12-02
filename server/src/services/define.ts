@@ -1,4 +1,5 @@
 import type { Static, TObject } from "@sinclair/typebox"
+// oxlint-disable-next-line import/no-unassigned-import
 import "elysia/type-system"
 
 export type Outputs<Key extends string = string> = Record<Key, string>
@@ -20,17 +21,17 @@ type NodeInfo<Params extends TObject, Key extends string> = {
 
 export type ActionType<
   Params extends TObject = TObject,
-  Key extends string = string,
+  Key extends string = string
 > = NodeInfo<Params, Key> & {
   poll: (
     params: Static<Params>,
-    context: NodeContext,
+    context: NodeContext
   ) => Promise<TriggerEvent<Key>[]>
 }
 
 export type ReactionType<
   Params extends TObject = TObject,
-  Key extends string = string,
+  Key extends string = string
 > = NodeInfo<Params, Key> & {
   run: (params: Static<Params>, context: NodeContext) => Promise<Outputs<Key>>
 }
@@ -44,12 +45,16 @@ export type Service = {
 }
 
 export const action = <Params extends TObject, const Key extends string>(
-  type: ActionType<Params, Key>,
-) => type as unknown as ActionType
+  type: ActionType<Params, Key>
+) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  type as unknown as ActionType
 
 export const reaction = <Params extends TObject, const Key extends string>(
-  type: ReactionType<Params, Key>,
-) => type as unknown as ReactionType
+  type: ReactionType<Params, Key>
+) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  type as unknown as ReactionType
 
 export const notImplemented = (id: string) => () =>
   Promise.reject(new Error(`${id} is not implemented yet`))
