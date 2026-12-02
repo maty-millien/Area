@@ -129,8 +129,6 @@ Each pull request is reviewed by a member who leads another part in the ownershi
 
 ### Architecture question per member
 
-Proposed by Maty, to be confirmed by each member.
-
 | Member  | Question                                                                                                                        |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Amayyas | How does the builder keep a workflow valid (one condition, no merging branches) and usable with a keyboard and a screen reader? |
@@ -140,7 +138,7 @@ Proposed by Maty, to be confirmed by each member.
 
 ### Ownership
 
-Proposed, to be confirmed by the group. Maty works across every part; the table says who leads each one day to day. Everyone adds Actions and REActions to the services they use.
+Maty works across every part; the table says who leads each one day to day. Everyone adds Actions and REActions to the services they use.
 
 | Member  | Leads                                                                                          | Features                                     |
 | ------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
