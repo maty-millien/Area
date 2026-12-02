@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
+
 import { db, isUuid } from "../db/client"
 import { runs as table, workflows } from "../db/schema"
 import { ErrorBody } from "../errors"
@@ -14,10 +15,10 @@ const toRun = ({
 }: typeof table.$inferSelect) => ({
   ...run,
   startedAt: startedAt.toISOString(),
-  finishedAt: finishedAt?.toISOString() ?? null,
+  finishedAt: finishedAt?.toISOString() ?? null
 })
 
-const params = t.Object({ id: t.String() })
+const idParams = t.Object({ id: t.String() })
 const detail = { tags: ["Runs"] }
 
 export const runs = new Elysia()
@@ -38,13 +39,13 @@ export const runs = new Elysia()
       return rows.map(toRun)
     },
     {
-      params,
+      params: idParams,
       response: { 200: t.Array(Run), 404: ErrorBody },
       detail: {
         ...detail,
-        summary: "Last 100 runs of a workflow, newest first",
-      },
-    },
+        summary: "Last 100 runs of a workflow, newest first"
+      }
+    }
   )
   .get(
     "/runs/:id",
@@ -55,14 +56,14 @@ export const runs = new Elysia()
             .from(table)
             .innerJoin(workflows, eq(workflows.id, table.workflowId))
             .where(
-              and(eq(table.id, params.id), eq(workflows.userId, devUserId)),
+              and(eq(table.id, params.id), eq(workflows.userId, devUserId))
             )
         : []
       return row ? toRun(row.run) : status(404, { message: "Run not found" })
     },
     {
-      params,
+      params: idParams,
       response: { 200: Run, 404: ErrorBody },
-      detail: { ...detail, summary: "Get a run" },
-    },
+      detail: { ...detail, summary: "Get a run" }
+    }
   )

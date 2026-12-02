@@ -1,11 +1,12 @@
 import { Elysia, t } from "elysia"
+
 import { registry } from "./registry"
 
 const Service = t.Object({
   id: t.String(),
   name: t.String(),
   auth: t.Union([t.Literal("oauth2"), t.Literal("none")]),
-  connected: t.Boolean(),
+  connected: t.Boolean()
 })
 
 export const services = new Elysia({ prefix: "/services" })
@@ -16,18 +17,18 @@ export const services = new Elysia({ prefix: "/services" })
         id,
         name,
         auth,
-        connected: auth === "none",
+        connected: auth === "none"
       })),
     {
       response: t.Array(Service),
       detail: {
         tags: ["Services"],
-        summary: "Services and their connection state",
-      },
-    },
+        summary: "Services and their connection state"
+      }
+    }
   )
   .delete("/:id", ({ status }) => status(204, undefined), {
     params: t.Object({ id: t.String() }),
     response: { 204: t.Void() },
-    detail: { tags: ["Services"], summary: "Disconnect a service" },
+    detail: { tags: ["Services"], summary: "Disconnect a service" }
   })

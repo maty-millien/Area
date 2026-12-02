@@ -1,4 +1,5 @@
 import { Type as t } from "@sinclair/typebox"
+
 import { action, notImplemented, type Service } from "./define"
 
 export const ical: Service = {
@@ -13,10 +14,10 @@ export const ical: Service = {
         "Triggers when an event of an .ics feed starts within N minutes.",
       parameters: t.Object({
         url: t.String({ format: "uri" }),
-        minutes: t.Integer({ minimum: 1 }),
+        minutes: t.Integer({ minimum: 1 })
       }),
       publishes: ["title", "start", "location"],
-      poll: notImplemented("ical.event_starts_soon"),
+      poll: notImplemented("ical.event_starts_soon")
     }),
     action({
       id: "ical.new_event",
@@ -24,8 +25,8 @@ export const ical: Service = {
       description: "Triggers when an event appears in an .ics feed.",
       parameters: t.Object({ url: t.String({ format: "uri" }) }),
       publishes: ["title", "start", "location"],
-      poll: notImplemented("ical.new_event"),
-    }),
+      poll: notImplemented("ical.new_event")
+    })
   ],
-  reactions: [],
+  reactions: []
 }

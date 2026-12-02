@@ -3,7 +3,7 @@ import { type Static, t } from "elysia"
 const Status = t.Union([
   t.Literal("running"),
   t.Literal("succeeded"),
-  t.Literal("failed"),
+  t.Literal("failed")
 ])
 
 const Step = t.Object({
@@ -13,20 +13,20 @@ const Step = t.Object({
   finishedAt: t.String({ format: "date-time" }),
   branch: t.Optional(
     t.Union([t.Literal("true"), t.Literal("false")], {
-      description: "Branch taken, for the condition",
-    }),
+      description: "Branch taken, for the condition"
+    })
   ),
-  error: t.Optional(t.String()),
+  error: t.Optional(t.String())
 })
 
 const Failure = t.Object({
   nodeId: t.Nullable(
-    t.String({ description: "Null when the server stopped during the run" }),
+    t.String({ description: "Null when the server stopped during the run" })
   ),
   missingKey: t.Nullable(
-    t.String({ description: "Referenced key absent at runtime, as node.key" }),
+    t.String({ description: "Referenced key absent at runtime, as node.key" })
   ),
-  message: t.String(),
+  message: t.String()
 })
 
 export const Run = t.Object({
@@ -36,7 +36,7 @@ export const Run = t.Object({
   startedAt: t.String({ format: "date-time" }),
   finishedAt: t.Nullable(t.String({ format: "date-time" })),
   failure: t.Nullable(Failure),
-  steps: t.Array(Step, { description: "Nodes run, in order" }),
+  steps: t.Array(Step, { description: "Nodes run, in order" })
 })
 
 export type RunStatus = Static<typeof Status>

@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
+
 import { db, isUuid } from "../db/client"
 import { workflows as table } from "../db/schema"
 import { ErrorBody } from "../errors"
@@ -13,8 +14,7 @@ export const ownedWorkflow = (id: string, userId: string) =>
 
 const findWorkflow = async (id: string, userId: string) => {
   const where = ownedWorkflow(id, userId)
-  if (!where) return
-  const [row] = await db.select().from(table).where(where)
+  const [row] = where ? await db.select().from(table).where(where) : []
   return row
 }
 
@@ -24,14 +24,14 @@ const toWorkflow = ({
   enabled,
   graph,
   createdAt,
-  updatedAt,
+  updatedAt
 }: typeof table.$inferSelect) => ({
   id,
   name,
   enabled,
   graph,
   createdAt: createdAt.toISOString(),
-  updatedAt: updatedAt.toISOString(),
+  updatedAt: updatedAt.toISOString()
 })
 
 const invalid = (body: typeof WorkflowInput.static) => {
@@ -39,7 +39,7 @@ const invalid = (body: typeof WorkflowInput.static) => {
   return errors.length > 0 ? { message: "Invalid workflow", errors } : null
 }
 
-const params = t.Object({ id: t.String() })
+const idParams = t.Object({ id: t.String() })
 const notFound = { message: "Workflow not found" }
 const detail = { tags: ["Workflows"] }
 
@@ -56,8 +56,8 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       ).map(toWorkflow),
     {
       response: t.Array(Workflow),
-      detail: { ...detail, summary: "List workflows" },
-    },
+      detail: { ...detail, summary: "List workflows" }
+    }
   )
   .post(
     "",
@@ -74,8 +74,8 @@ export const workflows = new Elysia({ prefix: "/workflows" })
     {
       body: WorkflowInput,
       response: { 201: Workflow, 422: InvalidWorkflow },
-      detail: { ...detail, summary: "Create a workflow, disabled" },
-    },
+      detail: { ...detail, summary: "Create a workflow, disabled" }
+    }
   )
   .get(
     "/:id",
@@ -84,10 +84,10 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       return row ? toWorkflow(row) : status(404, notFound)
     },
     {
-      params,
+      params: idParams,
       response: { 200: Workflow, 404: ErrorBody },
-      detail: { ...detail, summary: "Get a workflow" },
-    },
+      detail: { ...detail, summary: "Get a workflow" }
+    }
   )
   .put(
     "/:id",
@@ -101,18 +101,18 @@ export const workflows = new Elysia({ prefix: "/workflows" })
         .set({
           ...body,
           baselinePending: sql`${table.baselinePending} OR ${table.graph} -> 'trigger' IS DISTINCT FROM ${JSON.stringify(body.graph.trigger)}::jsonb`,
-          updatedAt: new Date(),
+          updatedAt: new Date()
         })
         .where(eq(table.id, current.id))
         .returning()
       return row ? toWorkflow(row) : status(404, notFound)
     },
     {
-      params,
+      params: idParams,
       body: WorkflowInput,
       response: { 200: Workflow, 404: ErrorBody, 422: InvalidWorkflow },
-      detail: { ...detail, summary: "Replace a workflow's name and graph" },
-    },
+      detail: { ...detail, summary: "Replace a workflow's name and graph" }
+    }
   )
   .patch(
     "/:id",
@@ -128,11 +128,11 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       return row ? toWorkflow(row) : status(404, notFound)
     },
     {
-      params,
+      params: idParams,
       body: t.Object({ enabled: t.Boolean() }),
       response: { 200: Workflow, 404: ErrorBody },
-      detail: { ...detail, summary: "Enable or disable a workflow" },
-    },
+      detail: { ...detail, summary: "Enable or disable a workflow" }
+    }
   )
   .delete(
     "/:id",
@@ -144,8 +144,8 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       return row ? status(204, undefined) : status(404, notFound)
     },
     {
-      params,
+      params: idParams,
       response: { 204: t.Void(), 404: ErrorBody },
-      detail: { ...detail, summary: "Delete a workflow" },
-    },
+      detail: { ...detail, summary: "Delete a workflow" }
+    }
   )

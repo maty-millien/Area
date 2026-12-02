@@ -1,4 +1,5 @@
 import { t } from "elysia"
+
 import type { ActionType, ReactionType, Service } from "../services/define"
 
 const NodeType = t.Object({
@@ -6,7 +7,7 @@ const NodeType = t.Object({
   name: t.String(),
   description: t.String(),
   parameters: t.Record(t.String(), t.Unknown()),
-  publishes: t.Array(t.String()),
+  publishes: t.Array(t.String())
 })
 
 export const ServiceType = t.Object({
@@ -14,7 +15,7 @@ export const ServiceType = t.Object({
   name: t.String(),
   auth: t.Union([t.Literal("oauth2"), t.Literal("none")]),
   actions: t.Array(NodeType),
-  reactions: t.Array(NodeType),
+  reactions: t.Array(NodeType)
 })
 
 const describeNode = ({
@@ -22,13 +23,13 @@ const describeNode = ({
   name,
   description,
   parameters,
-  publishes,
+  publishes
 }: ActionType | ReactionType) => ({
   id,
   name,
   description,
   parameters,
-  publishes: [...publishes],
+  publishes: [...publishes]
 })
 
 export const describeService = ({
@@ -36,11 +37,11 @@ export const describeService = ({
   name,
   auth,
   actions,
-  reactions,
+  reactions
 }: Service) => ({
   id,
   name,
   auth,
   actions: actions.map(describeNode),
-  reactions: reactions.map(describeNode),
+  reactions: reactions.map(describeNode)
 })

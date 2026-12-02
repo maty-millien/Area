@@ -7,8 +7,9 @@ import {
   pgTable,
   text,
   timestamp,
-  uuid,
+  uuid
 } from "drizzle-orm/pg-core"
+
 import type { Failure, RunStatus, Step } from "../runs/schemas"
 import type { Graph } from "../workflows/schemas"
 
@@ -24,15 +25,15 @@ export const workflows = pgTable(
     graph: jsonb().$type<Graph>().notNull(),
     baselinePending: boolean().notNull().default(true),
     createdAt: createdAt(),
-    updatedAt: createdAt(),
+    updatedAt: createdAt()
   },
   table => [
     index().on(table.userId),
     check(
       "workflows_graph_object",
-      sql`jsonb_typeof(${table.graph}) = 'object'`,
-    ),
-  ],
+      sql`jsonb_typeof(${table.graph}) = 'object'`
+    )
+  ]
 )
 
 export const runs = pgTable(
@@ -46,7 +47,7 @@ export const runs = pgTable(
     startedAt: createdAt(),
     finishedAt: timestamp({ withTimezone: true }),
     failure: jsonb().$type<Failure>(),
-    steps: jsonb().$type<Step[]>().notNull().default([]),
+    steps: jsonb().$type<Step[]>().notNull().default([])
   },
-  table => [index().on(table.workflowId, table.startedAt.desc())],
+  table => [index().on(table.workflowId, table.startedAt.desc())]
 )

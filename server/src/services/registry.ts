@@ -16,11 +16,11 @@ export type Registry = {
 export const createRegistry = (services: Service[]): Registry => ({
   services,
   actions: new Map(
-    services.flatMap(service => service.actions.map(type => [type.id, type])),
+    services.flatMap(service => service.actions.map(type => [type.id, type]))
   ),
   reactions: new Map(
-    services.flatMap(service => service.reactions.map(type => [type.id, type])),
-  ),
+    services.flatMap(service => service.reactions.map(type => [type.id, type]))
+  )
 })
 
 export const registry = createRegistry([
@@ -30,5 +30,5 @@ export const registry = createRegistry([
   discord,
   timer,
   ical,
-  weather,
+  weather
 ])

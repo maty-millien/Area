@@ -5,5 +5,3 @@ process.env.DATABASE_URL = url
 
 const { migrateDatabase } = await import("../src/db/client")
 await migrateDatabase()
-
-export {}

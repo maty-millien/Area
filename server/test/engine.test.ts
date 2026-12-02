@@ -1,11 +1,12 @@
 import { describe, expect, it } from "bun:test"
+
 import { execute } from "../src/runs/engine"
 import type { Graph } from "../src/workflows/schemas"
 import { echo, graph, registry, slowSignals } from "./fake"
 
 const run = (
   workflow: Graph,
-  outputs: Record<string, string> = { branch: "main", url: "https://ci" },
+  outputs: Record<string, string> = { branch: "main", url: "https://ci" }
 ) => execute(workflow, outputs, { registry, userId: "test", timeoutMs: 50 })
 
 const summary = async (workflow: Graph, outputs?: Record<string, string>) => {
@@ -15,9 +16,9 @@ const summary = async (workflow: Graph, outputs?: Record<string, string>) => {
     steps: steps.map(step => [
       step.nodeId,
       step.status,
-      step.branch ?? step.error ?? null,
+      step.branch ?? step.error ?? null
     ]),
-    failure,
+    failure
   }
 }
 
@@ -28,8 +29,8 @@ const branches = (operator: "equals" | "contains", right: string) =>
       operator,
       right,
       ifTrue: [echo("yes", "true")],
-      ifFalse: [echo("no", "else")],
-    },
+      ifFalse: [echo("no", "else")]
+    }
   })
 
 describe("execute", () => {
@@ -37,24 +38,24 @@ describe("execute", () => {
     const workflow = graph({
       steps: [
         echo("first", "Failed: {{ trigger.url }}"),
-        echo("second", "{{ first.echo }} on {{trigger.branch}}"),
+        echo("second", "{{ first.echo }} on {{trigger.branch}}")
       ],
       condition: {
         left: "{{ second.echo }}",
         operator: "equals",
         right: "Failed: https://ci on main",
         ifTrue: [],
-        ifFalse: [],
-      },
+        ifFalse: []
+      }
     })
     expect(await summary(workflow)).toEqual({
       status: "succeeded",
       steps: [
         ["first", "succeeded", null],
         ["second", "succeeded", null],
-        ["condition", "succeeded", "true"],
+        ["condition", "succeeded", "true"]
       ],
-      failure: null,
+      failure: null
     })
   })
 
@@ -64,8 +65,8 @@ describe("execute", () => {
       graph({
         steps: [
           echo("first", "a"),
-          { id: "broken", type: "fake.fail", params: {} },
-        ],
+          { id: "broken", type: "fake.fail", params: {} }
+        ]
       }),
       {},
       {
@@ -73,12 +74,12 @@ describe("execute", () => {
         userId: "test",
         onStep: async steps => {
           reported.push(steps.map(step => `${step.nodeId} ${step.status}`))
-        },
-      },
+        }
+      }
     )
     expect(reported).toEqual([
       ["first succeeded"],
-      ["first succeeded", "broken failed"],
+      ["first succeeded", "broken failed"]
     ])
   })
 
@@ -89,8 +90,8 @@ describe("execute", () => {
       {
         registry,
         userId: "test",
-        onStep: () => Promise.reject(new Error("Database unreachable")),
-      },
+        onStep: () => Promise.reject(new Error("Database unreachable"))
+      }
     )
     expect(result).toMatchObject({
       status: "failed",
@@ -98,8 +99,8 @@ describe("execute", () => {
       failure: {
         nodeId: null,
         missingKey: null,
-        message: "Database unreachable",
-      },
+        message: "Database unreachable"
+      }
     })
   })
 
@@ -107,39 +108,39 @@ describe("execute", () => {
     const workflow = graph({
       steps: [
         echo("first", "{{ trigger.url }}"),
-        echo("second", "{{ first.echo }}"),
+        echo("second", "{{ first.echo }}")
       ],
       condition: {
         left: "{{ second.echo }}",
         operator: "equals",
         right: "{{ trigger.branch }}",
         ifTrue: [],
-        ifFalse: [echo("literal", "else")],
-      },
+        ifFalse: [echo("literal", "else")]
+      }
     })
     expect(
       (await summary(workflow, { branch: "main", url: "{{ trigger.branch }}" }))
-        .steps,
+        .steps
     ).toEqual([
       ["first", "succeeded", null],
       ["second", "succeeded", null],
-      ["condition", "succeeded", "true"],
+      ["condition", "succeeded", "true"]
     ])
   })
 
   it("takes the branch matching the condition", async () => {
     expect((await summary(branches("equals", "main"))).steps).toEqual([
       ["condition", "succeeded", "true"],
-      ["yes", "succeeded", null],
+      ["yes", "succeeded", null]
     ])
     expect((await summary(branches("equals", "Main"))).steps).toEqual([
       ["condition", "succeeded", "false"],
-      ["no", "succeeded", null],
+      ["no", "succeeded", null]
     ])
     expect((await summary(branches("contains", "ai"))).steps[0]).toEqual([
       "condition",
       "succeeded",
-      "true",
+      "true"
     ])
   })
 
@@ -150,19 +151,19 @@ describe("execute", () => {
         operator: "equals",
         right: "main",
         ifTrue: [],
-        ifFalse: [echo("no", "else")],
-      },
+        ifFalse: [echo("no", "else")]
+      }
     })
     expect(await summary(workflow)).toEqual({
       status: "succeeded",
       steps: [["condition", "succeeded", "true"]],
-      failure: null,
+      failure: null
     })
   })
 
   it("stops on a missing key and records it", async () => {
     const workflow = graph({
-      steps: [echo("first", "{{ trigger.url }}"), echo("second", "after")],
+      steps: [echo("first", "{{ trigger.url }}"), echo("second", "after")]
     })
     expect(await summary(workflow, { branch: "main" })).toEqual({
       status: "failed",
@@ -170,18 +171,18 @@ describe("execute", () => {
       failure: {
         nodeId: "first",
         missingKey: "trigger.url",
-        message: "Missing {{ trigger.url }}",
-      },
+        message: "Missing {{ trigger.url }}"
+      }
     })
   })
 
   it("fails the condition on a missing key", async () => {
     expect(
-      (await summary(branches("equals", "main"), { url: "x" })).failure,
+      (await summary(branches("equals", "main"), { url: "x" })).failure
     ).toEqual({
       nodeId: "condition",
       missingKey: "trigger.branch",
-      message: "Missing {{ trigger.branch }}",
+      message: "Missing {{ trigger.branch }}"
     })
   })
 
@@ -189,22 +190,22 @@ describe("execute", () => {
     const workflow = graph({
       steps: [
         { id: "broken", type: "fake.fail", params: {} },
-        echo("after", "never"),
-      ],
+        echo("after", "never")
+      ]
     })
     expect(await summary(workflow)).toEqual({
       status: "failed",
       steps: [["broken", "failed", "Provider down"]],
-      failure: { nodeId: "broken", missingKey: null, message: "Provider down" },
+      failure: { nodeId: "broken", missingKey: null, message: "Provider down" }
     })
   })
 
   it("fails a REAction that doesn't answer in time", async () => {
     const workflow = graph({
-      steps: [{ id: "slow", type: "fake.slow", params: {} }],
+      steps: [{ id: "slow", type: "fake.slow", params: {} }]
     })
     expect((await summary(workflow)).failure?.message).toBe(
-      "No answer after 0.05 s",
+      "No answer after 0.05 s"
     )
     expect(slowSignals.at(-1)?.aborted).toBe(true)
   })
@@ -212,11 +213,11 @@ describe("execute", () => {
   it("checks parameters after substitution", async () => {
     const workflow = graph({
       steps: [
-        { id: "date", type: "fake.date", params: { at: "{{ trigger.url }}" } },
-      ],
+        { id: "date", type: "fake.date", params: { at: "{{ trigger.url }}" } }
+      ]
     })
     expect((await summary(workflow)).failure?.message).toBe(
-      "Invalid parameter at: Expected string to match 'date-time' format",
+      "Invalid parameter at: Expected string to match 'date-time' format"
     )
   })
 
@@ -226,32 +227,32 @@ describe("execute", () => {
         {
           id: "date",
           type: "fake.date",
-          params: { at: "2026-12-01T09:00:00Z", hour: "{{ trigger.url }}" },
-        },
-      ],
+          params: { at: "2026-12-01T09:00:00Z", hour: "{{ trigger.url }}" }
+        }
+      ]
     })
     expect((await summary(workflow)).failure?.message).toBe(
-      "Invalid parameter hour: Expected string to match '^\\d\\d$'",
+      "Invalid parameter hour: Expected string to match '^\\d\\d$'"
     )
   })
 
   it("treats built-in object properties as missing keys", async () => {
     const workflow = graph({
-      steps: [echo("first", "{{ trigger.constructor }}")],
+      steps: [echo("first", "{{ trigger.constructor }}")]
     })
     expect((await summary(workflow)).failure).toEqual({
       nodeId: "first",
       missingKey: "trigger.constructor",
-      message: "Missing {{ trigger.constructor }}",
+      message: "Missing {{ trigger.constructor }}"
     })
   })
 
   it("fails on a node type removed since the save", async () => {
     const workflow = graph({
-      steps: [{ id: "gone", type: "fake.gone", params: {} }],
+      steps: [{ id: "gone", type: "fake.gone", params: {} }]
     })
     expect((await summary(workflow)).failure?.message).toBe(
-      'Unknown REAction "fake.gone"',
+      'Unknown REAction "fake.gone"'
     )
   })
 })
