@@ -27,7 +27,20 @@ bun install
 | `TEST_DATABASE_URL`   | Server tests | A separate database the tests can write to         |
 | `EXPO_PUBLIC_API_URL` | App          | `http://localhost:8080` (default)                  |
 
-The Docker Compose stack (server, web client, Android APK) isn't in the repository yet. Its design is in [ADR 0003](adr/0003-DEPLOYMENT.md).
+### Run the API and PostgreSQL with Docker Compose
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+curl -fsS http://localhost:8080/about.json
+docker compose down
+```
+
+Compose starts PostgreSQL and waits for it before starting the API. The API applies the migrations and connects as the non-superuser `area`. PostgreSQL stays on the Compose network, and the named volume keeps its data between runs. The API is published only on localhost. Set `AREA_API_PORT` in `.env` if port 8080 is already in use.
+
+The example passwords are for local use. Before creating a database on another environment, choose unique passwords and use URL-safe characters for `AREA_DB_PASSWORD` (letters, digits, hyphens and underscores). PostgreSQL initializes the credentials only when the data volume is empty.
+
+The remaining web and Android setup is described in [ADR 0003](adr/0003-DEPLOYMENT.md).
 
 ## Running
 

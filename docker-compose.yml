@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: area
+      AREA_DB_PASSWORD: ${AREA_DB_PASSWORD:?Set AREA_DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init-area.sql:/docker-entrypoint-initdb.d/init-area.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "area"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      DATABASE_URL: postgres://area:${AREA_DB_PASSWORD:?Set AREA_DB_PASSWORD in .env}@db:5432/area
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AREA_API_PORT:-8080}:8080"
+
+volumes:
+  postgres-data:
