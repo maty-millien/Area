@@ -26,5 +26,14 @@ services:
     ports:
       - "127.0.0.1:${AREA_API_PORT:-8080}:8080"
 
+  web:
+    build:
+      context: .
+      dockerfile: app/Dockerfile.web
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:${AREA_WEB_PORT:-8081}:80"
+
 volumes:
   postgres-data:

@@ -27,12 +27,12 @@ bun install
 | `TEST_DATABASE_URL`   | Server tests | A separate database the tests can write to         |
 | `EXPO_PUBLIC_API_URL` | App          | `http://localhost:8080` (default)                  |
 
-### Run the API and PostgreSQL with Docker Compose
+### Run the API, PostgreSQL and web client with Docker Compose
 
 ```sh
 cp .env.example .env
 docker compose up --build -d
-curl -fsS http://localhost:8080/about.json
+curl -fsS http://localhost:8081/about.json
 docker compose down
 ```
 
@@ -40,7 +40,9 @@ Compose starts PostgreSQL and waits for it before starting the API. The API appl
 
 The example passwords are for local use. Before creating a database on another environment, choose unique passwords and use URL-safe characters for `AREA_DB_PASSWORD` (letters, digits, hyphens and underscores). PostgreSQL initializes the credentials only when the data volume is empty.
 
-The remaining web and Android setup is described in [ADR 0003](adr/0003-DEPLOYMENT.md).
+Open the web client at [localhost:8081](http://localhost:8081). The web image exports Expo to static files and serves them with Caddy. The browser uses the same address for the site and API, and Caddy forwards API requests to the server container. Set `AREA_WEB_PORT` in `.env` if port 8081 is already in use.
+
+The Android build and Azure deployment are described in [ADR 0003](adr/0003-DEPLOYMENT.md).
 
 ## Running
 
