@@ -2,7 +2,7 @@
 
 We chose Expo (React Native with react-native-web) over React + Vite and Flutter. It is the only candidate that gives us the web client and the Android client from one TypeScript code base, keeps Eden's typed calls to the server and Better Auth's mobile integration, and lets us develop on our iPhones with Expo Go. The cost is accessibility on the web: react-native-web renders plain `<div>` elements unless each component declares its role, so the semantic structure the WCAG audit checks has to be added by hand.
 
-Facts were collected and the evidence was produced on 2026-11-28 and 2026-11-29, with Expo SDK 58.1 (React Native 0.88.1, react-native-web 0.21.4, React 19.3), Vite 8.4 and Bun 1.4.5.
+Facts collected and evidence produced on 2026-11-28 and 2026-11-29, with Expo SDK 58.1 (React Native 0.88.1, react-native-web 0.21.4, React 19.3), Vite 8.4 and Bun 1.4.5.
 
 ## What the front-end must do
 

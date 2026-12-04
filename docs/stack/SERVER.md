@@ -2,7 +2,7 @@
 
 We chose Bun + Elysia over Fastify, Hono and FastAPI. It is the only candidate where the OpenAPI description, the request validation and the client types all come from the same route schema with no generation step, and Maty has already shipped a server with it. The cost is security: Elysia had 8 critical advisories in 2026, and we answer it with the mitigations listed in [Security](#security).
 
-Facts and figures were collected on 2026-11-28.
+Facts and figures collected on 2026-11-28.
 
 ## What the server must do
 

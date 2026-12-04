@@ -5,26 +5,26 @@
 
 ## Context
 
-The server must detect events and start workflows while the web and mobile clients are closed. A provider can return the same event in several polls or return events out of order.
+The server must detect events and start workflows while both clients are closed. A provider can return the same event in several polls, or return events out of order.
 
-This decision deserves a record because the detection mechanism determines how quickly workflows react, what infrastructure connectors need, and whether an event can trigger the same workflow more than once.
+Why a record: the detection mechanism sets how fast workflows react, what infrastructure each connector needs, and whether one event can trigger the same workflow twice.
 
 ## Alternatives considered
 
-- **Webhooks only.** Providers could notify AREA as events arrive, reducing latency and avoiding regular requests. This depends on each selected provider offering the required webhook and on AREA operating a public endpoint for inbound events.
-- **Webhooks and polling.** Using webhooks where available would improve latency for some connectors. The team would still need to implement, test and operate both delivery paths and handle events consistently across them.
-- **A last-seen cursor for deduplication.** A cursor can be sufficient when a provider guarantees stable ordering. Persisting event IDs lets AREA handle late or out-of-order events without relying on that guarantee for deduplication.
+- **Webhooks only.** Providers notify AREA as events happen: lower latency, no regular requests. It requires every selected provider to offer the needed webhook, and AREA to run a public endpoint for inbound events.
+- **Webhooks and polling.** Webhooks where available would lower latency for some connectors, but we would build, test and run two delivery paths and keep their events consistent.
+- **A last-seen cursor for deduplication.** Enough when a provider guarantees stable ordering. Storing event ids handles late or out-of-order events without that guarantee.
 
 ## Decision
 
-Use scheduled polling for all hooks. Store a detected event's ID with the workflow ID under a PostgreSQL uniqueness constraint, using a single `INSERT ... ON CONFLICT DO NOTHING RETURNING`. Run the workflow only when the statement returns a row, so overlapping polls cannot both treat the same event as new.
+All hooks poll on a schedule. A detected event's id is stored with the workflow id under a PostgreSQL unique constraint, in one `INSERT ... ON CONFLICT DO NOTHING RETURNING`. The workflow runs only when the statement returns a row, so two overlapping polls can't both treat the event as new.
 
-On a new workflow's first poll, and on the first poll after its trigger or trigger parameters change, record the existing events returned by the provider without starting any runs. For example, creating a Gmail workflow does not trigger reactions for messages already in the inbox, and pointing a GitHub workflow at another repository does not replay that repository's past runs.
+A new workflow's first poll, and the first poll after its trigger or trigger parameters change, records the events the provider returns without starting runs. Creating a Gmail workflow doesn't react to mails already in the inbox, and pointing a GitHub workflow at another repository doesn't replay its past runs.
 
 ## Accepted consequences
 
-- The team builds and tests one detection mechanism, and hooks need no public callback endpoint. Detection latency depends on the polling interval, and provider rate limits constrain how often hooks can poll.
-- The same event can trigger different workflows, but a previously recorded pair is skipped even if the event arrives out of order. This requires storing event IDs per workflow.
-- Events returned by a baseline poll are treated as existing events, including any that appeared between the workflow change and that poll.
-- Deduplication is at most once: an event is recorded before its workflow runs, so if the server stops between the two, that event never triggers. Retrying it would need a status on each recorded event, which we leave out.
-- The table of recorded events grows with every polled event. Old rows will need a cleanup job once we know how long a provider can resend an old event.
+- One detection mechanism to build and test, and no public callback endpoint. Latency depends on the polling interval, and provider rate limits cap how often we poll.
+- One event can trigger several workflows, but a recorded pair is skipped even if the event comes back out of order. This costs one stored row per event and workflow.
+- Events that appear between a workflow change and its baseline poll are treated as existing and never trigger.
+- Deduplication is at most once: an event is recorded before its workflow runs, so if the server stops between the two, that event never triggers. Retrying would need a status per recorded event, which we leave out.
+- The table of recorded events grows with every polled event. It will need a cleanup job once we know how long a provider can resend an old event.
