@@ -35,5 +35,17 @@ services:
     ports:
       - "127.0.0.1:${AREA_WEB_PORT:-8081}:80"
 
+  apk:
+    profiles: [android]
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: app/Dockerfile.android
+      platforms: [linux/amd64]
+      args:
+        ANDROID_API_URL: ${ANDROID_API_URL:-http://localhost:8080}
+    volumes:
+      - ./artifacts/android:/output
+
 volumes:
   postgres-data:

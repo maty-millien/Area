@@ -52,3 +52,4 @@ expo-env.d.ts
 .metro-health-check*
 app/ios/
 app/android/
+/artifacts/

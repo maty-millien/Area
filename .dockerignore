@@ -9,4 +9,5 @@
 **/web-build
 app/android
 app/ios
+artifacts/
 tmp

@@ -42,7 +42,18 @@ The example passwords are for local use. Before creating a database on another e
 
 Open the web client at [localhost:8081](http://localhost:8081). The web image exports Expo to static files and serves them with Caddy. The browser uses the same address for the site and API, and Caddy forwards API requests to the server container. Set `AREA_WEB_PORT` in `.env` if port 8081 is already in use.
 
-The Android build and Azure deployment are described in [ADR 0003](adr/0003-DEPLOYMENT.md).
+### Build the Android APK with Docker Compose
+
+```sh
+mkdir -p artifacts/android
+docker compose run --rm --build apk
+```
+
+The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and supports ARM64 and x86-64 devices and emulators. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
+
+Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device before building. The value is embedded in the APK. The default `localhost` points to the device itself when the APK is installed.
+
+The Azure deployment is described in [ADR 0003](adr/0003-DEPLOYMENT.md).
 
 ## Running
 
