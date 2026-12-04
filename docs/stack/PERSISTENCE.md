@@ -2,7 +2,7 @@
 
 We chose PostgreSQL over SQLite and MongoDB. Our data is mostly relational (users, sessions, service connections, workflows, seen events), and PostgreSQL is the only candidate that enforces those relations by default while also storing each workflow graph as one validated JSONB value. The cost is one more container to run and back up on the VM.
 
-Facts were collected and the SQL snippets were run on 2026-11-28, against PostgreSQL 18.7 and SQLite 3.53.0.
+Facts collected and SQL run on 2026-11-28, against PostgreSQL 18.7 and SQLite 3.53.0.
 
 ## What persistence must do
 
@@ -41,7 +41,7 @@ MongoDB fits the graph best but every other table worst: users, sessions, connec
 
 ## Practical evidence
 
-The snippets below were run on a throwaway `postgres:18` container (PostgreSQL 18.7). They are not project code: the real schema will come with the first server routes. Better Auth names its table `user` and generates text ids unless `advanced.database.generateId` is set to `"uuid"`, so the real foreign keys will follow that setting.
+The snippets below ran on a throwaway `postgres:18` container (PostgreSQL 18.7). They aren't project code: the real schema is in [`server/src/db/schema.ts`](../../server/src/db/schema.ts). The graph below uses the nodes-and-edges shape we later replaced with a list ([ADR 0001](../adr/0001-WORKFLOW-ENGINE.md)); the `CHECK`, the index and the cascades work the same on both. Better Auth names its table `user` and generates text ids unless `advanced.database.generateId` is `"uuid"`, so the real foreign keys follow that setting.
 
 A workflow is one row, and its graph one `jsonb` value. The `CHECK` refuses a graph that isn't a JSON object, and deleting a user deletes their workflows and, through them, their seen events.
 
