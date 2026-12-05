@@ -13,10 +13,10 @@ An automation platform in the spirit of IFTTT and Zapier, built for Epitech by A
 
 ## Setup
 
-Requirements: [Bun](https://bun.sh) 1.4 and a PostgreSQL 18 database. To run one locally:
+Requirements: [Bun](https://bun.sh) 1.4 and a PostgreSQL 19 database. To run one locally:
 
 ```sh
-docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:18
+docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:19
 bun install
 ```
 
@@ -55,9 +55,9 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 ## Pull request checks
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 18 service, sets `TEST_DATABASE_URL` and runs `bun run ci` before building the server and web images with Docker Compose. CI also reports source fixes that the local check command would otherwise apply automatically.
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 19 service, sets `TEST_DATABASE_URL` and runs `bun run ci` before building the server and web images from `docker-compose.yml`. The image layers are cached in GitHub Actions, so only the stages whose files changed are rebuilt. CI also reports source fixes that the local check command would otherwise apply automatically.
 
-The Android job builds the signed preview APK in parallel. Download it as the `area-android` artifact from the workflow run.
+The Android job builds the signed preview APK in parallel. When no file used by the APK has changed since the last run, the job reuses the cached APK instead of rebuilding it. Download it as the `area-android` artifact from the workflow run.
 
 ## Azure deployment
 

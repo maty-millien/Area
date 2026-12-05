@@ -93,7 +93,7 @@ The same checks on SQLite 3.53.0 through `bun:sqlite`: `ON CONFLICT DO NOTHING R
 
 ## Decision
 
-PostgreSQL 18, run as a service of our `docker-compose.yml` with its data on a volume.
+PostgreSQL 19, run as a service of our `docker-compose.yml` with its data on a volume.
 
 Accepted costs:
 

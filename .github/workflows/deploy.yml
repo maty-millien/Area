@@ -12,7 +12,7 @@ concurrency: production-deploy
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
 
     steps:
@@ -44,6 +44,7 @@ jobs:
           GIT_TERMINAL_PROMPT=0 git fetch origin main
           git merge --ff-only FETCH_HEAD
           docker compose --project-name area up --detach --build --wait --wait-timeout 90 db server web
+          docker image prune --force
           git log -1 --format='Deployed %h %s'
           EOF
 
