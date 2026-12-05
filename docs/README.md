@@ -59,6 +59,7 @@ The workflow format, references such as `{{ trigger.branch }}` and failure rules
 ## Documentation
 
 - [PROJECT.md](PROJECT.md): every decision in short, with services, additional features, plan, ownership and the contribution workflow.
+- [DESIGN.md](DESIGN.md): logo, colors, font and component rules for both clients.
 - [stack/](stack/): technology selections for the [server](stack/SERVER.md), [persistence](stack/PERSISTENCE.md) and [front-end](stack/FRONTEND.md).
 - [adr/](adr/): architecture decision records for the [workflow engine](adr/0001-WORKFLOW-ENGINE.md), [hooks](adr/0002-HOOKS.md) and [deployment](adr/0003-DEPLOYMENT.md).
 - [SUBJECT.md](SUBJECT.md): the official subject, read-only.
