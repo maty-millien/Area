@@ -51,6 +51,10 @@ jobs:
           bun run ci
           git diff --exit-code -- app/src server/src server/tests
 
+      - name: Bundle the app for every platform
+        working-directory: app
+        run: bun x --no-install expo export --output-dir "$RUNNER_TEMP/expo-export"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
@@ -69,43 +73,3 @@ jobs:
             server.cache-to=type=gha,scope=server,mode=max
             web.cache-from=type=gha,scope=web
             web.cache-to=type=gha,scope=web,mode=max
-
-  android:
-    name: Build Android APK
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-
-    steps:
-      - name: Free disk space in the background
-        run: sudo nohup rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache > /dev/null 2>&1 &
-
-      - name: Check out the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-
-      - name: Build the APK
-        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e
-        env:
-          POSTGRES_PASSWORD: ci
-          AREA_DB_PASSWORD: ci
-          DOCKER_BUILD_RECORD_UPLOAD: false
-        with:
-          source: .
-          files: docker-compose.yml
-          targets: apk
-          set: |
-            apk.output=type=local,dest=artifacts/android
-            apk.cache-from=type=gha,scope=apk
-            apk.cache-to=type=gha,scope=apk,mode=min
-
-      - name: Upload the APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: area-android
-          path: artifacts/android/area.apk
-          if-no-files-found: error
-          compression-level: 0

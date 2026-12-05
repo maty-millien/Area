@@ -55,13 +55,11 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 ## Pull request checks
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 19 service, sets `TEST_DATABASE_URL` and runs `bun run ci` before building the server and web images from `docker-compose.yml`. The image layers are cached in GitHub Actions, so only the stages whose files changed are rebuilt. CI also reports source fixes that the local check command would otherwise apply automatically.
-
-The Android job builds the signed preview APK in parallel. When no file used by the APK has changed since the last run, the job reuses the cached APK instead of rebuilding it. Download it as the `area-android` artifact from the workflow run.
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 19 service, sets `TEST_DATABASE_URL` and runs `bun run ci`. It then bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors in a few seconds without compiling native code, and builds the server and web images from `docker-compose.yml`. The image layers are cached in GitHub Actions, so only the stages whose files changed are rebuilt. CI also reports source fixes that the local check command would otherwise apply automatically.
 
 ## Azure deployment
 
-The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to `main`, including PR merges. It connects over SSH, fast-forwards the VM's checkout to the latest `main`, rebuilds the server and web images and waits for the stack. It then requests both the public web page and the API over HTTPS. Deployments run one at a time. If several merges arrive during a deployment, GitHub can replace a pending run with a newer one. The next run deploys the latest `main`.
+The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to `main`, including PR merges. It connects over SSH, fast-forwards the VM's checkout to the latest `main`, rebuilds the server and web images and waits for the stack. It then requests both the public web page and the API over HTTPS. In parallel, a second job builds the signed APK with `https://<AZURE_HOST>` as its API address. When no file used by the APK has changed since the last build, it reuses the cached APK. Download it as the `area-android` artifact from the workflow run. Deployments run one at a time. If several merges arrive during a deployment, GitHub can replace a pending run with a newer one. The next run deploys the latest `main`.
 
 ### Prepare the VM once
 
