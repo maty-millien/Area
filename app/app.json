@@ -15,6 +15,7 @@
       }
     },
     "android": {
+      "package": "dev.area.app",
       "adaptiveIcon": {
         "backgroundColor": "#038013",
         "foregroundImage": "./assets/android-icon-foreground.png",

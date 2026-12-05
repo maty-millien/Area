@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: area
+      AREA_DB_PASSWORD: ${AREA_DB_PASSWORD:?Set AREA_DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    configs:
+      - source: init-area
+        target: /docker-entrypoint-initdb.d/init-area.sql
+    healthcheck:
+      test:
+        ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "area"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  server:
+    build:
+      context: .
+      target: server
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://area:${AREA_DB_PASSWORD:?Set AREA_DB_PASSWORD in .env}@db:5432/area
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AREA_API_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const response = await fetch('http://127.0.0.1:8080/about.json'); if (!response.ok) process.exit(1);"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      AREA_SITE_ADDRESS: ${AREA_DOMAIN:-:80}
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${AREA_WEB_PORT:-8081}:80"
+      - "${AREA_WEB_HTTPS_PORT:-8443}:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+  apk:
+    profiles: [android]
+    platform: linux/amd64
+    build:
+      context: .
+      target: apk
+      platforms: [linux/amd64]
+      args:
+        ANDROID_API_URL: ${ANDROID_API_URL:-http://localhost:8080}
+    volumes:
+      - ./artifacts/android:/output
+
+configs:
+  init-area:
+    content: |
+      \getenv area_password AREA_DB_PASSWORD
+      CREATE ROLE area LOGIN PASSWORD :'area_password';
+      ALTER DATABASE area OWNER TO area;
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

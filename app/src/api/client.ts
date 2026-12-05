@@ -1,6 +1,10 @@
 import { treaty } from "@elysiajs/eden"
 import type { App } from "server"
 
+const apiUrl = process.env.EXPO_PUBLIC_API_URL
+
 export const api = treaty<App>(
-  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8080"
+  apiUrl === "same-origin" && typeof window !== "undefined"
+    ? window.location.origin
+    : (apiUrl ?? "http://localhost:8080")
 )

@@ -13,10 +13,10 @@ An automation platform in the spirit of IFTTT and Zapier, built for Epitech by A
 
 ## Setup
 
-Requirements: [Bun](https://bun.sh) 1.4 and a PostgreSQL 18 database. To run one locally:
+Requirements: [Bun](https://bun.sh) 1.4 and a PostgreSQL 19 database. To run one locally:
 
 ```sh
-docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:18
+docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:19
 bun install
 ```
 
@@ -27,7 +27,71 @@ bun install
 | `TEST_DATABASE_URL`   | Server tests | A separate database the tests can write to         |
 | `EXPO_PUBLIC_API_URL` | App          | `http://localhost:8080` (default)                  |
 
-The Docker Compose stack (server, web client, Android APK) isn't in the repository yet. Its design is in [ADR 0003](adr/0003-DEPLOYMENT.md).
+### Run the API, PostgreSQL and web client with Docker Compose
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+curl -fsS http://localhost:8081/about.json
+docker compose down
+```
+
+The same `docker-compose.yml` runs locally and on the Azure VM: only `.env` differs. The root `Dockerfile` builds every image, one target per service (`server`, `web`, `apk`). Compose starts PostgreSQL and waits for it before starting the API. The API applies the migrations and connects as the non-superuser `area`. PostgreSQL stays on the Compose network, and the named volume keeps its data between runs. The API is published only on localhost. Set `AREA_API_PORT` in `.env` if port 8080 is already in use.
+
+The example passwords are for local use. Before creating a database on another environment, choose unique passwords and use URL-safe characters for `AREA_DB_PASSWORD` (letters, digits, hyphens and underscores). PostgreSQL initializes the credentials only when the data volume is empty.
+
+Open the web client at [localhost:8081](http://localhost:8081). The web image exports Expo to static files and serves them with Caddy. The browser uses the same address for the site and API, and Caddy forwards API requests to the server container. Set `AREA_WEB_PORT` and `AREA_WEB_HTTPS_PORT` in `.env` if port 8081 or 8443 is already in use. The services restart with Docker until you stop them with `docker compose down`.
+
+### Build the Android APK with Docker Compose
+
+```sh
+mkdir -p artifacts/android
+docker compose run --rm --build apk
+```
+
+The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and targets ARM64, which covers phones and the Android Studio emulator on Apple Silicon. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
+
+Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device before building. The value is embedded in the APK. The default `localhost` points to the device itself when the APK is installed.
+
+## Pull request checks
+
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request, in three parallel jobs. The first starts a fresh PostgreSQL 19 container in the background, sets `TEST_DATABASE_URL` and runs `bun run ci`, then reports source fixes that the local check command would otherwise apply automatically. The second bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors without compiling native code. The third builds the server and web images from `docker-compose.yml`.
+
+## Azure deployment
+
+The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to `main`, including PR merges. It connects over SSH, fast-forwards the VM's checkout to the latest `main`, rebuilds the server and web images and waits for the stack. It then requests both the public web page and the API over HTTPS. In parallel, a second job builds the signed APK with `https://<AZURE_HOST>` as its API address. Download it as the `area-android` artifact from the workflow run. Deployments run one at a time. If several merges arrive during a deployment, GitHub can replace a pending run with a newer one. The next run deploys the latest `main`.
+
+### Prepare the VM once
+
+1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.23.1 or newer, which reads the inline database init script in `docker-compose.yml`. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
+2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+
+The deployment passes `AZURE_HOST` to Compose as `AREA_DOMAIN`. With a domain set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
+
+### Connect GitHub Actions to the VM
+
+Add these values in GitHub under **Settings → Secrets and variables → Actions**:
+
+| Kind     | Name                    | Value                                                                                                                                            |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variable | `AZURE_HOST`            | Azure DNS hostname of the VM, without `https://`                                                                                                 |
+| Variable | `AZURE_SSH_USER`        | Deployment user on the VM                                                                                                                        |
+| Secret   | `AZURE_SSH_PRIVATE_KEY` | Private half of an SSH key dedicated to GitHub Actions, with no passphrase. Add its public half to the user's `authorized_keys` on the VM.       |
+| Secret   | `AZURE_SSH_KNOWN_HOSTS` | A verified `known_hosts` entry for `AZURE_HOST`. Read the VM's SSH host public key from a trusted Azure console and prefix it with the hostname. |
+
+The VM-to-GitHub deploy key in the first section and the GitHub-to-VM login key above have different roles. Keep the database passwords on the VM.
+
+To run the same deployment manually as the deployment user, use:
+
+```sh
+cd ~/area
+git pull --ff-only
+AREA_DOMAIN=<azure-dns-hostname> docker compose up --detach --build --wait db server web
+curl -fsS https://<azure-dns-hostname>/about.json
+```
+
+See [ADR 0003](adr/0003-DEPLOYMENT.md) for the architecture decision.
 
 ## Running
 
