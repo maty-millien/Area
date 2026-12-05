@@ -11,10 +11,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Lint, test and build
+  test:
+    name: Lint and test
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Start PostgreSQL in the background
         run: |
@@ -43,12 +43,37 @@ jobs:
           bun run ci
           git diff --exit-code -- app/src server/src server/tests
 
+  bundle:
+    name: Bundle the app
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       - name: Bundle the app for every platform
         working-directory: app
         run: bun x --no-install expo export --output-dir "$RUNNER_TEMP/expo-export"
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+  images:
+    name: Build images
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Build server and web images
         uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e

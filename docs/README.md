@@ -55,7 +55,7 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 ## Pull request checks
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. Its single job starts a fresh PostgreSQL 19 container in the background, sets `TEST_DATABASE_URL` and runs `bun run ci`. It then bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors without compiling native code, and builds the server and web images from `docker-compose.yml`. CI also reports source fixes that the local check command would otherwise apply automatically.
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request, in three parallel jobs. The first starts a fresh PostgreSQL 19 container in the background, sets `TEST_DATABASE_URL` and runs `bun run ci`, then reports source fixes that the local check command would otherwise apply automatically. The second bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors without compiling native code. The third builds the server and web images from `docker-compose.yml`.
 
 ## Azure deployment
 
