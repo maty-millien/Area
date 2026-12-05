@@ -1,0 +1,80 @@
+FROM oven/bun:1.4 AS server
+WORKDIR /app
+COPY package.json bun.lock ./
+COPY app/package.json app/package.json
+COPY server/package.json server/package.json
+RUN bun install --frozen-lockfile --production --filter server
+COPY server/src server/src
+COPY server/drizzle server/drizzle
+ENV NODE_ENV=production
+EXPOSE 8080
+USER bun
+WORKDIR /app/server
+CMD ["bun", "run", "start"]
+
+FROM node:22-bookworm-slim AS node-bun
+COPY --from=oven/bun:1.4 /usr/local/bin/bun /usr/local/bin/bun
+ENV CI=1
+
+FROM node-bun AS app-source
+WORKDIR /workspace
+COPY package.json bun.lock ./
+COPY app/package.json app/package.json
+COPY server/package.json server/package.json
+RUN bun install --frozen-lockfile --filter app
+COPY app/app.json app/tsconfig.json app/
+COPY app/assets app/assets
+COPY app/src app/src
+
+FROM app-source AS web-build
+ENV EXPO_PUBLIC_API_URL=same-origin
+RUN bun run --cwd app build:web
+
+FROM caddy:2-alpine AS web
+COPY <<'EOF' /etc/caddy/Caddyfile
+{$AREA_SITE_ADDRESS::80} {
+	@api path /api /api/* /about.json /openapi /openapi/*
+	handle @api {
+		reverse_proxy server:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+EOF
+COPY --from=web-build /workspace/app/dist /srv
+
+FROM node-bun AS android-sdk
+ENV ANDROID_HOME=/opt/android-sdk
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${PATH}"
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl openjdk-17-jdk-headless unzip \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl --fail --silent --show-error --location \
+      https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip \
+      --output /tmp/android-tools.zip \
+    && mkdir -p "$ANDROID_HOME/cmdline-tools" \
+    && unzip -q /tmp/android-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
+    && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
+    && rm /tmp/android-tools.zip \
+    && yes | sdkmanager --licenses >/dev/null \
+    && sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+
+FROM android-sdk AS apk-build
+COPY --from=app-source /workspace /workspace
+ARG ANDROID_API_URL=http://localhost:8080
+ENV EXPO_PUBLIC_API_URL=${ANDROID_API_URL}
+WORKDIR /workspace/app
+RUN bun x --no-install expo prebuild --platform android --no-install
+WORKDIR /workspace/app/android
+RUN --mount=type=cache,id=area-android-gradle,target=/root/.gradle,sharing=locked \
+    ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+      -PreactNativeArchitectures=arm64-v8a :app:assembleRelease \
+    && "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
+
+FROM busybox:1.37 AS apk
+COPY --from=apk-build /workspace/app/android/app/build/outputs/apk/release/app-release.apk /area.apk
+CMD ["cp", "/area.apk", "/output/area.apk"]

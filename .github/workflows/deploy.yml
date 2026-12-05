@@ -16,11 +16,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Check out the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
       - name: Update the stack over SSH
         env:
           AZURE_HOST: ${{ vars.AZURE_HOST }}
@@ -39,7 +34,18 @@ jobs:
           printf '%s\n' "$AZURE_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           ssh -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" 'bash -se' < docker/deploy.sh
+            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" 'bash -se' <<'EOF'
+          set -euo pipefail
+          cd "$HOME/area"
+          if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain)" ]]; then
+            echo "Deployment requires a clean checkout of main in ~/area." >&2
+            exit 1
+          fi
+          GIT_TERMINAL_PROMPT=0 git fetch origin main
+          git merge --ff-only FETCH_HEAD
+          docker compose --project-name area up --detach --build --wait --wait-timeout 90 db server web
+          git log -1 --format='Deployed %h %s'
+          EOF
 
       - name: Verify the public web and API over HTTPS
         env:

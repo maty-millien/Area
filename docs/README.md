@@ -36,11 +36,11 @@ curl -fsS http://localhost:8081/about.json
 docker compose down
 ```
 
-Compose starts PostgreSQL and waits for it before starting the API. The API applies the migrations and connects as the non-superuser `area`. PostgreSQL stays on the Compose network, and the named volume keeps its data between runs. The API is published only on localhost. Set `AREA_API_PORT` in `.env` if port 8080 is already in use.
+The same `docker-compose.yml` runs locally and on the Azure VM: only `.env` differs. The root `Dockerfile` builds every image, one target per service (`server`, `web`, `apk`). Compose starts PostgreSQL and waits for it before starting the API. The API applies the migrations and connects as the non-superuser `area`. PostgreSQL stays on the Compose network, and the named volume keeps its data between runs. The API is published only on localhost. Set `AREA_API_PORT` in `.env` if port 8080 is already in use.
 
 The example passwords are for local use. Before creating a database on another environment, choose unique passwords and use URL-safe characters for `AREA_DB_PASSWORD` (letters, digits, hyphens and underscores). PostgreSQL initializes the credentials only when the data volume is empty.
 
-Open the web client at [localhost:8081](http://localhost:8081). The web image exports Expo to static files and serves them with Caddy. The browser uses the same address for the site and API, and Caddy forwards API requests to the server container. Set `AREA_WEB_PORT` in `.env` if port 8081 is already in use.
+Open the web client at [localhost:8081](http://localhost:8081). The web image exports Expo to static files and serves them with Caddy. The browser uses the same address for the site and API, and Caddy forwards API requests to the server container. Set `AREA_WEB_PORT` and `AREA_WEB_HTTPS_PORT` in `.env` if port 8081 or 8443 is already in use. The services restart with Docker until you stop them with `docker compose down`.
 
 ### Build the Android APK with Docker Compose
 
@@ -49,7 +49,7 @@ mkdir -p artifacts/android
 docker compose run --rm --build apk
 ```
 
-The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and supports ARM64 and x86-64 devices and emulators. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
+The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and targets ARM64, which covers phones and the Android Studio emulator on Apple Silicon. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
 
 Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device before building. The value is embedded in the APK. The default `localhost` points to the device itself when the APK is installed.
 
@@ -65,11 +65,11 @@ The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to 
 
 ### Prepare the VM once
 
-1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.24.4 or newer. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
+1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose v2. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
 2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
-3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_DOMAIN` to the Azure DNS hostname without `https://`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_DOMAIN` to the Azure DNS hostname without `https://`, set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
 
-The production Compose file only publishes Caddy's ports 80 and 443. The API and database remain on the internal network. Named volumes preserve the database and Caddy's certificates, and the services are set to restart after a VM reboot if they were running before it.
+With `AREA_DOMAIN` set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
 
 ### Connect GitHub Actions to the VM
 
@@ -88,7 +88,8 @@ To run the same deployment manually as the deployment user, use:
 
 ```sh
 cd ~/area
-bash docker/deploy.sh
+git pull --ff-only
+docker compose up --detach --build --wait db server web
 curl -fsS https://<azure-dns-hostname>/about.json
 ```
 
