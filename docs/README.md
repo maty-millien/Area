@@ -55,6 +55,12 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 The Azure deployment is described in [ADR 0003](adr/0003-DEPLOYMENT.md).
 
+## Pull request checks
+
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 18 service, sets `TEST_DATABASE_URL` and runs `bun run ci` before building the server and web images with Docker Compose. CI also reports source fixes that the local check command would otherwise apply automatically.
+
+The Android job builds the signed preview APK in parallel. Download it as the `area-android` artifact from the workflow run.
+
 ## Running
 
 | Command                        | Effect                                                                                  |
