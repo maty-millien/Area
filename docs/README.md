@@ -53,13 +53,46 @@ The one-off build exports `artifacts/android/area.apk`. Expo generates the nativ
 
 Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device before building. The value is embedded in the APK. The default `localhost` points to the device itself when the APK is installed.
 
-The Azure deployment is described in [ADR 0003](adr/0003-DEPLOYMENT.md).
-
 ## Pull request checks
 
 The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 18 service, sets `TEST_DATABASE_URL` and runs `bun run ci` before building the server and web images with Docker Compose. CI also reports source fixes that the local check command would otherwise apply automatically.
 
 The Android job builds the signed preview APK in parallel. Download it as the `area-android` artifact from the workflow run.
+
+## Azure deployment
+
+The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to `main`, including PR merges. It connects over SSH, fast-forwards the VM's checkout to the latest `main`, rebuilds the server and web images and waits for the stack. It then requests both the public web page and the API over HTTPS. Deployments run one at a time. If several merges arrive during a deployment, GitHub can replace a pending run with a newer one. The next run deploys the latest `main`.
+
+### Prepare the VM once
+
+1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.24.4 or newer. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
+2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_DOMAIN` to the Azure DNS hostname without `https://`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+
+The production Compose file only publishes Caddy's ports 80 and 443. The API and database remain on the internal network. Named volumes preserve the database and Caddy's certificates, and the services are set to restart after a VM reboot if they were running before it.
+
+### Connect GitHub Actions to the VM
+
+Add these values in GitHub under **Settings → Secrets and variables → Actions**:
+
+| Kind | Name | Value |
+| ---- | ---- | ----- |
+| Variable | `AZURE_HOST` | Same DNS hostname as `AREA_DOMAIN` on the VM |
+| Variable | `AZURE_SSH_USER` | Deployment user on the VM |
+| Secret | `AZURE_SSH_PRIVATE_KEY` | Private half of an SSH key dedicated to GitHub Actions, with no passphrase. Add its public half to the user's `authorized_keys` on the VM. |
+| Secret | `AZURE_SSH_KNOWN_HOSTS` | A verified `known_hosts` entry for `AZURE_HOST`. Read the VM's SSH host public key from a trusted Azure console and prefix it with the hostname. |
+
+The VM-to-GitHub deploy key in the first section and the GitHub-to-VM login key above have different roles. Keep the database passwords on the VM.
+
+To run the same deployment manually as the deployment user, use:
+
+```sh
+cd ~/area
+bash docker/deploy.sh
+curl -fsS https://<azure-dns-hostname>/about.json
+```
+
+See [ADR 0003](adr/0003-DEPLOYMENT.md) for the architecture decision.
 
 ## Running
 
