@@ -34,7 +34,7 @@ jobs:
           printf '%s\n' "$AZURE_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           ssh -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" 'bash -se' <<'EOF'
+            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" "AREA_DOMAIN='$AZURE_HOST' bash -se" <<'EOF'
           set -euo pipefail
           cd "$HOME/area"
           if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain)" ]]; then

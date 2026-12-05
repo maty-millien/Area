@@ -65,9 +65,9 @@ The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to 
 
 1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.23.1 or newer, which reads the inline database init script in `docker-compose.yml`. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
 2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
-3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_DOMAIN` to the Azure DNS hostname without `https://`, set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
 
-With `AREA_DOMAIN` set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
+The deployment passes `AZURE_HOST` to Compose as `AREA_DOMAIN`. With a domain set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
 
 ### Connect GitHub Actions to the VM
 
@@ -75,7 +75,7 @@ Add these values in GitHub under **Settings → Secrets and variables → Action
 
 | Kind     | Name                    | Value                                                                                                                                            |
 | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Variable | `AZURE_HOST`            | Same DNS hostname as `AREA_DOMAIN` on the VM                                                                                                     |
+| Variable | `AZURE_HOST`            | Azure DNS hostname of the VM, without `https://`                                                                                                 |
 | Variable | `AZURE_SSH_USER`        | Deployment user on the VM                                                                                                                        |
 | Secret   | `AZURE_SSH_PRIVATE_KEY` | Private half of an SSH key dedicated to GitHub Actions, with no passphrase. Add its public half to the user's `authorized_keys` on the VM.       |
 | Secret   | `AZURE_SSH_KNOWN_HOSTS` | A verified `known_hosts` entry for `AZURE_HOST`. Read the VM's SSH host public key from a trusted Azure console and prefix it with the hostname. |
@@ -87,7 +87,7 @@ To run the same deployment manually as the deployment user, use:
 ```sh
 cd ~/area
 git pull --ff-only
-docker compose up --detach --build --wait db server web
+AREA_DOMAIN=<azure-dns-hostname> docker compose up --detach --build --wait db server web
 curl -fsS https://<azure-dns-hostname>/about.json
 ```
 
