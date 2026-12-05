@@ -9,7 +9,8 @@ services:
       - postgres-data:/var/lib/postgresql
       - ./docker/postgres/init-area.sql:/docker-entrypoint-initdb.d/init-area.sql:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "area"]
+      test:
+        ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "area"]
       interval: 2s
       timeout: 3s
       retries: 20

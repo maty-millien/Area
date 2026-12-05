@@ -75,12 +75,12 @@ The production Compose file only publishes Caddy's ports 80 and 443. The API and
 
 Add these values in GitHub under **Settings → Secrets and variables → Actions**:
 
-| Kind | Name | Value |
-| ---- | ---- | ----- |
-| Variable | `AZURE_HOST` | Same DNS hostname as `AREA_DOMAIN` on the VM |
-| Variable | `AZURE_SSH_USER` | Deployment user on the VM |
-| Secret | `AZURE_SSH_PRIVATE_KEY` | Private half of an SSH key dedicated to GitHub Actions, with no passphrase. Add its public half to the user's `authorized_keys` on the VM. |
-| Secret | `AZURE_SSH_KNOWN_HOSTS` | A verified `known_hosts` entry for `AZURE_HOST`. Read the VM's SSH host public key from a trusted Azure console and prefix it with the hostname. |
+| Kind     | Name                    | Value                                                                                                                                            |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variable | `AZURE_HOST`            | Same DNS hostname as `AREA_DOMAIN` on the VM                                                                                                     |
+| Variable | `AZURE_SSH_USER`        | Deployment user on the VM                                                                                                                        |
+| Secret   | `AZURE_SSH_PRIVATE_KEY` | Private half of an SSH key dedicated to GitHub Actions, with no passphrase. Add its public half to the user's `authorized_keys` on the VM.       |
+| Secret   | `AZURE_SSH_KNOWN_HOSTS` | A verified `known_hosts` entry for `AZURE_HOST`. Read the VM's SSH host public key from a trusted Azure console and prefix it with the hostname. |
 
 The VM-to-GitHub deploy key in the first section and the GitHub-to-VM login key above have different roles. Keep the database passwords on the VM.
 
