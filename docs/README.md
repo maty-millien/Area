@@ -55,7 +55,7 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 ## Pull request checks
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. The checks job starts a fresh PostgreSQL 19 service, sets `TEST_DATABASE_URL` and runs `bun run ci`. It then bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors in a few seconds without compiling native code, and builds the server and web images from `docker-compose.yml`. The image layers are cached in GitHub Actions, so only the stages whose files changed are rebuilt. CI also reports source fixes that the local check command would otherwise apply automatically.
+The [CI workflow](../.github/workflows/ci.yml) runs on every pull request. Its single job starts a fresh PostgreSQL 19 service, sets `TEST_DATABASE_URL` and runs `bun run ci`. It then bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors in a few seconds without compiling native code, and builds the server and web images from `docker-compose.yml`. The image layers are cached in GitHub Actions, so only the stages whose files changed are rebuilt. CI also reports source fixes that the local check command would otherwise apply automatically.
 
 ## Azure deployment
 
@@ -63,7 +63,7 @@ The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to 
 
 ### Prepare the VM once
 
-1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose v2. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
+1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.23.1 or newer, which reads the inline database init script in `docker-compose.yml`. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
 2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
 3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_DOMAIN` to the Azure DNS hostname without `https://`, set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
 

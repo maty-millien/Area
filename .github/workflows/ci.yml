@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, test and build server and web
+    name: Lint, test and build
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     services:
