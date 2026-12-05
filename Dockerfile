@@ -3,8 +3,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
-RUN --mount=type=cache,id=area-bun,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --backend=copyfile --production --filter server
+RUN bun install --frozen-lockfile --production --filter server
 COPY server/src server/src
 COPY server/drizzle server/drizzle
 ENV NODE_ENV=production
@@ -22,8 +21,7 @@ WORKDIR /workspace
 COPY package.json bun.lock ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
-RUN --mount=type=cache,id=area-bun,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --backend=copyfile --filter app
+RUN bun install --frozen-lockfile --filter app
 COPY app/app.json app/tsconfig.json app/
 COPY app/assets app/assets
 COPY app/src app/src
@@ -79,8 +77,7 @@ ENV EXPO_PUBLIC_API_URL=${ANDROID_API_URL}
 WORKDIR /workspace/app
 RUN bun x --no-install expo prebuild --platform android --no-install
 WORKDIR /workspace/app/android
-RUN --mount=type=cache,id=area-android-gradle,target=/root/.gradle,sharing=locked \
-    ./gradlew --no-daemon --parallel --build-cache -Pkotlin.compiler.execution.strategy=in-process \
+RUN ./gradlew --no-daemon --parallel -Pkotlin.compiler.execution.strategy=in-process \
       -PreactNativeArchitectures=arm64-v8a :app:assembleRelease \
     && "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
 
