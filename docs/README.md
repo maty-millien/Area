@@ -57,6 +57,8 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 The [CI workflow](../.github/workflows/ci.yml) runs on every pull request, in three parallel jobs. The first starts a fresh PostgreSQL 19 container in the background, sets `TEST_DATABASE_URL` and runs `bun run ci`, then reports source fixes that the local check command would otherwise apply automatically. The second bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors without compiling native code. The third builds the server and web images from `docker-compose.yml`.
 
+The [dependency scan workflow](../.github/workflows/dependencies.yml) checks `bun.lock` against the GitHub Advisory Database on every pull request, on `main` and every day. A `high` or `critical` advisory fails it, unless an expiring acceptance in `scripts/accepted-advisories.json` records why. The report is in each run's summary. See the [SEC-DEPS evidence note](security/SEC-DEPS.md).
+
 ## Azure deployment
 
 The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to `main`, including PR merges. It connects over SSH, fast-forwards the VM's checkout to the latest `main`, rebuilds the server and web images and waits for the stack. It then requests both the public web page and the API over HTTPS. In parallel, a second job builds the signed APK with `https://<AZURE_HOST>` as its API address. Download it as the `area-android` artifact from the workflow run. Deployments run one at a time. If several merges arrive during a deployment, GitHub can replace a pending run with a newer one. The next run deploys the latest `main`.
@@ -100,6 +102,7 @@ See [ADR 0003](adr/0003-DEPLOYMENT.md) for the architecture decision.
 | `bun run dev:server`           | Server on `http://localhost:8080` with reload, migrations applied at start              |
 | `bun run dev:app`              | Expo dev server: `w` opens the web client, Expo Go scans the QR code, `a` opens Android |
 | `bun run ci`                   | Format and lint (oxfmt, oxlint), typecheck both workspaces, run the server tests        |
+| `bun run scan:deps`            | Scan both workspaces' dependencies for known vulnerabilities, as the CI does            |
 | `bun --cwd server db:generate` | New migration after a change to `server/src/db/schema.ts`                               |
 
 Accounts aren't implemented yet: every request acts as a single development user.
@@ -126,4 +129,5 @@ The workflow format, references such as `{{ trigger.branch }}` and failure rules
 - [DESIGN.md](DESIGN.md): logo, colors, font and component rules for both clients.
 - [stack/](stack/): technology selections for the [server](stack/SERVER.md), [persistence](stack/PERSISTENCE.md) and [front-end](stack/FRONTEND.md).
 - [adr/](adr/): architecture decision records for the [workflow engine](adr/0001-WORKFLOW-ENGINE.md), [hooks](adr/0002-HOOKS.md) and [deployment](adr/0003-DEPLOYMENT.md).
+- [security/](security/): evidence notes for the security features, starting with [dependency scanning](security/SEC-DEPS.md).
 - [SUBJECT.md](SUBJECT.md): the official subject, read-only.
