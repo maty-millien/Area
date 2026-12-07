@@ -1,5 +1,7 @@
 import { Elysia, t } from "elysia"
 
+import { ErrorBody } from "../errors"
+import { signedIn } from "../session"
 import { registry } from "./registry"
 
 const Service = t.Object({
@@ -10,6 +12,7 @@ const Service = t.Object({
 })
 
 export const services = new Elysia({ prefix: "/services" })
+  .use(signedIn)
   .get(
     "",
     () =>
@@ -20,7 +23,8 @@ export const services = new Elysia({ prefix: "/services" })
         connected: auth === "none"
       })),
     {
-      response: t.Array(Service),
+      signedIn: true,
+      response: { 200: t.Array(Service), 401: ErrorBody },
       detail: {
         tags: ["Services"],
         summary: "Services and their connection state"
@@ -29,6 +33,7 @@ export const services = new Elysia({ prefix: "/services" })
   )
   .delete("/:id", ({ status }) => status(204, undefined), {
     params: t.Object({ id: t.String() }),
-    response: { 204: t.Void() },
+    signedIn: true,
+    response: { 204: t.Void(), 401: ErrorBody },
     detail: { tags: ["Services"], summary: "Disconnect a service" }
   })
