@@ -51,7 +51,7 @@ docker compose run --rm --build apk
 
 The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and targets ARM64, which covers phones and the Android Studio emulator on Apple Silicon. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
 
-Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device before building. The value is embedded in the APK. The default `localhost` points to the device itself when the APK is installed.
+A local build embeds `http://localhost:8080` as its API address, which points to the device itself. To reach the API on your machine from an emulator or a USB-connected phone, run `adb reverse tcp:8080 tcp:8080`. The APK built by the deployment workflow uses the Azure address instead.
 
 ## Pull request checks
 
