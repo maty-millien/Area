@@ -57,7 +57,7 @@ Set `ANDROID_API_URL` in `.env` to an HTTPS API address reachable by the device 
 
 The [CI workflow](../.github/workflows/ci.yml) runs on every pull request, in three parallel jobs. The first starts a fresh PostgreSQL 19 container in the background, sets `TEST_DATABASE_URL` and runs `bun run ci`, then reports source fixes that the local check command would otherwise apply automatically. The second bundles the app's JavaScript for every platform with `expo export`, which catches bundling errors without compiling native code. The third builds the server and web images from `docker-compose.yml`.
 
-The [dependency scan workflow](../.github/workflows/dependencies.yml) checks `bun.lock` against the GitHub Advisory Database on every pull request, on `main` and every day. A `high` or `critical` advisory fails it, unless an expiring acceptance in `scripts/accepted-advisories.json` records why. The report is in each run's summary. See the [SEC-DEPS evidence note](security/SEC-DEPS.md).
+The [dependency scan workflow](../.github/workflows/dependencies.yml) checks `bun.lock` against the GitHub Advisory Database on every pull request, on `main` and every day. A `high` or `critical` advisory fails it. The full report is in each run's summary. See the [SEC-DEPS evidence](PROJECT.md#sec-deps-evidence).
 
 ## Azure deployment
 
@@ -129,5 +129,4 @@ The workflow format, references such as `{{ trigger.branch }}` and failure rules
 - [DESIGN.md](DESIGN.md): logo, colors, font and component rules for both clients.
 - [stack/](stack/): technology selections for the [server](stack/SERVER.md), [persistence](stack/PERSISTENCE.md) and [front-end](stack/FRONTEND.md).
 - [adr/](adr/): architecture decision records for the [workflow engine](adr/0001-WORKFLOW-ENGINE.md), [hooks](adr/0002-HOOKS.md) and [deployment](adr/0003-DEPLOYMENT.md).
-- [security/](security/): evidence notes for the security features, starting with [dependency scanning](security/SEC-DEPS.md).
 - [SUBJECT.md](SUBJECT.md): the official subject, read-only.
