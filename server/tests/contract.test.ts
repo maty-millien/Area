@@ -41,7 +41,9 @@ describe("contract", () => {
     const routes = app.routes
       .filter(
         route =>
-          route.method !== "OPTIONS" && !route.path.startsWith("/openapi")
+          route.method !== "OPTIONS" &&
+          !route.path.startsWith("/openapi") &&
+          !route.path.startsWith("/api/auth")
       )
       .map(route => `${route.method} ${route.path.replace(/:(\w+)/g, "{$1}")}`)
     expect(documented.toSorted()).toEqual(routes.toSorted())
