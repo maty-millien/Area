@@ -62,6 +62,55 @@ The need column restates the customer's quote as what AREA must guarantee.
 | SEC-DEPS    | One `bun.lock` covering both workspaces                             | Scan job in CI with a severity threshold, evidence note                              |
 | ENG-ADR     | [Three records](adr/) (engine, hooks, deployment)                   | A record per new structural decision, superseded ones linked to their replacement    |
 
+#### SEC-DEPS evidence
+
+**Claim.** A pull request that brings a dependency with a known `high` or `critical` advisory into the server or the app fails its checks.
+
+**Attack scenario.** Someone outside the team publishes a vulnerable package version, or a flaw is disclosed in a version we use. A contributor adds or upgrades a package, directly or transitively, to that version. Without the scan, it reaches the server, which holds users' service tokens, or the APK, and nobody sees the advisory.
+
+**Reproduction.** From a clean checkout of `main`, add a lodash version with `high` advisories to the server and run the CI command:
+
+```sh
+bun install
+bun add lodash@4.17.20 --cwd server
+bun run scan:deps; echo "exit=$?"
+git checkout -- server/package.json bun.lock && bun install
+```
+
+**Observed evidence.** Without the scan, `bun install` adds lodash silently and the other checks pass. With it, the command fails (output from 2026-12-07):
+
+```text
+$ bun audit --audit-level=high
+lodash@4.17.20
+  workspace:server > lodash
+  high: Command Injection in lodash (<4.17.21) - https://github.com/advisories/GHSA-35jh-r3h4-6jhm
+  high: lodash vulnerable to Code Injection via `_.template` imports key names (>=4.0.0 <=4.17.23) - https://github.com/advisories/GHSA-r5fr-rjxr-66jc
+
+2 vulnerabilities (2 high)
+error: script "scan:deps" exited with code 1
+exit=1
+```
+
+In the automation history, [#39](https://github.com/maty-millien/Area/pull/39) added the same lodash to the server and its [Dependency scan run](https://github.com/maty-millien/Area/actions/runs/47787334377) failed. The pull request was closed without merging.
+
+**Protection.** `bun run scan:deps` runs `bun audit --audit-level=high`, which checks every package of the one `bun.lock`, so the server and both clients, transitive and development dependencies included, against the GitHub Advisory Database. The [dependency scan workflow](../.github/workflows/dependencies.yml) runs it on every pull request, each push to `main`, every day at 06:00 UTC and on demand, after writing the full report to the run summary. If the advisory service can't be reached, the check fails. The threshold is `high` because those advisories are usually code execution, injection or authentication bypass, while blocking on `moderate` would stop work on findings that only an upstream release can fix.
+
+**Verification.** On `main`, the command exits 0 with `No vulnerabilities found (checked 604 packages, 3 below --audit-level=high)`. Reverting the lodash change gives the same result.
+
+**Current report and accepted findings.** The current report is the summary of the latest **Dependency scan** run on `main`, or `bun audit` locally. On 2026-12-07 it holds three `moderate` advisories, which we accept:
+
+| Advisory            | Path                                 | CVSS | Rationale and compensating measure                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GHSA-c859-jr93-m5j4 | `app > expo > @expo/fingerprint`     | 5.4  | `minimatch.escape()` can match more or less than its literal input, which matters when user input builds a glob. `@expo/fingerprint` hashes native files at build time with fixed patterns, never calls `escape()` and isn't in the app. Fixed by an Expo upgrade (minimatch 11). |
+| GHSA-g3hv-75wg-m249 | `app > expo > @expo/fingerprint`     | n/a  | Denial of service through crafted globs. Same path, which only uses our fixed patterns, in CI and on developer machines.                                                                                                                                                          |
+| GHSA-67mh-4wv8-2f99 | `server > drizzle-kit` (development) | 5.3  | The flaw is in esbuild's development server, which drizzle-kit never starts. The server image installs with `--production`, so esbuild isn't deployed.                                                                                                                            |
+
+The most severe is GHSA-c859-jr93-m5j4. These findings sit below the threshold without any tool setting hiding them, so if GitHub raises one to `high`, the scan blocks again. Accepting a `high` or `critical` finding is a reviewed pull request that adds `--ignore=<GHSA id>` to `scan:deps` and a row to this table. The run summary still shows ignored advisories.
+
+**How a new vulnerability reaches us.** The daily run checks `main` against the current advisory database. When it fails, it opens an issue titled "Dependency scan fails on main", or comments on the open one, and the team gets the GitHub notification. The next passing daily run closes it. Every pull request fails meanwhile, so its author sees the advisory too. The fix is a version bump, often `bun audit fix`.
+
+**Limits.** Only npm packages in `bun.lock` are scanned: not the Docker base images, the Gradle dependencies of the APK or the Bun runtime. A flaw without an advisory, or a malicious package not yet reported, passes. Severity comes from the advisory, not from whether our code reaches the flaw, so reachability is judged by hand. `main` has no branch protection on a free private repository, so a failing check doesn't technically block a merge: the team rule is to never merge one. GitHub disables scheduled workflows after 60 days without repository activity.
+
 ## Stack
 
 ### Server

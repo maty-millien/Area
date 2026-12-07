@@ -11,11 +11,12 @@
     "check": "oxfmt && oxlint --fix",
     "typecheck": "bun check --no-script -p server && bun check --no-script -p app",
     "test": "bun run --cwd server test",
+    "scan:deps": "bun audit --audit-level=high",
     "ci": "bun run check && bun run typecheck && bun run test"
   },
   "devDependencies": {
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009"
   }
 }
