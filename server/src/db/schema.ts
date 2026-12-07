@@ -51,3 +51,5 @@ export const runs = pgTable(
   },
   table => [index().on(table.workflowId, table.startedAt.desc())]
 )
+
+export * from "./auth-schema"
