@@ -42,7 +42,7 @@ Threshold: **high** and above blocks. 7 advisories: 2 blocking, 2 open below the
 exit=1
 ```
 
-The failing run of that pull request is the evidence kept in the automation history.
+The automation history keeps the same failure on a real pull request: [#39](https://github.com/maty-millien/Area/pull/39) added lodash 4.17.20 to the server, and its [Dependency scan run](https://github.com/maty-millien/Area/actions/runs/47787334377) failed on the two `high` advisories, with the report in the run summary and the `dependency-report` artifact. The pull request was closed without merging.
 
 ## Protection
 
