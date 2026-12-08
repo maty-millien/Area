@@ -10,7 +10,7 @@ ENV NODE_ENV=production
 EXPOSE 8080
 USER bun
 WORKDIR /app/server
-CMD ["bun", "run", "start"]
+CMD ["bun", "src/index.ts"]
 
 FROM node:26-trixie-slim AS node-bun
 COPY --from=oven/bun:1.4 /usr/local/bin/bun /usr/local/bin/bun
@@ -28,7 +28,8 @@ COPY app/src app/src
 
 FROM app-source AS web-build
 ENV EXPO_PUBLIC_API_URL=same-origin
-RUN bun run --cwd app build:web
+WORKDIR /workspace/app
+RUN bun x --no-install expo export --platform web
 
 FROM caddy:2-alpine AS web
 COPY <<'EOF' /etc/caddy/Caddyfile

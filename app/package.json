@@ -3,13 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "build:web": "expo export --platform web"
-  },
   "dependencies": {
     "@better-auth/expo": "^1.7.30",
     "@elysiajs/eden": "^1.4.9",
