@@ -34,7 +34,7 @@ bun install
 ### Run the API, PostgreSQL and web client with Docker Compose
 
 ```sh
-cp .env.example .env
+sed "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" .env.example > .env
 docker compose up --build -d
 curl -fsS http://localhost:8081/about.json
 docker compose down

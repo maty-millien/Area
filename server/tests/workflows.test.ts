@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "bun:test"
 import { eq } from "drizzle-orm"
 
 import { db } from "../src/db/client"
-import { runs, workflows } from "../src/db/schema"
+import { runs, user, workflows } from "../src/db/schema"
 import { failInterruptedRuns, runWorkflow } from "../src/runs/engine"
 import { api, ok, request, workflowInput } from "./request"
 
@@ -204,6 +204,10 @@ describe("running a workflow", () => {
 
 describe("another user's data", () => {
   it("is never visible or editable", async () => {
+    await db
+      .insert(user)
+      .values({ id: "other", name: "Other", email: "owner@example.com" })
+      .onConflictDoNothing()
     const [other] = await db
       .insert(workflows)
       .values({ ...workflowInput(), userId: "other" })

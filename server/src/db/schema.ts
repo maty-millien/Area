@@ -12,6 +12,7 @@ import {
 
 import type { Failure, RunStatus, Step } from "../runs/schemas"
 import type { Graph } from "../workflows/schemas"
+import { user } from "./auth-schema"
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow()
 
@@ -19,7 +20,9 @@ export const workflows = pgTable(
   "workflows",
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     name: text().notNull(),
     enabled: boolean().notNull().default(false),
     graph: jsonb().$type<Graph>().notNull(),
