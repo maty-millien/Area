@@ -33,8 +33,6 @@ const dark: typeof light = {
   successFg: "#3CC96A"
 }
 
-export type Colors = typeof light
-
 export const useColors = () => (useColorScheme() === "dark" ? dark : light)
 
 export const font = {

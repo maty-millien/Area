@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native"
 
-import { ui, useColors, useKeyboardFocus } from "../theme"
+import { ui, useColors, useKeyboardFocus } from "../lib/theme"
 
 export function Button({
   label,

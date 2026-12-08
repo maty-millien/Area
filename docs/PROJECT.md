@@ -73,7 +73,7 @@ The need column restates the customer's quote as what AREA must guarantee.
 ```sh
 bun install
 bun add lodash@4.17.20 --cwd server
-bun run scan:deps; echo "exit=$?"
+bun audit --audit-level=high; echo "exit=$?"
 git checkout -- server/package.json bun.lock && bun install
 ```
 
@@ -87,13 +87,12 @@ lodash@4.17.20
   high: lodash vulnerable to Code Injection via `_.template` imports key names (>=4.0.0 <=4.17.23) - https://github.com/advisories/GHSA-r5fr-rjxr-66jc
 
 2 vulnerabilities (2 high)
-error: script "scan:deps" exited with code 1
 exit=1
 ```
 
 In the automation history, [#39](https://github.com/maty-millien/Area/pull/39) added the same lodash to the server and its [Dependency scan run](https://github.com/maty-millien/Area/actions/runs/47787334377) failed. The pull request was closed without merging.
 
-**Protection.** `bun run scan:deps` runs `bun audit --audit-level=high`, which checks every package of the one `bun.lock`, so the server and both clients, transitive and development dependencies included, against the GitHub Advisory Database. The [dependency scan workflow](../.github/workflows/dependencies.yml) runs it on every pull request, each push to `main`, every day at 06:00 UTC and on demand, after writing the full report to the run summary. If the advisory service can't be reached, the check fails. The threshold is `high` because those advisories are usually code execution, injection or authentication bypass, while blocking on `moderate` would stop work on findings that only an upstream release can fix.
+**Protection.** `bun audit --audit-level=high` checks every package of the one `bun.lock`, so the server and both clients, transitive and development dependencies included, against the GitHub Advisory Database. The [dependency scan workflow](../.github/workflows/dependencies.yml) runs it on every pull request, each push to `main`, every day at 06:00 UTC and on demand, after writing the full report to the run summary. If the advisory service can't be reached, the check fails. The threshold is `high` because those advisories are usually code execution, injection or authentication bypass, while blocking on `moderate` would stop work on findings that only an upstream release can fix.
 
 **Verification.** On `main`, the command exits 0 with `No vulnerabilities found (checked 604 packages, 3 below --audit-level=high)`. Reverting the lodash change gives the same result.
 
@@ -105,7 +104,7 @@ In the automation history, [#39](https://github.com/maty-millien/Area/pull/39) a
 | GHSA-g3hv-75wg-m249 | `app > expo > @expo/fingerprint`     | n/a  | Denial of service through crafted globs. Same path, which only uses our fixed patterns, in CI and on developer machines.                                                                                                                                                          |
 | GHSA-67mh-4wv8-2f99 | `server > drizzle-kit` (development) | 5.3  | The flaw is in esbuild's development server, which drizzle-kit never starts. The server image installs with `--production`, so esbuild isn't deployed.                                                                                                                            |
 
-The most severe is GHSA-c859-jr93-m5j4. These findings sit below the threshold without any tool setting hiding them, so if GitHub raises one to `high`, the scan blocks again. Accepting a `high` or `critical` finding is a reviewed pull request that adds `--ignore=<GHSA id>` to `scan:deps` and a row to this table. The run summary still shows ignored advisories.
+The most severe is GHSA-c859-jr93-m5j4. These findings sit below the threshold without any tool setting hiding them, so if GitHub raises one to `high`, the scan blocks again. Accepting a `high` or `critical` finding is a reviewed pull request that adds `--ignore=<GHSA id>` to the scan in the workflow and a row to this table. The run summary still shows ignored advisories.
 
 **How a new vulnerability reaches us.** The daily run checks `main` against the current advisory database. When it fails, it opens an issue titled "Dependency scan fails on main", or comments on the open one, and the team gets the GitHub notification. The next passing daily run closes it. Every pull request fails meanwhile, so its author sees the advisory too. The fix is a version bump, often `bun audit fix`.
 

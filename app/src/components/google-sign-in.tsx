@@ -2,7 +2,7 @@ import { useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 
 import { appUrl, auth, describe, type Failure } from "../api/client"
-import { ui, useColors } from "../theme"
+import { ui, useColors } from "../lib/theme"
 import { Button } from "./button"
 
 export function GoogleSignIn({

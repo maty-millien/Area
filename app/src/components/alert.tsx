@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { StyleSheet, Text, View } from "react-native"
 
-import { ui, useColors } from "../theme"
+import { ui, useColors } from "../lib/theme"
 import { Button } from "./button"
 
 export function Alert({

@@ -2,7 +2,7 @@ import { Image, StyleSheet, Text, View, useColorScheme } from "react-native"
 
 import dark from "../../assets/logo-dark.webp"
 import light from "../../assets/logo.webp"
-import { font, useColors } from "../theme"
+import { font, useColors } from "../lib/theme"
 
 export function Logo() {
   const colors = useColors()

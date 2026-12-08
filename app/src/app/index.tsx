@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { api, auth } from "../api/client"
 import { Button } from "../components/button"
 import { Logo } from "../components/logo"
-import { ui, useColors } from "../theme"
+import { ui, useColors } from "../lib/theme"
 
 type About = NonNullable<
   Awaited<ReturnType<(typeof api)["about.json"]["get"]>>["data"]

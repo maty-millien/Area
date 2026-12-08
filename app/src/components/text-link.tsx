@@ -2,7 +2,7 @@ import { Link, type Href } from "expo-router"
 import { useState } from "react"
 import { Pressable, StyleSheet, Text } from "react-native"
 
-import { ui, useColors, useKeyboardFocus } from "../theme"
+import { ui, useColors, useKeyboardFocus } from "../lib/theme"
 
 export function TextLink({ href, label }: { href: Href; label: string }) {
   const colors = useColors()

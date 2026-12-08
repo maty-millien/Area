@@ -7,7 +7,7 @@ import {
   type TextInputProps
 } from "react-native"
 
-import { font, ui, useColors } from "../theme"
+import { font, ui, useColors } from "../lib/theme"
 
 export function Field({
   label,

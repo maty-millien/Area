@@ -9,7 +9,7 @@ import { SplashScreen, Stack } from "expo-router"
 import { useEffect } from "react"
 
 import { auth } from "../api/client"
-import { useColors } from "../theme"
+import { useColors } from "../lib/theme"
 
 void SplashScreen.preventAutoHideAsync()
 

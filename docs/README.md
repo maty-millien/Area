@@ -103,12 +103,12 @@ See [ADR 0003](adr/0003-DEPLOYMENT.md) for the architecture decision.
 
 ## Running
 
-| Command               | Effect                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| `bun run dev`         | PostgreSQL, the server with reload and the Expo dev server, all stopped together with Ctrl+C |
-| `bun run ci`          | Format and lint (oxfmt, oxlint), typecheck both workspaces, run the server tests             |
-| `bun run scan:deps`   | Scan both workspaces' dependencies for known vulnerabilities, as the CI does                 |
-| `bun run db:generate` | New migration after a change to `server/src/db/schema.ts`                                    |
+| Command                        | Effect                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `bun run dev`                  | PostgreSQL, the server with reload and the Expo dev server, all stopped together with Ctrl+C |
+| `bun run ci`                   | Format and lint (oxfmt, oxlint), typecheck both workspaces, run the server tests             |
+| `bun audit --audit-level=high` | Scan both workspaces' dependencies for known vulnerabilities, as the CI does                 |
+| `bun run db`                   | New migration after a change to `server/src/db/schema.ts`                                    |
 
 ## API
 

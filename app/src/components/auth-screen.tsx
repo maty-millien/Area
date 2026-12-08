@@ -9,7 +9,7 @@ import {
   View
 } from "react-native"
 
-import { ui, useColors } from "../theme"
+import { ui, useColors } from "../lib/theme"
 import { Logo } from "./logo"
 import { TextLink } from "./text-link"
 
