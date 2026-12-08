@@ -48,7 +48,7 @@ export function Button({
       ]}
     >
       {busy ? <ActivityIndicator color={ink} /> : null}
-      <Text style={[ui.label, { color: ink }]}>{label}</Text>
+      <Text style={[ui.label, ui.trim, { color: ink }]}>{label}</Text>
     </Pressable>
   )
 }

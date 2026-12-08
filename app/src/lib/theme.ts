@@ -42,12 +42,15 @@ export const font = {
   extrabold: "Onest_800ExtraBold"
 }
 
+const capTrim = { textBoxTrim: "trim-both", textBoxEdge: "cap alphabetic" }
+
 export const ui = StyleSheet.create({
   title: { fontFamily: font.bold, fontSize: 24 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
   label: { fontFamily: font.semibold, fontSize: 14 },
   hint: { fontFamily: font.semibold, fontSize: 12 },
-  control: { height: 38, borderRadius: 12 }
+  control: { height: 38, borderRadius: 12 },
+  trim: { ...capTrim, includeFontPadding: false }
 })
 
 export function useKeyboardFocus() {

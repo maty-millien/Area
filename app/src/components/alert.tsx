@@ -22,9 +22,13 @@ export function Alert({
       style={[styles.alert, { backgroundColor: colors[`${tone}Bg`] }]}
     >
       <View style={styles.text}>
-        <Text style={[ui.label, { color: colors[`${tone}Fg`] }]}>{title}</Text>
+        <Text style={[ui.label, ui.trim, { color: colors[`${tone}Fg`] }]}>
+          {title}
+        </Text>
         {children ? (
-          <Text style={[ui.body, { color: colors.muted }]}>{children}</Text>
+          <Text style={[ui.body, ui.trim, { color: colors.muted }]}>
+            {children}
+          </Text>
         ) : null}
       </View>
       {action ? <Button variant="secondary" {...action} /> : null}
@@ -35,11 +39,11 @@ export function Alert({
 const styles = StyleSheet.create({
   alert: {
     borderRadius: 18,
-    padding: 14,
+    padding: 18,
     gap: 12,
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap"
   },
-  text: { flex: 1, minWidth: 180, gap: 2 }
+  text: { flex: 1, minWidth: 180, gap: 8 }
 })
