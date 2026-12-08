@@ -34,6 +34,7 @@ The generated files are in `app/assets/`:
 | `android-icon-monochrome.png`             | Android themed icon, white logo that the system tints  |
 | `splash-icon.png`, `splash-icon-dark.png` | Splash screen, on the light and dark page color        |
 | `favicon.png`                             | Web favicon, 48 px                                     |
+| `logo.webp`, `logo-dark.webp`             | Logo inside the app, 160 px                            |
 
 ## Font
 
