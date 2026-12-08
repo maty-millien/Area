@@ -24,6 +24,7 @@ COPY server/package.json server/package.json
 RUN bun install --frozen-lockfile --filter app
 COPY app/app.json app/tsconfig.json app/
 COPY app/assets app/assets
+COPY app/public app/public
 COPY app/src app/src
 
 FROM app-source AS web-build
