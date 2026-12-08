@@ -13,12 +13,14 @@ An automation platform in the spirit of IFTTT and Zapier, built for Epitech by A
 
 ## Setup
 
-Requirements: [Bun](https://bun.sh) 1.4 and a PostgreSQL 19 database. To run one locally:
+Requirements: [Bun](https://bun.sh) 1.4, Node.js for Expo, and Docker for PostgreSQL 19.
 
 ```sh
-docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:19
 bun install
+bun run dev
 ```
+
+`bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET` and the Google client from `.env` and generates a secret if it's empty, which signs you out at each start.
 
 | Variable               | Used by      | Example                                                           |
 | ---------------------- | ------------ | ----------------------------------------------------------------- |
@@ -101,15 +103,12 @@ See [ADR 0003](adr/0003-DEPLOYMENT.md) for the architecture decision.
 
 ## Running
 
-| Command                        | Effect                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------- |
-| `bun run dev:server`           | Server on `http://localhost:8080` with reload, migrations applied at start              |
-| `bun run dev:app`              | Expo dev server: `w` opens the web client, Expo Go scans the QR code, `a` opens Android |
-| `bun run ci`                   | Format and lint (oxfmt, oxlint), typecheck both workspaces, run the server tests        |
-| `bun run scan:deps`            | Scan both workspaces' dependencies for known vulnerabilities, as the CI does            |
-| `bun --cwd server db:generate` | New migration after a change to `server/src/db/schema.ts`                               |
-
-Accounts aren't implemented yet: every request acts as a single development user.
+| Command                        | Effect                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `bun run dev`                  | PostgreSQL, the server with reload and the Expo dev server, all stopped together with Ctrl+C |
+| `bun run ci`                   | Format and lint (oxfmt, oxlint), typecheck both workspaces, run the server tests             |
+| `bun audit --audit-level=high` | Scan both workspaces' dependencies for known vulnerabilities, as the CI does                 |
+| `bun run db`                   | New migration after a change to `server/src/db/schema.ts`                                    |
 
 ## API
 

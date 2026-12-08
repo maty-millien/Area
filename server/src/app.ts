@@ -9,7 +9,7 @@ import { services } from "./services/routes"
 import { workflows } from "./workflows/routes"
 
 export const app = new Elysia({ normalize: false })
-  .use(cors())
+  .use(cors({ credentials: process.env.NODE_ENV !== "production" }))
   .all("/api/auth/*", ({ request }) => auth.handler(request), {
     detail: { hide: true }
   })

@@ -5,13 +5,8 @@
   "exports": {
     ".": "./src/app.ts"
   },
-  "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "start": "bun src/index.ts",
-    "test": "bun test --preload ./tests/setup.ts",
-    "db:generate": "drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case"
-  },
   "dependencies": {
+    "@better-auth/expo": "^1.7.30",
     "@elysiajs/cors": "^1.4.3",
     "@elysiajs/openapi": "^1.4.17",
     "@sinclair/typebox": "^0.34.52",

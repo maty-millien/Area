@@ -24,7 +24,7 @@ The rhombus uses the ink color, the chevrons the same color with less opacity. T
 
 The wordmark is "AREA" in uppercase, Onest Extrabold (800), with slightly wide letter spacing.
 
-The generated files are in `app/assets/`:
+The generated files are in `app/assets/`, except the favicons, which the web export serves from `app/public/`:
 
 | File                                      | Use                                                    |
 | ----------------------------------------- | ------------------------------------------------------ |
@@ -33,7 +33,8 @@ The generated files are in `app/assets/`:
 | `android-icon-foreground.png`             | Android adaptive icon, logo inside the 72 dp safe zone |
 | `android-icon-monochrome.png`             | Android themed icon, white logo that the system tints  |
 | `splash-icon.png`, `splash-icon-dark.png` | Splash screen, on the light and dark page color        |
-| `favicon.png`                             | Web favicon, 48 px                                     |
+| `favicon.png`, `favicon-dark.png`         | Web favicon in light and dark mode, 48 px              |
+| `logo.webp`, `logo-dark.webp`             | Logo inside the app, 160 px                            |
 
 ## Font
 

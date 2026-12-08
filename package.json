@@ -6,13 +6,10 @@
     "app"
   ],
   "scripts": {
-    "dev:server": "bun --cwd server dev",
-    "dev:app": "bun --cwd app start",
-    "check": "oxfmt && oxlint --fix",
-    "typecheck": "bun check --no-script -p server && bun check --no-script -p app",
-    "test": "bun run --cwd server test",
-    "scan:deps": "bun audit --audit-level=high",
-    "ci": "bun run check && bun run typecheck && bun run test"
+    "dev": "bash scripts/dev.sh",
+    "test": "cd server && bun test --preload ./tests/setup.ts",
+    "db": "cd server && bun x drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case",
+    "ci": "oxfmt && oxlint --fix && bun check --no-script -p server && bun check --no-script -p app && bun run test"
   },
   "devDependencies": {
     "oxfmt": "^0.82.0",
