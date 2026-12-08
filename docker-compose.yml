@@ -25,6 +25,10 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://area:${AREA_DB_PASSWORD:?Set AREA_DB_PASSWORD in .env}@db:5432/area
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

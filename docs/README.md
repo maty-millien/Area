@@ -20,17 +20,21 @@ docker run -d --name area-db -p 5432:5432 -e POSTGRES_PASSWORD=area postgres:19
 bun install
 ```
 
-| Variable              | Used by      | Example                                            |
-| --------------------- | ------------ | -------------------------------------------------- |
-| `DATABASE_URL`        | Server       | `postgres://postgres:area@localhost:5432/postgres` |
-| `PORT`                | Server       | `8080` (default)                                   |
-| `TEST_DATABASE_URL`   | Server tests | A separate database the tests can write to         |
-| `EXPO_PUBLIC_API_URL` | App          | `http://localhost:8080` (default)                  |
+| Variable               | Used by      | Example                                                           |
+| ---------------------- | ------------ | ----------------------------------------------------------------- |
+| `DATABASE_URL`         | Server       | `postgres://postgres:area@localhost:5432/postgres`                |
+| `PORT`                 | Server       | `8080` (default)                                                  |
+| `BETTER_AUTH_SECRET`   | Server       | Output of `openssl rand -base64 32`, signs the session cookies    |
+| `BETTER_AUTH_URL`      | Server       | `http://localhost:8080`, the public address of the API            |
+| `GOOGLE_CLIENT_ID`     | Server       | OAuth client of the Google Cloud project, empty to disable Google |
+| `GOOGLE_CLIENT_SECRET` | Server       | Secret of the same OAuth client                                   |
+| `TEST_DATABASE_URL`    | Server tests | A separate database the tests can write to                        |
+| `EXPO_PUBLIC_API_URL`  | App          | `http://localhost:8080` (default)                                 |
 
 ### Run the API, PostgreSQL and web client with Docker Compose
 
 ```sh
-cp .env.example .env
+sed "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" .env.example > .env
 docker compose up --build -d
 curl -fsS http://localhost:8081/about.json
 docker compose down
@@ -67,7 +71,7 @@ The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to 
 
 1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.23.1 or newer, which reads the inline database init script in `docker-compose.yml`. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
 2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
-3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`, set `BETTER_AUTH_URL` to `https://<azure-dns-hostname>`, and fill in the Google OAuth client, whose redirect URI is `https://<azure-dns-hostname>/api/auth/callback/google`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
 
 The deployment passes `AZURE_HOST` to Compose as `AREA_DOMAIN`. With a domain set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
 

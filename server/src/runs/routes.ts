@@ -4,7 +4,7 @@ import { Elysia, t } from "elysia"
 import { db, isUuid } from "../db/client"
 import { runs as table, workflows } from "../db/schema"
 import { ErrorBody } from "../errors"
-import { devUserId } from "../session"
+import { signedIn } from "../session"
 import { ownedWorkflow } from "../workflows/routes"
 import { Run } from "./schemas"
 
@@ -22,10 +22,11 @@ const idParams = t.Object({ id: t.String() })
 const detail = { tags: ["Runs"] }
 
 export const runs = new Elysia()
+  .use(signedIn)
   .get(
     "/workflows/:id/runs",
-    async ({ params, status }) => {
-      const where = ownedWorkflow(params.id, devUserId)
+    async ({ params, status, user }) => {
+      const where = ownedWorkflow(params.id, user.id)
       const [workflow] = where
         ? await db.select({ id: workflows.id }).from(workflows).where(where)
         : []
@@ -40,7 +41,8 @@ export const runs = new Elysia()
     },
     {
       params: idParams,
-      response: { 200: t.Array(Run), 404: ErrorBody },
+      signedIn: true,
+      response: { 200: t.Array(Run), 404: ErrorBody, 401: ErrorBody },
       detail: {
         ...detail,
         summary: "Last 100 runs of a workflow, newest first"
@@ -49,21 +51,20 @@ export const runs = new Elysia()
   )
   .get(
     "/runs/:id",
-    async ({ params, status }) => {
+    async ({ params, status, user }) => {
       const [row] = isUuid(params.id)
         ? await db
             .select({ run: table })
             .from(table)
             .innerJoin(workflows, eq(workflows.id, table.workflowId))
-            .where(
-              and(eq(table.id, params.id), eq(workflows.userId, devUserId))
-            )
+            .where(and(eq(table.id, params.id), eq(workflows.userId, user.id)))
         : []
       return row ? toRun(row.run) : status(404, { message: "Run not found" })
     },
     {
       params: idParams,
-      response: { 200: Run, 404: ErrorBody },
+      signedIn: true,
+      response: { 200: Run, 404: ErrorBody, 401: ErrorBody },
       detail: { ...detail, summary: "Get a run" }
     }
   )

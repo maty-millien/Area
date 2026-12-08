@@ -3,12 +3,16 @@ import { openapi } from "@elysiajs/openapi"
 import { Elysia } from "elysia"
 
 import { about } from "./about/routes"
+import { auth } from "./auth"
 import { runs } from "./runs/routes"
 import { services } from "./services/routes"
 import { workflows } from "./workflows/routes"
 
 export const app = new Elysia({ normalize: false })
   .use(cors())
+  .all("/api/auth/*", ({ request }) => auth.handler(request), {
+    detail: { hide: true }
+  })
   .use(
     openapi({
       exclude: { staticFile: false },
