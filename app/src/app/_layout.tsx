@@ -53,13 +53,13 @@ function Navigation() {
         contentStyle: { backgroundColor: colors.page }
       }}
     >
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session} redirectTo="/sign-in">
         <Stack.Screen name="index" />
         <Stack.Screen name="workflows/[id]" options={{ headerShown: true }} />
         <Stack.Screen name="runs/[id]" options={{ headerShown: true }} />
         <Stack.Screen name="settings" options={{ headerShown: true }} />
       </Stack.Protected>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!session} redirectTo="/">
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
       </Stack.Protected>

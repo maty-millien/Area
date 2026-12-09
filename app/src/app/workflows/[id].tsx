@@ -74,14 +74,7 @@ export default function WorkflowRuns() {
             const date = formatDateTime(item.startedAt, i18n.language)
             return (
               <View role="listitem">
-                <RowLink
-                  href={`/runs/${item.id}`}
-                  label={t("runs.open", {
-                    status: t(`runs.status.${item.status}`),
-                    date
-                  })}
-                  style={styles.row}
-                >
+                <RowLink href={`/runs/${item.id}`} style={styles.row}>
                   <StatusBadge status={item.status} />
                   <Text style={[ui.body, { color: colors.text }]}>
                     {t("runs.started", { date })}

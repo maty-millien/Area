@@ -1,6 +1,7 @@
 import { type ComponentRef, type Ref, useRef } from "react"
 import {
   type KeyDownEvent,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -39,7 +40,7 @@ function Radio({
       ref={ref}
       role="radio"
       aria-checked={checked}
-      tabIndex={checked ? 0 : -1}
+      tabIndex={Platform.OS === "web" && !checked ? -1 : 0}
       onPress={onPress}
       onKeyDown={onKeyDown}
       {...focusEvents}

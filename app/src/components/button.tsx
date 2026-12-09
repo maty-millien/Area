@@ -25,6 +25,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ busy }}
       disabled={busy}
       onPress={onPress}

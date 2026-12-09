@@ -61,9 +61,9 @@ The neutrals are a cool gray with a hint of blue (Zinc). The brand color is the 
 | `surface`       | `#FFFFFF` | `#16161A` | Cards, top bar, dialogs                                     |
 | `subtle`        | `#F0F0F3` | `#1F1F23` | Fields, secondary buttons, selected nav item, service chips |
 | `border`        | `#E1E1E5` | `#2D2D32` | Dividers between rows inside a card, never around it        |
-| `border-strong` | `#CACAD0` | `#424247` | Switch track when off                                       |
+| `border-strong` | `#CACAD0` | `#424247` | Not for controls: under 3:1 on `surface`                    |
 | `text`          | `#15151B` | `#F1F1F9` | Text                                                        |
-| `muted`         | `#6B6B73` | `#9D9DA6` | Secondary text, ghost buttons, placeholders                 |
+| `muted`         | `#6B6B73` | `#9D9DA6` | Secondary text, ghost buttons, placeholders, off controls   |
 | `accent`        | `#038013` | `#67DC66` | Primary buttons, switch track when on                       |
 | `on-accent`     | `#FFFFFF` | `#111318` | Text and icons on `accent`                                  |
 | `secondary`     | `#047F21` | `#59DE65` | Links, focus ring                                           |
@@ -106,7 +106,8 @@ Switches and avatars are fully round. Spacing is in density-independent pixels, 
 - **Field**: `subtle` fill, no border, a visible label above it. Focused: a 2 px `secondary` ring. Invalid: a 1 px inset `error-fg` ring and an error message below in `error-fg`.
 - **Badge**: status background and foreground, with a 6 px dot in the foreground color before the label.
 - **Alert**: status background, a title in the status foreground, the explanation in `muted`, and an optional secondary button on the right.
-- **Switch**: 36 × 20, `accent` track and `on-accent` thumb when on, `border-strong` track and `surface` thumb when off.
+- **Switch**: 36 × 20, `accent` track when on and `muted` track when off, with a `text` thumb in both states. A control needs 3:1 against its background: a `border-strong` track reached 1.6:1 in light mode and 1.8:1 in dark mode, and a `surface` thumb disappeared into the card.
+- **Radio**: a `muted` ring when unchecked, `accent` when checked.
 - **Link**: `secondary`, semibold, underlined.
 
 ## Accessibility

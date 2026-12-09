@@ -6,12 +6,10 @@ import { useColors, useKeyboardFocus } from "../lib/theme"
 
 export function RowLink({
   href,
-  label,
   style,
   children
 }: {
   href: Href
-  label: string
   style?: ViewStyle
   children: ReactNode
 }) {
@@ -22,7 +20,6 @@ export function RowLink({
     <Link href={href} asChild>
       <Pressable
         role="link"
-        aria-label={label}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         {...focusEvents}

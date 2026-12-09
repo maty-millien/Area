@@ -79,8 +79,7 @@
     "enabled": "Active",
     "disabled": "Inactive",
     "toggle": "Enable {{name}}",
-    "toggleFailed": "{{name}} wasn't updated",
-    "openRuns": "{{name}}, {{state}}. Show runs"
+    "toggleFailed": "{{name}} wasn't updated"
   },
   "runs": {
     "title": "Runs",
@@ -88,7 +87,6 @@
     "empty": "This workflow hasn't run yet.",
     "started": "Started {{date}}",
     "duration": "Took {{duration}}",
-    "open": "{{status}}, started {{date}}. Show details",
     "status": {
       "running": "Running",
       "succeeded": "Succeeded",

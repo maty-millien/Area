@@ -20,12 +20,12 @@ export function Toggle({
   const colors = useColors()
   return (
     <Switch
-      aria-label={label}
+      accessibilityLabel={label}
       value={value}
       onValueChange={onChange}
       trackColor={{ false: colors.muted, true: colors.accent }}
-      thumbColor={value ? colors.onAccent : colors.text}
-      activeThumbColor={colors.onAccent}
+      thumbColor={colors.text}
+      activeThumbColor={colors.text}
       ios_backgroundColor={colors.muted}
     />
   )

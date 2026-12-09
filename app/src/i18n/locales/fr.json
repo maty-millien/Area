@@ -79,8 +79,7 @@
     "enabled": "Actif",
     "disabled": "Inactif",
     "toggle": "Activer {{name}}",
-    "toggleFailed": "{{name}} n'a pas été modifié",
-    "openRuns": "{{name}}, {{state}}. Voir les exécutions"
+    "toggleFailed": "{{name}} n'a pas été modifié"
   },
   "runs": {
     "title": "Exécutions",
@@ -88,7 +87,6 @@
     "empty": "Ce workflow ne s'est pas encore exécuté.",
     "started": "Démarrée le {{date}}",
     "duration": "Durée : {{duration}}",
-    "open": "{{status}}, démarrée le {{date}}. Voir le détail",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",

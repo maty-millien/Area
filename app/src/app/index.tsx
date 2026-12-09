@@ -1,3 +1,4 @@
+import { Stack } from "expo-router"
 import Head from "expo-router/head"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -66,10 +67,14 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Stack.Screen options={{ title }} />
       <Head>
         <title>{t("app.pageTitle", { title })}</title>
       </Head>
-      <View style={[styles.bar, { backgroundColor: colors.surface }]}>
+      <View
+        role="banner"
+        style={[styles.bar, { backgroundColor: colors.surface }]}
+      >
         <Logo />
         <TextLink href="/settings" label={t("settings.title")} />
       </View>
@@ -119,11 +124,7 @@ export default function Home() {
               )
               return (
                 <View role="listitem" style={styles.row}>
-                  <RowLink
-                    href={`/workflows/${item.id}`}
-                    label={t("workflows.openRuns", { name: item.name, state })}
-                    style={styles.link}
-                  >
+                  <RowLink href={`/workflows/${item.id}`} style={styles.link}>
                     <Text style={[ui.label, { color: colors.text }]}>
                       {item.name}
                     </Text>
