@@ -20,6 +20,8 @@ export function Field({
     <View style={styles.field}>
       <Text style={[ui.label, { color: colors.text }]}>{label}</Text>
       <TextInput
+        submitBehavior="submit"
+        blurOnSubmit={false}
         {...input}
         aria-label={label}
         aria-invalid={!!error}

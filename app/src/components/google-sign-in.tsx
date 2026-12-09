@@ -1,7 +1,10 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 
-import { appUrl, auth, describe, type Failure } from "../api/client"
+import { type Failure, useDescribeFailure } from "../api/auth-failures"
+import { appUrl } from "../api/client"
+import { useAuth } from "../api/server"
 import { ui, useColors } from "../lib/theme"
 import { Button } from "./button"
 
@@ -11,6 +14,9 @@ export function GoogleSignIn({
   onFailure: (failure: Failure | null) => void
 }) {
   const colors = useColors()
+  const { t } = useTranslation()
+  const auth = useAuth()
+  const describe = useDescribeFailure()
   const [busy, setBusy] = useState(false)
 
   const signIn = async () => {
@@ -28,12 +34,12 @@ export function GoogleSignIn({
     <>
       <View style={styles.divider}>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
-        <Text style={[ui.body, { color: colors.muted }]}>or</Text>
+        <Text style={[ui.body, { color: colors.muted }]}>{t("auth.or")}</Text>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
       </View>
       <Button
         variant="secondary"
-        label="Continue with Google"
+        label={t("auth.google")}
         onPress={() => void signIn()}
         busy={busy}
       />

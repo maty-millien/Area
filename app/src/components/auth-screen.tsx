@@ -1,5 +1,7 @@
 import type { Href } from "expo-router"
+import Head from "expo-router/head"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,7 +11,10 @@ import {
   View
 } from "react-native"
 
+import { canChangeServer } from "../api/client"
+import { useServer } from "../api/server"
 import { ui, useColors } from "../lib/theme"
+import { Heading } from "./heading"
 import { Logo } from "./logo"
 import { TextLink } from "./text-link"
 
@@ -25,26 +30,26 @@ export function AuthScreen({
   children: ReactNode
 }) {
   const colors = useColors()
+  const { t } = useTranslation()
+  const { address } = useServer()
   return (
     <KeyboardAvoidingView
       style={[styles.fill, { backgroundColor: colors.page }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <Head>
+        <title>{t("app.pageTitle", { title })}</title>
+      </Head>
       <ScrollView
         contentContainerStyle={styles.screen}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.column}>
+        <View role="main" style={styles.column}>
           <View style={styles.centered}>
             <Logo />
           </View>
           <View style={styles.heading}>
-            <Text
-              accessibilityRole="header"
-              style={[ui.title, styles.center, { color: colors.text }]}
-            >
-              {title}
-            </Text>
+            <Heading center>{title}</Heading>
             <Text style={[ui.body, styles.center, { color: colors.muted }]}>
               {intro}
             </Text>
@@ -58,6 +63,14 @@ export function AuthScreen({
             </Text>
             <TextLink href={footer.href} label={footer.label} />
           </View>
+          {canChangeServer ? (
+            <View style={styles.footer}>
+              <Text style={[ui.body, { color: colors.muted }]}>
+                {t("auth.server", { address })}
+              </Text>
+              <TextLink href="/server" label={t("auth.changeServer")} />
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

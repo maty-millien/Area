@@ -7,28 +7,70 @@ import {
 } from "@expo-google-fonts/onest"
 import { SplashScreen, Stack } from "expo-router"
 import Head from "expo-router/head"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { auth } from "../api/client"
-import { useColors } from "../lib/theme"
+import { canChangeServer } from "../api/client"
+import { ServerProvider, useServer, useSession } from "../api/server"
+import { restoreLanguage } from "../i18n"
+import { font, useColors } from "../lib/theme"
 
 void SplashScreen.preventAutoHideAsync()
 
-export default function Layout() {
+export const unstable_settings = { anchor: "index" }
+
+function Navigation() {
   const colors = useColors()
+  const server = useServer()
   const [fontsLoaded] = useFonts({
     Onest_400Regular,
     Onest_600SemiBold,
     Onest_700Bold,
     Onest_800ExtraBold
   })
-  const { data: session, isPending, isRefetching } = auth.useSession()
-  const ready = fontsLoaded && (!isPending || isRefetching)
+  const [languageRestored, setLanguageRestored] = useState(false)
+  const { data: session, isPending } = useSession()
+  const [sessionLoaded, setSessionLoaded] = useState(false)
+  if (!sessionLoaded && !isPending) setSessionLoaded(true)
+  const ready = fontsLoaded && languageRestored && server.ready && sessionLoaded
+
+  useEffect(() => {
+    void restoreLanguage().finally(() => setLanguageRestored(true))
+  }, [])
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync()
   }, [ready])
 
+  if (!ready) return null
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerStyle: { backgroundColor: colors.surface },
+        headerShadowVisible: false,
+        headerTintColor: colors.secondary,
+        headerTitleStyle: { fontFamily: font.bold, color: colors.text },
+        contentStyle: { backgroundColor: colors.page }
+      }}
+    >
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="workflows/[id]" options={{ headerShown: true }} />
+        <Stack.Screen name="runs/[id]" options={{ headerShown: true }} />
+        <Stack.Screen name="settings" options={{ headerShown: true }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+      </Stack.Protected>
+      <Stack.Protected guard={canChangeServer}>
+        <Stack.Screen name="server" options={{ headerShown: true }} />
+      </Stack.Protected>
+    </Stack>
+  )
+}
+
+export default function Layout() {
   return (
     <>
       <Head>
@@ -43,25 +85,9 @@ export default function Layout() {
           media="(prefers-color-scheme: dark)"
         />
       </Head>
-      {ready ? (
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.page }
-          }}
-        >
-          <Stack.Protected guard={!!session}>
-            <Stack.Screen name="index" options={{ title: "AREA" }} />
-          </Stack.Protected>
-          <Stack.Protected guard={!session}>
-            <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
-            <Stack.Screen
-              name="sign-up"
-              options={{ title: "Create an account" }}
-            />
-          </Stack.Protected>
-        </Stack>
-      ) : null}
+      <ServerProvider>
+        <Navigation />
+      </ServerProvider>
     </>
   )
 }
