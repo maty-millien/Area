@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 export const storageKeys = {
-  serverAddress: "area.serverAddress",
   language: "area.language"
 } as const
 

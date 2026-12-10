@@ -10,32 +10,27 @@ import { normalizeServerAddress, storagePrefixFor } from "../lib/server-address"
 const isWeb = Platform.OS === "web"
 const configured = process.env.EXPO_PUBLIC_API_URL
 
-export const canChangeServer = !isWeb
-
-export const defaultServerAddress =
+const address =
   configured === "same-origin" && typeof window !== "undefined"
     ? window.location.origin
     : (normalizeServerAddress(configured ?? "") ?? "http://localhost:8080")
 
-export const createClients = (address: string) => {
-  const auth = createAuthClient({
-    baseURL: address,
-    plugins: [
-      expoClient({
-        storage: SecureStore,
-        storagePrefix: storagePrefixFor(address)
-      })
-    ]
-  })
-  const api = treaty<App>(address, {
-    fetch: { credentials: isWeb ? "include" : "omit" },
-    headers: async () => (isWeb ? {} : { cookie: await auth.getCookie() })
-  })
-  return { auth, api }
-}
+export const auth = createAuthClient({
+  baseURL: address,
+  plugins: [
+    expoClient({
+      storage: SecureStore,
+      storagePrefix: storagePrefixFor(address)
+    })
+  ]
+})
 
-export type Clients = ReturnType<typeof createClients>
-export type Api = Clients["api"]
+export const api = treaty<App>(address, {
+  fetch: { credentials: isWeb ? "include" : "omit" },
+  headers: async () => (isWeb ? {} : { cookie: await auth.getCookie() })
+})
+
+export type Api = typeof api
 
 export const appUrl = (path: string) =>
   isWeb ? `${window.location.origin}${path}` : path

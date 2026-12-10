@@ -22,8 +22,7 @@ import { useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import SettingsIcon from "rn-remixicon/settings-3-line"
 
-import { canChangeServer } from "../api/client"
-import { ServerProvider, useServer, useSession } from "../api/server"
+import { useSession } from "../api/session"
 import { Button } from "../components/button"
 import { Logo } from "../components/logo"
 import { restoreLanguage } from "../i18n"
@@ -79,7 +78,6 @@ function Navbar({ back, options, route }: NativeStackHeaderProps) {
 function Navigation() {
   const colors = useColors()
   const baseTheme = useColorScheme() === "dark" ? DarkTheme : DefaultTheme
-  const server = useServer()
   const [fontsLoaded] = useFonts({
     Onest_400Regular,
     Onest_600SemiBold,
@@ -90,7 +88,7 @@ function Navigation() {
   const { data: session, isPending } = useSession()
   const [sessionLoaded, setSessionLoaded] = useState(false)
   if (!sessionLoaded && !isPending) setSessionLoaded(true)
-  const ready = fontsLoaded && languageRestored && server.ready && sessionLoaded
+  const ready = fontsLoaded && languageRestored && sessionLoaded
 
   useEffect(() => {
     void restoreLanguage().finally(() => setLanguageRestored(true))
@@ -124,9 +122,6 @@ function Navigation() {
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="sign-up" />
         </Stack.Protected>
-        <Stack.Protected guard={canChangeServer}>
-          <Stack.Screen name="server" />
-        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   )
@@ -147,9 +142,7 @@ export default function Layout() {
           media="(prefers-color-scheme: dark)"
         />
       </Head>
-      <ServerProvider>
-        <Navigation />
-      </ServerProvider>
+      <Navigation />
     </>
   )
 }

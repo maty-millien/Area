@@ -2,8 +2,7 @@ import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { FlatList, StyleSheet, Text, View } from "react-native"
 
-import type { Api } from "../api/client"
-import { useApi } from "../api/server"
+import { api, type Api } from "../api/client"
 import type { Workflow } from "../api/types"
 import { useRequest } from "../api/use-request"
 import { Alert } from "../components/alert"
@@ -20,14 +19,13 @@ import { Toggle } from "../components/toggle"
 import { toRequestError } from "../lib/request-error"
 import { ui, useColors } from "../lib/theme"
 
-const loadWorkflows = (api: Api) => api.api.workflows.get()
+const loadWorkflows = (client: Api) => client.api.workflows.get()
 
 type ToggleFailure = { name: string; reason: string }
 
 export default function Home() {
   const colors = useColors()
   const { t } = useTranslation()
-  const api = useApi()
   const errorMessage = useRequestErrorMessage()
   const workflows = useRequest(loadWorkflows)
   const pending = useRef(new Set<string>())

@@ -22,16 +22,16 @@ bun run dev
 
 `bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET` and the Google client from `.env` and generates a secret if it's empty, which signs you out at each start.
 
-| Variable               | Used by      | Example                                                           |
-| ---------------------- | ------------ | ----------------------------------------------------------------- |
-| `DATABASE_URL`         | Server       | `postgres://postgres:area@localhost:5432/postgres`                |
-| `PORT`                 | Server       | `8080` (default)                                                  |
-| `BETTER_AUTH_SECRET`   | Server       | Output of `openssl rand -base64 32`, signs the session cookies    |
-| `BETTER_AUTH_URL`      | Server       | `http://localhost:8080`, the public address of the API            |
-| `GOOGLE_CLIENT_ID`     | Server       | OAuth client of the Google Cloud project, empty to disable Google |
-| `GOOGLE_CLIENT_SECRET` | Server       | Secret of the same OAuth client                                   |
-| `TEST_DATABASE_URL`    | Server tests | A separate database the tests can write to                        |
-| `EXPO_PUBLIC_API_URL`  | App          | `http://localhost:8080` (default), changeable in the Android app  |
+| Variable               | Used by      | Example                                                                         |
+| ---------------------- | ------------ | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`         | Server       | `postgres://postgres:area@localhost:5432/postgres`                              |
+| `PORT`                 | Server       | `8080` (default)                                                                |
+| `BETTER_AUTH_SECRET`   | Server       | Output of `openssl rand -base64 32`, signs the session cookies                  |
+| `BETTER_AUTH_URL`      | Server       | `http://localhost:8080`, the public address of the API                          |
+| `GOOGLE_CLIENT_ID`     | Server       | OAuth client of the Google Cloud project, empty to disable Google               |
+| `GOOGLE_CLIENT_SECRET` | Server       | Secret of the same OAuth client                                                 |
+| `TEST_DATABASE_URL`    | Server tests | A separate database the tests can write to                                      |
+| `EXPO_PUBLIC_API_URL`  | App          | `http://localhost:8080` (default), set before starting Expo or building the app |
 
 ### Run the API, PostgreSQL and web client with Docker Compose
 
@@ -57,7 +57,7 @@ docker compose run --rm --build apk
 
 The one-off build exports `artifacts/android/area.apk`. Expo generates the native project in the image, and Gradle builds a signed APK with the JavaScript bundle included. The preview build uses the generated debug key for signing and targets ARM64, which covers phones and the Android Studio emulator on Apple Silicon. It is intended for direct installation, not for Google Play. The builder runs on Linux x86-64, so Docker Desktop emulates it on Apple Silicon.
 
-A local build embeds `http://localhost:8080` as its API address, which points to the device itself. To reach the API on your machine from an emulator or a USB-connected phone, run `adb reverse tcp:8080 tcp:8080`, or change the server address from the sign-in screen or the settings, for example to `http://10.0.2.2:8080` in the emulator. The APK built by the deployment workflow uses the Azure address instead. The web client has no server setting: it always uses `EXPO_PUBLIC_API_URL`.
+A local build embeds `http://localhost:8080` as its API address, which points to the device itself. Run `adb reverse tcp:8080 tcp:8080` to reach the API on your machine from an emulator or USB-connected phone. To embed a different address, run `docker compose build --build-arg ANDROID_API_URL=http://10.0.2.2:8080 apk` (using the Android emulator's host address in this example), then `docker compose run --rm apk`. The deployment workflow embeds the Azure address. The Docker web build uses `EXPO_PUBLIC_API_URL=same-origin`.
 
 ## Pull request checks
 
