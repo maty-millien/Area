@@ -1,5 +1,6 @@
 import { useState } from "react"
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -21,7 +22,7 @@ export function Field({
       <Text style={[ui.label, { color: colors.text }]}>{label}</Text>
       <TextInput
         submitBehavior="submit"
-        blurOnSubmit={false}
+        {...(Platform.OS === "web" ? { blurOnSubmit: false } : {})}
         {...input}
         aria-label={label}
         aria-invalid={!!error}

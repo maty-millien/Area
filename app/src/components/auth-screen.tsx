@@ -15,7 +15,6 @@ import { canChangeServer } from "../api/client"
 import { useServer } from "../api/server"
 import { ui, useColors } from "../lib/theme"
 import { Heading } from "./heading"
-import { Logo } from "./logo"
 import { TextLink } from "./text-link"
 
 export function AuthScreen({
@@ -45,9 +44,6 @@ export function AuthScreen({
         keyboardShouldPersistTaps="handled"
       >
         <View role="main" style={styles.column}>
-          <View style={styles.centered}>
-            <Logo />
-          </View>
           <View style={styles.heading}>
             <Heading center>{title}</Heading>
             <Text style={[ui.body, styles.center, { color: colors.muted }]}>
@@ -81,7 +77,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   screen: { flexGrow: 1, justifyContent: "center", padding: 24 },
   column: { width: "100%", maxWidth: 400, alignSelf: "center", gap: 24 },
-  centered: { alignItems: "center", marginBottom: 16 },
   center: { textAlign: "center" },
   heading: { gap: 6, paddingHorizontal: 18 },
   card: { borderRadius: 18, padding: 18, gap: 14 },

@@ -1,26 +1,21 @@
-import { Stack } from "expo-router"
-import Head from "expo-router/head"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { FlatList, StyleSheet, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 
 import type { Api } from "../api/client"
 import { useApi } from "../api/server"
 import type { Workflow } from "../api/types"
 import { useRequest } from "../api/use-request"
 import { Alert } from "../components/alert"
-import { Button } from "../components/button"
 import { Divider } from "../components/divider"
 import { Heading } from "../components/heading"
-import { Logo } from "../components/logo"
 import { RowLink } from "../components/row-link"
+import { Screen } from "../components/screen"
 import {
   Loading,
   RequestFailure,
   useRequestErrorMessage
 } from "../components/status"
-import { TextLink } from "../components/text-link"
 import { Toggle } from "../components/toggle"
 import { toRequestError } from "../lib/request-error"
 import { ui, useColors } from "../lib/theme"
@@ -66,111 +61,67 @@ export default function Home() {
   const title = t("workflows.title")
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <Stack.Screen options={{ title }} />
-      <Head>
-        <title>{t("app.pageTitle", { title })}</title>
-      </Head>
-      <View
-        role="banner"
-        style={[styles.bar, { backgroundColor: colors.surface }]}
-      >
-        <Logo />
-        <TextLink href="/settings" label={t("settings.title")} />
-      </View>
-      <View role="main" style={styles.main}>
-        <View style={styles.heading}>
-          <Heading>{title}</Heading>
-          <Button
-            variant="secondary"
-            label={t("common.refresh")}
-            busy={workflows.loading}
-            onPress={workflows.refetch}
-          />
-        </View>
-        {toggleFailure ? (
-          <Alert
-            tone="error"
-            title={t("workflows.toggleFailed", { name: toggleFailure.name })}
-          >
-            {toggleFailure.reason}
-          </Alert>
-        ) : null}
-        {workflows.error ? (
-          <RequestFailure error={workflows.error} onRetry={workflows.refetch} />
-        ) : null}
-        {workflows.loading && !workflows.data ? <Loading /> : null}
-        {workflows.data ? (
-          <FlatList
-            role="list"
-            data={workflows.data}
-            keyExtractor={workflow => workflow.id}
-            refreshing={workflows.loading}
-            onRefresh={workflows.refetch}
-            style={styles.list}
-            contentContainerStyle={[
-              styles.card,
-              { backgroundColor: colors.surface }
-            ]}
-            ItemSeparatorComponent={Divider}
-            ListEmptyComponent={
-              <Text style={[ui.body, { color: colors.muted }]}>
-                {t("workflows.empty")}
-              </Text>
-            }
-            renderItem={({ item }) => {
-              const state = t(
-                item.enabled ? "workflows.enabled" : "workflows.disabled"
-              )
-              return (
-                <View role="listitem" style={styles.row}>
-                  <RowLink href={`/workflows/${item.id}`} style={styles.link}>
-                    <Text style={[ui.label, { color: colors.text }]}>
-                      {item.name}
-                    </Text>
-                    <Text style={[ui.body, { color: colors.muted }]}>
-                      {state}
-                    </Text>
-                  </RowLink>
-                  <Toggle
-                    label={t("workflows.toggle", { name: item.name })}
-                    value={item.enabled}
-                    onChange={enabled => void toggle(item, enabled)}
-                  />
-                </View>
-              )
-            }}
-          />
-        ) : null}
-      </View>
-    </SafeAreaView>
+    <Screen title={title}>
+      <Heading>{title}</Heading>
+      {toggleFailure ? (
+        <Alert
+          tone="error"
+          title={t("workflows.toggleFailed", { name: toggleFailure.name })}
+        >
+          {toggleFailure.reason}
+        </Alert>
+      ) : null}
+      {workflows.error ? (
+        <RequestFailure error={workflows.error} onRetry={workflows.refetch} />
+      ) : null}
+      {workflows.loading && !workflows.data ? <Loading /> : null}
+      {workflows.data ? (
+        <FlatList
+          role="list"
+          data={workflows.data}
+          keyExtractor={workflow => workflow.id}
+          refreshing={workflows.loading}
+          onRefresh={workflows.refetch}
+          style={styles.list}
+          contentContainerStyle={[
+            styles.card,
+            { backgroundColor: colors.surface }
+          ]}
+          ItemSeparatorComponent={Divider}
+          ListEmptyComponent={
+            <Text style={[ui.body, { color: colors.muted }]}>
+              {t("workflows.empty")}
+            </Text>
+          }
+          renderItem={({ item }) => {
+            const state = t(
+              item.enabled ? "workflows.enabled" : "workflows.disabled"
+            )
+            return (
+              <View role="listitem" style={styles.row}>
+                <RowLink href={`/workflows/${item.id}`} style={styles.link}>
+                  <Text style={[ui.label, { color: colors.text }]}>
+                    {item.name}
+                  </Text>
+                  <Text style={[ui.body, { color: colors.muted }]}>
+                    {state}
+                  </Text>
+                </RowLink>
+                <Toggle
+                  label={t("workflows.toggle", { name: item.name })}
+                  value={item.enabled}
+                  onChange={enabled => void toggle(item, enabled)}
+                />
+              </View>
+            )
+          }}
+        />
+      ) : null}
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14,
-    paddingHorizontal: 18,
-    paddingVertical: 12
-  },
-  main: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    padding: 18,
-    gap: 14
-  },
-  heading: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14
-  },
   list: { flexGrow: 0 },
   card: { borderRadius: 18, padding: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
