@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { Image, StyleSheet, Text, View } from "react-native"
 
+import googleLogo from "../../assets/google-g.webp"
 import { type Failure, useDescribeFailure } from "../api/auth-failures"
 import { appUrl, auth } from "../api/client"
 import { ui, useColors } from "../lib/theme"
@@ -38,6 +39,7 @@ export function GoogleSignIn({
       <Button
         variant="secondary"
         label={t("auth.google")}
+        leadingIcon={<Image source={googleLogo} style={styles.logo} alt="" />}
         onPress={() => void signIn()}
         busy={busy}
       />
@@ -47,5 +49,6 @@ export function GoogleSignIn({
 
 const styles = StyleSheet.create({
   divider: { flexDirection: "row", alignItems: "center", gap: 12 },
-  line: { flex: 1, height: 1 }
+  line: { flex: 1, height: 1 },
+  logo: { width: 22, height: 22 }
 })

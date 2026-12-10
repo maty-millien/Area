@@ -1,4 +1,4 @@
-import { type ComponentType, useState } from "react"
+import { type ComponentType, type ReactNode, useState } from "react"
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native"
 import type { SvgProps } from "react-native-svg"
 
@@ -7,12 +7,14 @@ import { ui, useColors, useKeyboardFocus } from "../lib/theme"
 export function Button({
   label,
   icon: Icon,
+  leadingIcon,
   onPress,
   variant = "primary",
   busy = false
 }: {
   label: string
   icon?: ComponentType<SvgProps>
+  leadingIcon?: ReactNode
   onPress: () => void
   variant?: "primary" | "secondary" | "ghost"
   busy?: boolean
@@ -52,7 +54,7 @@ export function Button({
         }
       ]}
     >
-      {busy ? <ActivityIndicator color={ink} /> : null}
+      {busy ? <ActivityIndicator color={ink} /> : leadingIcon}
       {Icon && !busy ? (
         <Icon width={20} height={20} fill={ink} aria-hidden />
       ) : null}
