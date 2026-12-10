@@ -1,83 +1,127 @@
-import { useEffect, useState } from "react"
+import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { FlatList, StyleSheet, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 
-import { api, auth } from "../api/client"
-import { Button } from "../components/button"
-import { Logo } from "../components/logo"
+import { api, type Api } from "../api/client"
+import type { Workflow } from "../api/types"
+import { useRequest } from "../api/use-request"
+import { Alert } from "../components/alert"
+import { Divider } from "../components/divider"
+import { Heading } from "../components/heading"
+import { RowLink } from "../components/row-link"
+import { Screen } from "../components/screen"
+import {
+  Loading,
+  RequestFailure,
+  useRequestErrorMessage
+} from "../components/status"
+import { Toggle } from "../components/toggle"
+import { toRequestError } from "../lib/request-error"
 import { ui, useColors } from "../lib/theme"
 
-type About = NonNullable<
-  Awaited<ReturnType<(typeof api)["about.json"]["get"]>>["data"]
->
+const loadWorkflows = (client: Api) => client.api.workflows.get()
+
+type ToggleFailure = { name: string; reason: string }
 
 export default function Home() {
   const colors = useColors()
-  const { data: session } = auth.useSession()
-  const [services, setServices] = useState<About["server"]["services"]>([])
-  const [error, setError] = useState<string | null>(null)
+  const { t } = useTranslation()
+  const errorMessage = useRequestErrorMessage()
+  const workflows = useRequest(loadWorkflows)
+  const pending = useRef(new Set<string>())
+  const [toggleFailure, setToggleFailure] = useState<ToggleFailure | null>(null)
 
-  useEffect(() => {
-    void api["about.json"].get().then(({ data, error: failure }) => {
-      if (data) setServices(data.server.services)
-      else
-        setError(
-          failure?.status
-            ? `Server answered ${failure.status}`
-            : "Server unreachable"
-        )
-    })
-  }, [])
+  const setEnabled = (id: string, enabled: boolean) =>
+    workflows.setData(list =>
+      list.map(workflow =>
+        workflow.id === id ? { ...workflow, enabled } : workflow
+      )
+    )
+
+  const toggle = async (workflow: Workflow, enabled: boolean) => {
+    if (pending.current.has(workflow.id)) return
+    pending.current.add(workflow.id)
+    setToggleFailure(null)
+    setEnabled(workflow.id, enabled)
+    const { error } = await api.api
+      .workflows({ id: workflow.id })
+      .patch({ enabled })
+    if (error) {
+      setEnabled(workflow.id, !enabled)
+      setToggleFailure({
+        name: workflow.name,
+        reason: errorMessage(toRequestError(error))
+      })
+    }
+    pending.current.delete(workflow.id)
+  }
+
+  const title = t("workflows.title")
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <View style={styles.bar}>
-        <Logo />
-        <View style={styles.account}>
-          <Text style={[ui.body, { color: colors.muted }]} numberOfLines={1}>
-            {session?.user.email}
-          </Text>
-          <Button
-            variant="ghost"
-            label="Sign out"
-            onPress={() => void auth.signOut()}
-          />
-        </View>
-      </View>
-      {error ? (
-        <Text style={[ui.body, styles.row, { color: colors.errorFg }]}>
-          {error}
-        </Text>
-      ) : (
+    <Screen title={title}>
+      <Heading>{title}</Heading>
+      {toggleFailure ? (
+        <Alert
+          tone="error"
+          title={t("workflows.toggleFailed", { name: toggleFailure.name })}
+        >
+          {toggleFailure.reason}
+        </Alert>
+      ) : null}
+      {workflows.error ? (
+        <RequestFailure error={workflows.error} onRetry={workflows.refetch} />
+      ) : null}
+      {workflows.loading && !workflows.data ? <Loading /> : null}
+      {workflows.data ? (
         <FlatList
-          data={services}
-          keyExtractor={service => service.id}
-          renderItem={({ item }) => (
-            <Text style={[ui.body, styles.row, { color: colors.text }]}>
-              {item.name}: {item.actions.length} actions,{" "}
-              {item.reactions.length} reactions
+          role="list"
+          data={workflows.data}
+          keyExtractor={workflow => workflow.id}
+          refreshing={workflows.loading}
+          onRefresh={workflows.refetch}
+          style={styles.list}
+          contentContainerStyle={[
+            styles.card,
+            { backgroundColor: colors.surface }
+          ]}
+          ItemSeparatorComponent={Divider}
+          ListEmptyComponent={
+            <Text style={[ui.body, { color: colors.muted }]}>
+              {t("workflows.empty")}
             </Text>
-          )}
+          }
+          renderItem={({ item }) => {
+            const state = t(
+              item.enabled ? "workflows.enabled" : "workflows.disabled"
+            )
+            return (
+              <View role="listitem" style={styles.row}>
+                <RowLink href={`/workflows/${item.id}`} style={styles.link}>
+                  <Text style={[ui.label, { color: colors.text }]}>
+                    {item.name}
+                  </Text>
+                  <Text style={[ui.body, { color: colors.muted }]}>
+                    {state}
+                  </Text>
+                </RowLink>
+                <Toggle
+                  label={t("workflows.toggle", { name: item.name })}
+                  value={item.enabled}
+                  onChange={enabled => void toggle(item, enabled)}
+                />
+              </View>
+            )
+          }}
         />
-      )}
-    </SafeAreaView>
+      ) : null}
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14,
-    padding: 18
-  },
-  account: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1
-  },
-  row: { paddingHorizontal: 18, paddingVertical: 8 }
+  list: { flexGrow: 0 },
+  card: { borderRadius: 18, padding: 18 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  link: { flex: 1, paddingHorizontal: 8, paddingVertical: 6 }
 })

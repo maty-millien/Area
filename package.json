@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "dev": "bash scripts/dev.sh",
-    "test": "cd server && bun test --preload ./tests/setup.ts",
+    "test": "cd server && bun test --preload ./tests/setup.ts && cd ../app && bun test",
     "db": "cd server && bun x drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case",
     "ci": "oxfmt && oxlint --fix && bun check --no-script -p server && bun check --no-script -p app && bun run test"
   },

@@ -1,6 +1,8 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
-import { appUrl, auth, describe, type Failure } from "../api/client"
+import { type Failure, useDescribeFailure } from "../api/auth-failures"
+import { appUrl, auth } from "../api/client"
 import { Alert } from "../components/alert"
 import { AuthScreen } from "../components/auth-screen"
 import { Button } from "../components/button"
@@ -8,6 +10,8 @@ import { Field } from "../components/field"
 import { GoogleSignIn } from "../components/google-sign-in"
 
 export default function SignUp() {
+  const { t } = useTranslation()
+  const describe = useDescribeFailure()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -18,7 +22,7 @@ export default function SignUp() {
   const signUp = async () => {
     const missing = !name ? "name" : !email ? "email" : !password && "password"
     if (missing)
-      return setFailure({ field: missing, title: `Enter your ${missing}` })
+      return setFailure({ field: missing, title: t(`auth.missing.${missing}`) })
     setBusy(true)
     const { error } = await auth.signUp.email({
       name,
@@ -39,21 +43,21 @@ export default function SignUp() {
 
   return (
     <AuthScreen
-      title="Create an account"
-      intro="Connect the services you use and let AREA do the repetitive work."
+      title={t("auth.signUp.title")}
+      intro={t("auth.signUp.intro")}
       footer={{
-        prompt: "Already have an account?",
+        prompt: t("auth.signUp.haveAccount"),
         href: "/sign-in",
-        label: "Sign in"
+        label: t("auth.signUp.signIn")
       }}
     >
       {sent ? (
         <Alert
           tone="success"
-          title="Check your email"
-          action={{ label: "Resend email", onPress: () => void resend() }}
+          title={t("auth.checkEmail")}
+          action={{ label: t("auth.resend"), onPress: () => void resend() }}
         >
-          We sent a link to {email}. Open it to confirm your account.
+          {t("auth.checkEmailBody", { email })}
         </Alert>
       ) : (
         <>
@@ -63,14 +67,14 @@ export default function SignUp() {
             </Alert>
           ) : null}
           <Field
-            label="Name"
+            label={t("auth.name")}
             value={name}
             onChangeText={setName}
             error={fieldError("name")}
             autoComplete="name"
           />
           <Field
-            label="Email"
+            label={t("auth.email")}
             value={email}
             onChangeText={setEmail}
             error={fieldError("email")}
@@ -79,17 +83,17 @@ export default function SignUp() {
             inputMode="email"
           />
           <Field
-            label="Password"
+            label={t("auth.password")}
             value={password}
             onChangeText={setPassword}
             error={fieldError("password")}
-            placeholder="At least 8 characters"
+            placeholder={t("auth.passwordHint")}
             secureTextEntry
             autoComplete="new-password"
             onSubmitEditing={() => void signUp()}
           />
           <Button
-            label="Create account"
+            label={t("auth.signUp.submit")}
             onPress={() => void signUp()}
             busy={busy}
           />

@@ -11,6 +11,7 @@ export function TextLink({ href, label }: { href: Href; label: string }) {
   return (
     <Link href={href} asChild>
       <Pressable
+        hitSlop={14}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         {...focusEvents}

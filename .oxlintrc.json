@@ -56,5 +56,11 @@
     "unicorn/prefer-array-some": "error",
     "typescript/consistent-return": "off"
   },
+  "overrides": [
+    {
+      "files": ["app/**"],
+      "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
+    }
+  ],
   "ignorePatterns": ["**/drizzle/**", "**/.expo/**"]
 }

@@ -1,5 +1,7 @@
 import type { Href } from "expo-router"
+import Head from "expo-router/head"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,7 +12,7 @@ import {
 } from "react-native"
 
 import { ui, useColors } from "../lib/theme"
-import { Logo } from "./logo"
+import { Heading } from "./heading"
 import { TextLink } from "./text-link"
 
 export function AuthScreen({
@@ -25,26 +27,22 @@ export function AuthScreen({
   children: ReactNode
 }) {
   const colors = useColors()
+  const { t } = useTranslation()
   return (
     <KeyboardAvoidingView
       style={[styles.fill, { backgroundColor: colors.page }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <Head>
+        <title>{t("app.pageTitle", { title })}</title>
+      </Head>
       <ScrollView
         contentContainerStyle={styles.screen}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.column}>
-          <View style={styles.centered}>
-            <Logo />
-          </View>
+        <View role="main" style={styles.column}>
           <View style={styles.heading}>
-            <Text
-              accessibilityRole="header"
-              style={[ui.title, styles.center, { color: colors.text }]}
-            >
-              {title}
-            </Text>
+            <Heading center>{title}</Heading>
             <Text style={[ui.body, styles.center, { color: colors.muted }]}>
               {intro}
             </Text>
@@ -68,7 +66,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   screen: { flexGrow: 1, justifyContent: "center", padding: 24 },
   column: { width: "100%", maxWidth: 400, alignSelf: "center", gap: 24 },
-  centered: { alignItems: "center", marginBottom: 16 },
   center: { textAlign: "center" },
   heading: { gap: 6, paddingHorizontal: 18 },
   card: { borderRadius: 18, padding: 18, gap: 14 },

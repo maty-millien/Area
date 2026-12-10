@@ -11,7 +11,7 @@ fi
 export DATABASE_URL=postgres://postgres:area@localhost:5432/postgres
 export BETTER_AUTH_URL=http://localhost:8080
 export BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-$(openssl rand -base64 32)}
-export EXPO_PUBLIC_API_URL=http://localhost:8080
+export EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-http://localhost:8080}
 
 stop() {
   trap - EXIT INT TERM HUP

@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "AREA",
+    "pageTitle": "{{title}} · AREA"
+  },
+  "common": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "refresh": "Refresh"
+  },
+  "errors": {
+    "unreachable": "The server can't be reached. Check its address and your connection.",
+    "status": "The server answered with an error ({{status}}).",
+    "notFound": "This item doesn't exist or was deleted."
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Your workflows keep running while you're away.",
+      "noAccount": "No account yet?",
+      "createOne": "Create one",
+      "submit": "Sign in"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "intro": "Connect the services you use and let AREA do the repetitive work.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "submit": "Create account"
+    },
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "missing": {
+      "name": "Enter your name",
+      "email": "Enter your email",
+      "password": "Enter your password"
+    },
+    "emailSent": "Email sent",
+    "emailSentBody": "Open the new link to confirm {{email}}, then sign in.",
+    "checkEmail": "Check your email",
+    "checkEmailBody": "We sent a link to {{email}}. Open it to confirm your account.",
+    "resend": "Resend email",
+    "or": "or",
+    "google": "Continue with Google",
+    "googleCancelled": "Google didn't sign you in. Try again.",
+    "failure": {
+      "invalidEmail": "Enter a valid email address",
+      "passwordTooShort": "Use at least 8 characters",
+      "passwordTooLong": "Use at most 128 characters",
+      "wrongCredentials": "Wrong email or password",
+      "emailNotVerified": "Confirm your email first",
+      "emailNotVerifiedBody": "Open the link we sent when you created your account.",
+      "googleMissing": "Google sign-in isn't set up on this server",
+      "googleFailed": "Google sign-in failed",
+      "googleNotLinkedBody": "This email has an account that isn't confirmed yet. Confirm it, then try again.",
+      "unknown": "Something went wrong",
+      "unknownBody": "The server didn't answer. Try again in a moment."
+    }
+  },
+  "workflows": {
+    "title": "Workflows",
+    "empty": "No workflows yet. They are created in the web builder.",
+    "enabled": "Active",
+    "disabled": "Inactive",
+    "toggle": "Enable {{name}}",
+    "toggleFailed": "{{name}} wasn't updated"
+  },
+  "runs": {
+    "title": "Runs",
+    "heading": "Runs of {{name}}",
+    "empty": "This workflow hasn't run yet.",
+    "started": "Started {{date}}",
+    "duration": "Took {{duration}}",
+    "status": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    }
+  },
+  "run": {
+    "title": "Run",
+    "summary": "Summary",
+    "failure": "Why it failed",
+    "failedNode": "Failed step: {{node}}",
+    "missingKey": "Missing value: {{key}}",
+    "interrupted": "The server stopped during the run.",
+    "steps": "Steps",
+    "noSteps": "No step ran.",
+    "condition": "Condition",
+    "conditionResult": "Condition: {{result}}",
+    "branch": {
+      "true": "true, first branch taken",
+      "false": "false, second branch taken"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "account": "Account",
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out"
+  }
+}

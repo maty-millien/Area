@@ -14,7 +14,9 @@ const light = {
   errorBg: "#FEF0EE",
   errorFg: "#C8393A",
   successBg: "#E1FCE6",
-  successFg: "#047E39"
+  successFg: "#047E39",
+  infoBg: "#ECF5FE",
+  infoFg: "#006EBE"
 }
 
 const dark: typeof light = {
@@ -30,7 +32,9 @@ const dark: typeof light = {
   errorBg: "#371614",
   errorFg: "#FF7E77",
   successBg: "#0B2913",
-  successFg: "#3CC96A"
+  successFg: "#3CC96A",
+  infoBg: "#0A233A",
+  infoFg: "#61B0FE"
 }
 
 export const useColors = () => (useColorScheme() === "dark" ? dark : light)

@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "AREA",
+    "pageTitle": "{{title}} · AREA"
+  },
+  "common": {
+    "loading": "Chargement",
+    "retry": "Réessayer",
+    "refresh": "Actualiser"
+  },
+  "errors": {
+    "unreachable": "Impossible de joindre le serveur. Vérifiez son adresse et votre connexion.",
+    "status": "Le serveur a répondu par une erreur ({{status}}).",
+    "notFound": "Cet élément n'existe pas ou a été supprimé."
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Connexion",
+      "intro": "Vos workflows continuent de tourner pendant votre absence.",
+      "noAccount": "Pas encore de compte ?",
+      "createOne": "En créer un",
+      "submit": "Se connecter"
+    },
+    "signUp": {
+      "title": "Créer un compte",
+      "intro": "Connectez les services que vous utilisez et laissez AREA faire le travail répétitif.",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "submit": "Créer le compte"
+    },
+    "name": "Nom",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères",
+    "missing": {
+      "name": "Saisissez votre nom",
+      "email": "Saisissez votre e-mail",
+      "password": "Saisissez votre mot de passe"
+    },
+    "emailSent": "E-mail envoyé",
+    "emailSentBody": "Ouvrez le nouveau lien pour confirmer {{email}}, puis connectez-vous.",
+    "checkEmail": "Consultez vos e-mails",
+    "checkEmailBody": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour confirmer votre compte.",
+    "resend": "Renvoyer l'e-mail",
+    "or": "ou",
+    "google": "Continuer avec Google",
+    "googleCancelled": "Google ne vous a pas connecté. Réessayez.",
+    "failure": {
+      "invalidEmail": "Saisissez une adresse e-mail valide",
+      "passwordTooShort": "Utilisez au moins 8 caractères",
+      "passwordTooLong": "Utilisez au plus 128 caractères",
+      "wrongCredentials": "E-mail ou mot de passe incorrect",
+      "emailNotVerified": "Confirmez d'abord votre e-mail",
+      "emailNotVerifiedBody": "Ouvrez le lien envoyé à la création de votre compte.",
+      "googleMissing": "La connexion Google n'est pas configurée sur ce serveur",
+      "googleFailed": "La connexion Google a échoué",
+      "googleNotLinkedBody": "Cet e-mail a un compte qui n'est pas encore confirmé. Confirmez-le, puis réessayez.",
+      "unknown": "Un problème est survenu",
+      "unknownBody": "Le serveur n'a pas répondu. Réessayez dans un instant."
+    }
+  },
+  "workflows": {
+    "title": "Workflows",
+    "empty": "Aucun workflow pour l'instant. Ils se créent dans le builder web.",
+    "enabled": "Actif",
+    "disabled": "Inactif",
+    "toggle": "Activer {{name}}",
+    "toggleFailed": "{{name}} n'a pas été modifié"
+  },
+  "runs": {
+    "title": "Exécutions",
+    "heading": "Exécutions de {{name}}",
+    "empty": "Ce workflow ne s'est pas encore exécuté.",
+    "started": "Démarrée le {{date}}",
+    "duration": "Durée : {{duration}}",
+    "status": {
+      "running": "En cours",
+      "succeeded": "Réussie",
+      "failed": "Échouée"
+    }
+  },
+  "run": {
+    "title": "Exécution",
+    "summary": "Résumé",
+    "failure": "Cause de l'échec",
+    "failedNode": "Étape en échec : {{node}}",
+    "missingKey": "Valeur manquante : {{key}}",
+    "interrupted": "Le serveur s'est arrêté pendant l'exécution.",
+    "steps": "Étapes",
+    "noSteps": "Aucune étape exécutée.",
+    "condition": "Condition",
+    "conditionResult": "Condition : {{result}}",
+    "branch": {
+      "true": "vraie, première branche suivie",
+      "false": "fausse, seconde branche suivie"
+    }
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "account": "Compte",
+    "signedInAs": "Connecté en tant que {{email}}",
+    "signOut": "Se déconnecter"
+  }
+}
