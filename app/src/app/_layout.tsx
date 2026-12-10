@@ -6,16 +6,19 @@ import {
   useFonts
 } from "@expo-google-fonts/onest"
 import {
+  DarkTheme,
+  DefaultTheme,
   type NativeStackHeaderProps,
   SplashScreen,
   Stack,
+  ThemeProvider,
   useRouter
 } from "expo-router"
 import Head from "expo-router/head"
 import { getHeaderTitle, Header } from "expo-router/react-navigation"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { View } from "react-native"
+import { useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import SettingsIcon from "rn-remixicon/settings-3-line"
 
@@ -75,6 +78,7 @@ function Navbar({ back, options, route }: NativeStackHeaderProps) {
 
 function Navigation() {
   const colors = useColors()
+  const baseTheme = useColorScheme() === "dark" ? DarkTheme : DefaultTheme
   const server = useServer()
   const [fontsLoaded] = useFonts({
     Onest_400Regular,
@@ -98,26 +102,33 @@ function Navigation() {
 
   if (!ready) return null
   return (
-    <Stack
-      screenOptions={{
-        header: renderNavbar,
-        contentStyle: { backgroundColor: colors.page }
+    <ThemeProvider
+      value={{
+        ...baseTheme,
+        colors: { ...baseTheme.colors, background: colors.page }
       }}
     >
-      <Stack.Protected guard={!!session} redirectTo="/sign-in">
-        <Stack.Screen name="index" />
-        <Stack.Screen name="workflows/[id]" />
-        <Stack.Screen name="runs/[id]" />
-        <Stack.Screen name="settings" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session} redirectTo="/">
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="sign-up" />
-      </Stack.Protected>
-      <Stack.Protected guard={canChangeServer}>
-        <Stack.Screen name="server" />
-      </Stack.Protected>
-    </Stack>
+      <Stack
+        screenOptions={{
+          header: renderNavbar,
+          contentStyle: { backgroundColor: colors.page }
+        }}
+      >
+        <Stack.Protected guard={!!session} redirectTo="/sign-in">
+          <Stack.Screen name="index" />
+          <Stack.Screen name="workflows/[id]" />
+          <Stack.Screen name="runs/[id]" />
+          <Stack.Screen name="settings" />
+        </Stack.Protected>
+        <Stack.Protected guard={!session} redirectTo="/">
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="sign-up" />
+        </Stack.Protected>
+        <Stack.Protected guard={canChangeServer}>
+          <Stack.Screen name="server" />
+        </Stack.Protected>
+      </Stack>
+    </ThemeProvider>
   )
 }
 
