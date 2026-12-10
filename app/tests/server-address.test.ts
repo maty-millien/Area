@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
 
-import { normalizeServerAddress, storagePrefixFor } from "./server-address"
+import {
+  normalizeServerAddress,
+  storagePrefixFor
+} from "../src/lib/server-address"
 
 describe("storagePrefixFor", () => {
   test("only keeps characters SecureStore accepts in a key", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { formatDateTime, formatDuration } from "./format"
+import { formatDateTime, formatDuration } from "../src/lib/format"
 
 describe("formatDuration", () => {
   test("shows milliseconds under one second", () => {
