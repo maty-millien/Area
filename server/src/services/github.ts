@@ -6,6 +6,7 @@ export const github: Service = {
   id: "github",
   name: "GitHub",
   auth: "oauth2",
+  provider: "github",
   actions: [
     action({
       id: "github.workflow_run_failed",

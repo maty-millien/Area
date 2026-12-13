@@ -6,6 +6,7 @@ export const gcalendar: Service = {
   id: "gcalendar",
   name: "Google Calendar",
   auth: "oauth2",
+  provider: "google",
   actions: [
     action({
       id: "gcalendar.event_starts_soon",

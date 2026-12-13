@@ -6,6 +6,7 @@ export const discord: Service = {
   id: "discord",
   name: "Discord",
   auth: "oauth2",
+  provider: "discord",
   actions: [
     action({
       id: "discord.new_message",
