@@ -2,11 +2,13 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   check,
+  customType,
   index,
   jsonb,
   pgTable,
   text,
   timestamp,
+  unique,
   uuid
 } from "drizzle-orm/pg-core"
 
@@ -53,6 +55,25 @@ export const runs = pgTable(
     steps: jsonb().$type<Step[]>().notNull().default([])
   },
   table => [index().on(table.workflowId, table.startedAt.desc())]
+)
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" })
+
+export const connections = pgTable(
+  "connections",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: text().notNull(),
+    ciphertext: bytea().notNull(),
+    iv: bytea().notNull(),
+    tag: bytea().notNull(),
+    createdAt: createdAt(),
+    updatedAt: createdAt()
+  },
+  table => [unique().on(table.userId, table.provider)]
 )
 
 export * from "./auth-schema"
