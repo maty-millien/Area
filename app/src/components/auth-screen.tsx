@@ -11,6 +11,8 @@ import {
   View
 } from "react-native"
 
+import { canChangeServer } from "../api/client"
+import { useServer } from "../api/server"
 import { ui, useColors } from "../lib/theme"
 import { Heading } from "./heading"
 import { TextLink } from "./text-link"
@@ -28,6 +30,7 @@ export function AuthScreen({
 }) {
   const colors = useColors()
   const { t } = useTranslation()
+  const { address } = useServer()
   return (
     <KeyboardAvoidingView
       style={[styles.fill, { backgroundColor: colors.page }]}
@@ -56,6 +59,14 @@ export function AuthScreen({
             </Text>
             <TextLink href={footer.href} label={footer.label} />
           </View>
+          {canChangeServer ? (
+            <View style={styles.footer}>
+              <Text style={[ui.body, { color: colors.muted }]}>
+                {t("auth.server", { address })}
+              </Text>
+              <TextLink href="/server" label={t("auth.changeServer")} />
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
