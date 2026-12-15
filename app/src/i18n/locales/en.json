@@ -61,7 +61,17 @@
       "googleNotLinkedBody": "This email has an account that isn't confirmed yet. Confirm it, then try again.",
       "unknown": "Something went wrong",
       "unknownBody": "The server didn't answer. Try again in a moment."
-    }
+    },
+    "server": "Server: {{address}}",
+    "changeServer": "Change"
+  },
+  "server": {
+    "title": "Server",
+    "label": "Server address",
+    "hint": "For example https://area.example.com. On the Android emulator, your computer is at 10.0.2.2.",
+    "current": "Current server: {{address}}",
+    "save": "Test and save",
+    "invalid": "Enter an http or https address, such as https://area.example.com."
   },
   "workflows": {
     "title": "Workflows",
@@ -104,6 +114,8 @@
     "language": "Language",
     "account": "Account",
     "signedInAs": "Signed in as {{email}}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "server": "Server",
+    "changeServer": "Change server address"
   }
 }

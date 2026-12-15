@@ -4,7 +4,8 @@ import { Image, StyleSheet, Text, View } from "react-native"
 
 import googleLogo from "../../assets/google-g.webp"
 import { type Failure, useDescribeFailure } from "../api/auth-failures"
-import { appUrl, auth } from "../api/client"
+import { appUrl } from "../api/client"
+import { useAuth } from "../api/server"
 import { ui, useColors } from "../lib/theme"
 import { Button } from "./button"
 
@@ -15,6 +16,7 @@ export function GoogleSignIn({
 }) {
   const colors = useColors()
   const { t } = useTranslation()
+  const auth = useAuth()
   const describe = useDescribeFailure()
   const [busy, setBusy] = useState(false)
 

@@ -3,7 +3,8 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { type Failure, useDescribeFailure } from "../api/auth-failures"
-import { appUrl, auth } from "../api/client"
+import { appUrl } from "../api/client"
+import { useAuth } from "../api/server"
 import { Alert } from "../components/alert"
 import { AuthScreen } from "../components/auth-screen"
 import { Button } from "../components/button"
@@ -12,6 +13,7 @@ import { GoogleSignIn } from "../components/google-sign-in"
 
 export default function SignIn() {
   const { t } = useTranslation()
+  const auth = useAuth()
   const describe = useDescribeFailure()
   const { error } = useLocalSearchParams<{ error?: string }>()
   const [email, setEmail] = useState("")

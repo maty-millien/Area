@@ -5,13 +5,15 @@ import {
   type RequestError,
   toRequestError
 } from "../lib/request-error"
-import { api, type Api } from "./client"
+import type { Api } from "./client"
+import { useApi } from "./server"
 
 type EdenResult<T> = { data: T; error: null } | { data: null; error: EdenError }
 
 type Loader<T> = (api: Api) => Promise<EdenResult<T>>
 
 type Settled<T> = {
+  api: Api
   load: Loader<T>
   attempt: number
   data: T | null
@@ -21,13 +23,14 @@ type Settled<T> = {
 const unreachable: RequestError = { kind: "unreachable" }
 
 export const useRequest = <T>(load: Loader<T>) => {
+  const api = useApi()
   const [attempt, setAttempt] = useState(0)
   const [settled, setSettled] = useState<Settled<T> | null>(null)
 
   useEffect(() => {
     let active = true
     const settle = (data: T | null, error: RequestError | null) => {
-      if (active) setSettled({ load, attempt, data, error })
+      if (active) setSettled({ api, load, attempt, data, error })
     }
     load(api).then(
       result =>
@@ -39,9 +42,9 @@ export const useRequest = <T>(load: Loader<T>) => {
     return () => {
       active = false
     }
-  }, [load, attempt])
+  }, [api, load, attempt])
 
-  const current = settled?.load === load ? settled : null
+  const current = settled?.api === api && settled.load === load ? settled : null
   const loading = current?.attempt !== attempt
 
   const refetch = useCallback(() => setAttempt(count => count + 1), [])

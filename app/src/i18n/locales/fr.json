@@ -61,7 +61,17 @@
       "googleNotLinkedBody": "Cet e-mail a un compte qui n'est pas encore confirmé. Confirmez-le, puis réessayez.",
       "unknown": "Un problème est survenu",
       "unknownBody": "Le serveur n'a pas répondu. Réessayez dans un instant."
-    }
+    },
+    "server": "Serveur : {{address}}",
+    "changeServer": "Changer"
+  },
+  "server": {
+    "title": "Serveur",
+    "label": "Adresse du serveur",
+    "hint": "Par exemple https://area.example.com. Sur l'émulateur Android, votre ordinateur est à l'adresse 10.0.2.2.",
+    "current": "Serveur actuel : {{address}}",
+    "save": "Tester et enregistrer",
+    "invalid": "Saisissez une adresse http ou https, comme https://area.example.com."
   },
   "workflows": {
     "title": "Workflows",
@@ -104,6 +114,8 @@
     "language": "Langue",
     "account": "Compte",
     "signedInAs": "Connecté en tant que {{email}}",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "server": "Serveur",
+    "changeServer": "Changer l'adresse du serveur"
   }
 }

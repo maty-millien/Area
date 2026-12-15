@@ -1,11 +1,12 @@
 import { useStore, type WritableAtom } from "better-auth/react"
 
-import { auth } from "./client"
+import type { Clients } from "./client"
+import { useAuth } from "./server"
 
-type Session = ReturnType<typeof auth.useSession>
+type Session = ReturnType<Clients["auth"]["useSession"]>
 
 export const useSession = () =>
   useStore(
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    auth.$store.atoms.session as WritableAtom<Session>
+    useAuth().$store.atoms.session as WritableAtom<Session>
   )

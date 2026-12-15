@@ -22,6 +22,8 @@ import { useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import SettingsIcon from "rn-remixicon/settings-3-line"
 
+import { canChangeServer } from "../api/client"
+import { ServerProvider, useServer } from "../api/server"
 import { useSession } from "../api/session"
 import { Button } from "../components/button"
 import { Logo } from "../components/logo"
@@ -85,10 +87,11 @@ function Navigation() {
     Onest_800ExtraBold
   })
   const [languageRestored, setLanguageRestored] = useState(false)
+  const server = useServer()
   const { data: session, isPending } = useSession()
   const [sessionLoaded, setSessionLoaded] = useState(false)
   if (!sessionLoaded && !isPending) setSessionLoaded(true)
-  const ready = fontsLoaded && languageRestored && sessionLoaded
+  const ready = fontsLoaded && languageRestored && server.ready && sessionLoaded
 
   useEffect(() => {
     void restoreLanguage().finally(() => setLanguageRestored(true))
@@ -122,6 +125,9 @@ function Navigation() {
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="sign-up" />
         </Stack.Protected>
+        <Stack.Protected guard={canChangeServer}>
+          <Stack.Screen name="server" />
+        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   )
@@ -142,7 +148,9 @@ export default function Layout() {
           media="(prefers-color-scheme: dark)"
         />
       </Head>
-      <Navigation />
+      <ServerProvider>
+        <Navigation />
+      </ServerProvider>
     </>
   )
 }
