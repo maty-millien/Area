@@ -8,7 +8,9 @@ Status words used below:
 - **In progress**: being written now.
 - **Not verified live**: the code and its tests exist, but the tests fake the provider. We have not run it against the real provider or on the Azure VM.
 
-Nothing in this document claims that the current code is deployed to the VM or that an OAuth connection has worked against a real provider.
+The [integration PR](https://github.com/maty-millien/Area/pull/52) landed on `main` as `b50f321`. The live GitHub and Discord account checks are separate from the deployment checks.
+
+The [Azure deployment job](https://github.com/maty-millien/Area/actions/runs/49775532320/job/153345067365) passed on December 16. The public [catalogue](https://area-epitech.austriaeast.cloudapp.azure.com/about.json) included `timer.local_time`, `weather.current` and both inbox reactions. The [OpenAPI document](https://area-epitech.austriaeast.cloudapp.azure.com/openapi/json) included the inbox, OAuth and health endpoints. The health check returned 503: PostgreSQL and the scheduler were up, but Google, GitHub and Discord were unavailable.
 
 ## Updated plan
 
@@ -44,7 +46,7 @@ The GitHub to Discord workflow from #19 stays the target for the Final milestone
 | [#44](https://github.com/maty-millien/Area/issues/44) | Maty    | Confirmation emails: open                                                                 |
 | [#19](https://github.com/maty-millien/Area/issues/19) | Maty    | Local demo and OpenAPI response checks done. Live GitHub to Discord run still pending.    |
 
-After the MVP: merge into `main` and deploy to the VM, run the GitHub to Discord workflow live, Gmail, Calendar and iCal, the remaining additional features, the WCAG audit.
+After the MVP: run the GitHub to Discord workflow live, finish Gmail, Calendar and iCal, complete the additional features and the WCAG audit.
 
 ## Changes and their reasons
 
@@ -52,7 +54,7 @@ Each change gives the evidence that caused it and what it costs us.
 
 ### 1. The demo runs locally on Timer, Weather and an inbox, not GitHub and Discord on the VM
 
-- **Evidence.** The GitHub, Discord and OAuth2 code was only finished in the days before the defense. Their tests fake the provider, and nobody has yet connected a real GitHub or Discord account through them. The integration branch is not on `main`, so the VM doesn't run it.
+- **Evidence.** The GitHub, Discord and OAuth2 code was only finished in the days before the defense. Their tests simulate the provider. The local rehearsal ran before the merge and did not verify real accounts.
 - **Decision.** Keep the subject's shape (trigger, condition, two reactions) with nodes that need no OAuth: Timer, Open-Meteo weather, and a new local inbox (`inbox.create_task`, `inbox.notify`, stored in PostgreSQL, read through `/api/inbox`).
 - **Cost.** The demo doesn't prove that OAuth tokens work during a run, nor that polling stays within provider rate limits. Those risks move to the Final milestone. The inbox is an extra service that wasn't in the plan.
 
@@ -83,7 +85,7 @@ We keep the same 8 points. This milestone is the last chance to change it, and w
   runs, inbox    <-- /api/runs, /inbox --  engine: trigger -> reactions -> condition  runs, inbox
   connections    --- /api/oauth/* ------>  OAuth2 + AES-256-GCM ------------------->  encrypted tokens
                                            scheduler (polls every 10 s) ----------->  events (unique per workflow)
-                                           /api/health: database, Google, GitHub, scheduler
+                                           /api/health: database, Google, GitHub, Discord, scheduler
 ```
 
 All of it runs from one `docker-compose.yml`: PostgreSQL, the server, the web build, and a target that builds the APK.
@@ -92,7 +94,7 @@ All of it runs from one `docker-compose.yml`: PostgreSQL, the server, the web bu
 
 - `server/` (Elysia) and `app/` (Expo) in one Bun workspace, one `bun.lock`, one CI.
 - Each route declares its TypeBox schema. Elysia builds the OpenAPI description from it and serves it at `/openapi`. The app calls the server through Eden, so a server change that breaks the app fails type checking.
-- `server/tests/contract.test.ts` fails when a route and the served description disagree, or when a route answers with an unexpected status. Checking each response body against its documented schema is **in progress**.
+- `server/tests/contract.test.ts` exercises every documented operation. It checks status codes, empty responses, required fields and the structure of JSON bodies against the served description. It does not check every format constraint.
 
 ### Services and `about.json`
 
@@ -141,13 +143,13 @@ On December 16 at 11:23 CET, the local Docker stack recorded the task and receip
 
 - CI (`ci.yml`) runs format, lint, type checks and the server and app tests on every pull request. A failure shows on the pull request.
 - `dependencies.yml` runs `bun audit --audit-level=high` on every pull request and every day (SEC-DEPS).
-- `deploy.yml` deploys each merge into `main` to the Azure VM over SSH and builds the signed APK ([ADR 0003](adr/0003-DEPLOYMENT.md)). The MVP work is not merged into `main` yet, so the VM doesn't run it.
+- `deploy.yml` deploys each merge into `main` to the Azure VM over SSH and builds the Android APK separately ([ADR 0003](adr/0003-DEPLOYMENT.md)). [Deployment of b50f321](https://github.com/maty-millien/Area/actions/runs/49775532320).
 
 ## Evidence against the subject
 
 | MVP expectation                                      | Status                   | Evidence                                                                                                                                               |
 | ---------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reproducibly deployable product                      | Done locally             | `bun run demo` and `docker compose up` from `.env.example` ([README](README.md)). The VM pipeline works for `main` but doesn't run the MVP yet.        |
+| Reproducibly deployable product                      | Done locally             | `bun run demo` or `docker compose up` after configuring `.env` ([README](README.md)).                                                                  |
 | Workflow end to end: trigger, 2 reactions, condition | Done locally             | Workflows 1 and 2 above, run live during the demo                                                                                                      |
 | First technical documentation of the core            | Done                     | This file, [CONNECTORS.md](CONNECTORS.md), [ADR 0001 to 0003](adr/), [README](README.md)                                                               |
 | Updated plan and analysis of changes                 | Done                     | Sections above                                                                                                                                         |
@@ -173,7 +175,7 @@ One third of 8 is about 3 points. Delivered: 3 points. Partly observable: the ot
 ## Known limits
 
 - **No live OAuth check**: GitHub, Discord and Google connections are tested with faked providers only.
-- **No VM**: the MVP runs in local Docker. The VM runs an older `main`.
+- **Demo data**: the example account, workflows and execution history are created in a separate local Docker volume. They are not provisioned on Azure.
 - **Demo condition**: workflow 1's condition is always true. Workflow 2 carries the real branching.
 - **Timer delay**: the first poll is a baseline, so a new or re-enabled Timer workflow first runs at the next slot, up to about 70 seconds later.
 - **At most once**: an event recorded just before a server crash never triggers (accepted in ADR 0002).

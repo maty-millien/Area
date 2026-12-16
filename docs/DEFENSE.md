@@ -1,6 +1,6 @@
 # Soutenance MVP
 
-Fiche pour la soutenance du mercredi 16/12, de 12:15 à 13:00. Le détail est dans [MVP.md](MVP.md). Règle pour tout le monde : on montre ce qui tourne en local, et on dit clairement ce qui n'a pas été vérifié en vrai (OAuth avec les vrais fournisseurs, VM Azure).
+Fiche pour la soutenance du mercredi 16/12, de 12:15 à 13:00. Le détail est dans [MVP.md](MVP.md). Le MVP est déployé sur Azure. Les deux exemples et leur historique sont sur le Mac de démonstration. Les connexions OAuth restent à vérifier avec de vrais comptes.
 
 ## Avant 12:15
 
@@ -82,7 +82,7 @@ Basé sur l'historique git. Chacun parle de **sa** décision : le besoin, les op
 
 - **Commits** : sujet et décisions projet (#1, #26, #28), sélection serveur (#27), monorepo et contrat API (#32), moteur de workflows (#33), outils Ox (#34), ADR et README (#35), charte graphique (#37), écrans de compte (#43), intégration MVP (inbox, démo, docs).
 - **Décision** : un workflow = une ligne avec un graphe en JSONB (ADR 0001). Le format n'a pas de place pour une boucle, une fusion ou une deuxième condition, donc le schéma seul refuse ce que le sujet interdit. Les références `{{ node.key }}` sont du remplacement de texte, jamais du code exécuté.
-- **Feature** : ENG-EXT, en partie. Un seul registre alimente `about.json`, la validation et le builder. L'inbox et la météo ont été ajoutées comme ça. Reste : `HOWTOCONTRIBUTE.md` et un ajout en direct au Final.
+- **Feature** : ENG-EXT. Un seul registre alimente `about.json`, la validation et le builder. Montrer `git show --stat 50de85f` : la conversion d'heure a demandé deux fichiers, sans changement du moteur. Pour ajouter une étape en direct, suivre [HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md).
 
 ### Nawfal (3 min)
 
@@ -98,15 +98,15 @@ Basé sur l'historique git. Chacun parle de **sa** décision : le besoin, les op
 
 ## 4. Ce qu'il faut dire honnêtement
 
-| Sujet               | Ce que l'on dit                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| GitHub et Discord   | Codés et testés avec des API simulées. **Pas encore essayés avec de vrais comptes.**                                     |
-| OAuth2              | Même chose : testé avec un fournisseur simulé, pas en vrai.                                                              |
-| VM Azure            | Le pipeline de déploiement marche pour `main`. **Le MVP n'est pas encore sur `main` ni sur la VM.**                      |
-| Test OpenAPI        | Chaque opération documentée est appelée. Les tests comparent les statuts et la structure des réponses à `/openapi/json`. |
-| Condition du wf 1   | Toujours vraie, elle montre le mécanisme. La vraie décision est dans le wf 2.                                            |
-| Features (8 points) | 3 points livrés (SEC-DEPS, ENG-ADR, SYS-HEALTH), les 5 autres en partie.                                                 |
-| Retard              | Le "workflow complet la première semaine" a glissé. D'où la démo locale.                                                 |
+| Sujet               | Ce que l'on dit                                                                                                                                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub et Discord   | Codés et testés avec des API simulées. **Pas encore essayés avec de vrais comptes.**                                                                                                                                                                                                                 |
+| OAuth2              | Même chose : testé avec un fournisseur simulé, pas en vrai.                                                                                                                                                                                                                                          |
+| VM Azure            | `b50f321` déployé. [Catalogue](https://area-epitech.austriaeast.cloudapp.azure.com/about.json) et [API](https://area-epitech.austriaeast.cloudapp.azure.com/openapi) vérifiés. Au contrôle du 16/12, la base et le planificateur fonctionnaient, les trois fournisseurs OAuth étaient indisponibles. |
+| Test OpenAPI        | Chaque opération documentée est appelée. Les tests comparent les statuts et la structure des réponses à `/openapi/json`.                                                                                                                                                                             |
+| Condition du wf 1   | Toujours vraie, elle montre le mécanisme. La vraie décision est dans le wf 2.                                                                                                                                                                                                                        |
+| Features (8 points) | 3 points livrés (SEC-DEPS, ENG-ADR, SYS-HEALTH), les 5 autres en partie.                                                                                                                                                                                                                             |
+| Retard              | Le "workflow complet la première semaine" a glissé. D'où la démo locale.                                                                                                                                                                                                                             |
 
 ## 5. Questions probables
 
@@ -118,4 +118,4 @@ Basé sur l'historique git. Chacun parle de **sa** décision : le besoin, les op
 - **Une branche vide est-elle valide ?** Oui, le run finit en succès. Ça sert à dire "sur `main` fais X, sinon rien".
 - **Où est la clé de chiffrement ?** Dans une variable d'environnement, jamais en base. Un dump seul ne donne aucun token.
 - **Comment ajouter un service ?** Un fichier dans `server/src/services/` et une ligne dans `registry.ts`. Il apparaît dans `about.json` et dans le builder sans changement côté client.
-- **Pourquoi la démo n'est pas sur la VM ?** Le code MVP a été fini juste avant la soutenance et n'est pas encore sur `main`. On ne voulait pas déployer sans l'avoir vérifié.
+- **Pourquoi la démo est-elle locale ?** On peut couper la base sans interrompre les autres utilisateurs. Les scénarios et les résultats de la répétition sont disponibles sans connexion aux comptes GitHub et Discord.
