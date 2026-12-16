@@ -77,7 +77,7 @@ Observed:
 
 ## Decision
 
-PostgreSQL 19, as a `docker-compose.yml` service with a volume.
+The latest PostgreSQL image (`postgres:latest`, 19.0 on 2026-12-16), as a `docker-compose.yml` service with a volume.
 
 Accepted costs:
 

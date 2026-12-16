@@ -207,7 +207,7 @@ const postgres = Bun.spawn(
     "POSTGRES_PASSWORD=area",
     "-v",
     `${database}:/var/lib/postgresql`,
-    "postgres:19"
+    "postgres:latest"
   ],
   { stdin: "ignore", stdout: "ignore", stderr: "ignore" }
 )

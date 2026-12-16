@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:19
+    image: postgres:latest
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
