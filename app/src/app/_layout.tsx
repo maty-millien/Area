@@ -74,7 +74,7 @@ function Navigation() {
               contentStyle: { backgroundColor: colors.page }
             }}
           >
-            <Stack.Protected guard={!!session} redirectTo="/sign-in">
+            <Stack.Protected guard={!!session} redirectTo="sign-in">
               <Stack.Screen name="index" />
               <Stack.Screen name="inbox" />
               <Stack.Screen name="workflows/[id]/index" />
@@ -82,12 +82,12 @@ function Navigation() {
               <Stack.Screen name="settings" />
               {/* The builder is web only, as the subject asks: on mobile these
               routes don't exist and a link to them lands on the list. */}
-              <Stack.Protected guard={Platform.OS === "web"} redirectTo="/">
+              <Stack.Protected guard={Platform.OS === "web"} redirectTo="index">
                 <Stack.Screen name="workflows/new" />
                 <Stack.Screen name="workflows/[id]/edit" />
               </Stack.Protected>
             </Stack.Protected>
-            <Stack.Protected guard={!session} redirectTo="/">
+            <Stack.Protected guard={!session} redirectTo="index">
               <Stack.Screen name="sign-in" />
               <Stack.Screen name="sign-up" />
             </Stack.Protected>
