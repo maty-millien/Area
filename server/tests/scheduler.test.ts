@@ -236,11 +236,11 @@ describe("scheduler", () => {
     expect((await runById(recent?.id))?.status).toBe("running")
   })
 
-  it("reports its health", () => {
+  it("reports its health", async () => {
     expect(isSchedulerHealthy()).toBe(false)
     const stop = startScheduler({ registry, intervalMs: 60_000 })
     expect(isSchedulerHealthy()).toBe(true)
-    stop()
+    await stop()
     expect(isSchedulerHealthy()).toBe(false)
   })
 
