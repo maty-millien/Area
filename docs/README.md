@@ -19,7 +19,7 @@ bun run dev
 
 `bun run dev` starts PostgreSQL (`area-db` container, port 5432), the API with reload (port 8080) and Expo (port 8081, press `w` for the web). Ctrl+C stops everything; the data stays in the `area-db` volume. Secrets and OAuth clients are read from `.env`, and missing secrets are generated at each start.
 
-It also creates the confirmed account `demo@area.example` / `area-demo-2026` with two disabled example workflows that need no connected service. Turn one on and reopen it after about 90 seconds: the first check only records the current minute, the run starts at the next one.
+It also fills the database with example data and prints the sign-in in a box once the web client is ready: the confirmed account `demo@area.example` / `area-demo-2026`, four example workflows (three already running: a break reminder every 30 minutes, the Montpellier weather every 15 minutes, French public holidays from an iCal feed, and a disabled GitHub to Discord alert that needs connected accounts), a run history with one failure, and inbox tasks and notifications. The history is only added to an account that has none, and the examples are brought back to their current version at each start. Remove the `area-db` volume to start over.
 
 | Command                        | Effect                                                        |
 | ------------------------------ | ------------------------------------------------------------- |
