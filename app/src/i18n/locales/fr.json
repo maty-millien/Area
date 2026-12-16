@@ -614,7 +614,7 @@
         "name": "Lire la température actuelle",
         "description": "Consulte Open-Meteo pour le lieu indiqué.",
         "params": { "latitude": "Latitude", "longitude": "Longitude" },
-        "keys": { "temperature": "Température en °C" }
+        "keys": { "temperature": "Température" }
       },
       "rain_tomorrow": {
         "name": "Pluie prévue demain",

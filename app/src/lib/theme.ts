@@ -2,12 +2,12 @@ import { useRef, useState } from "react"
 import { StyleSheet, useColorScheme } from "react-native"
 
 const light = {
-  page: "#F6F6F9",
+  page: "#F4F4F7",
   surface: "#FFFFFF",
-  subtle: "#F0F0F3",
-  border: "#E1E1E5",
+  subtle: "#E4E4EA",
+  border: "#D4D4DC",
   text: "#15151B",
-  muted: "#6B6B73",
+  muted: "#55555F",
   accent: "#038013",
   accentBg: "#E3F5E5",
   onAccent: "#FFFFFF",
@@ -21,12 +21,12 @@ const light = {
 }
 
 const dark: typeof light = {
-  page: "#0D0D11",
-  surface: "#16161A",
-  subtle: "#1F1F23",
-  border: "#2D2D32",
+  page: "#0B0B0E",
+  surface: "#17171C",
+  subtle: "#2B2B33",
+  border: "#3B3B44",
   text: "#F1F1F9",
-  muted: "#9D9DA6",
+  muted: "#A9A9B4",
   accent: "#67DC66",
   accentBg: "#14301B",
   onAccent: "#111318",

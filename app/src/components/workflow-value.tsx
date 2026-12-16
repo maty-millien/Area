@@ -41,7 +41,7 @@ function Chip({ label, service }: { label: string; service: string }) {
         { backgroundColor: `${tint}1F`, color: colors.text }
       ]}
     >
-      {` ${label} `}
+      {`\u00A0${label.replaceAll(" ", "\u00A0")}\u00A0`}
     </Text>
   )
 }

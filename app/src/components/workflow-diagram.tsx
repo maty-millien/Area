@@ -101,7 +101,7 @@ function Branch({
 }) {
   const colors = useColors()
   const { t } = useTranslation()
-  const ink = tone === "success" ? colors.successFg : colors.muted
+  const ink = tone === "success" ? colors.successFg : colors.text
   return (
     <View style={styles.branch}>
       <Connector />
@@ -110,7 +110,7 @@ function Branch({
           styles.branchLabel,
           {
             backgroundColor:
-              tone === "success" ? colors.successBg : colors.subtle
+              tone === "success" ? colors.successBg : colors.surface
           }
         ]}
       >
@@ -119,7 +119,7 @@ function Branch({
       {nodes.length === 0 ? (
         <>
           <Connector />
-          <View style={[styles.empty, { backgroundColor: colors.subtle }]}>
+          <View style={[styles.empty, { backgroundColor: colors.surface }]}>
             <Text style={[ui.body, { color: colors.muted }]}>
               {t("workflows.detail.emptyBranch")}
             </Text>

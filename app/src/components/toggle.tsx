@@ -4,8 +4,7 @@ import {
   Easing,
   type KeyDownEvent,
   Pressable,
-  StyleSheet,
-  useColorScheme
+  StyleSheet
 } from "react-native"
 
 import { useColors, useKeyboardFocus } from "../lib/theme"
@@ -28,7 +27,6 @@ export function Toggle({
   disabled?: boolean
 }) {
   const colors = useColors()
-  const dark = useColorScheme() === "dark"
   const { focused, ...focusEvents } = useKeyboardFocus()
   const [pressed, setPressed] = useState(false)
   const [progress] = useState(() => new Animated.Value(value ? 1 : 0))
@@ -52,7 +50,7 @@ export function Toggle({
     }).start()
   }, [pressed, squeeze])
 
-  const off = dark ? "#3A3A40" : "#E3E3E8"
+  const off = colors.border
   const travel = width - inset * 2 - thumb
   const thumbWidth = Animated.add(thumb, Animated.multiply(squeeze, stretch))
   const left = Animated.add(
