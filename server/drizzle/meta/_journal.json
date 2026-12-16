@@ -22,6 +22,20 @@
       "when": 1797167922403,
       "tag": "0002_married_vance_astro",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797416217495,
+      "tag": "0003_pink_puppet_master",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797416263300,
+      "tag": "0004_fair_whirlwind",
+      "breakpoints": true
     }
   ]
 }

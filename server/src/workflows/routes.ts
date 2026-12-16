@@ -45,6 +45,19 @@ const detail = { tags: ["Workflows"] }
 
 export const workflows = new Elysia({ prefix: "/workflows" })
   .use(signedIn)
+  .onError(({ code, error, status }) => {
+    if (code === "VALIDATION" && error.type === "body")
+      return status(422, {
+        message: "Invalid workflow",
+        errors: [
+          {
+            nodeId: "workflow",
+            field: null,
+            message: "Invalid workflow format"
+          }
+        ]
+      })
+  })
   .get(
     "",
     async ({ user }) =>
@@ -131,7 +144,11 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       const [row] = where
         ? await db
             .update(table)
-            .set({ enabled: body.enabled, updatedAt: new Date() })
+            .set({
+              enabled: body.enabled,
+              baselinePending: sql`${table.baselinePending} OR (${body.enabled} AND NOT ${table.enabled})`,
+              updatedAt: new Date()
+            })
             .where(where)
             .returning()
         : []
@@ -141,7 +158,12 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       params: idParams,
       body: t.Object({ enabled: t.Boolean() }),
       signedIn: true,
-      response: { 200: Workflow, 404: ErrorBody, 401: ErrorBody },
+      response: {
+        200: Workflow,
+        404: ErrorBody,
+        401: ErrorBody,
+        422: InvalidWorkflow
+      },
       detail: { ...detail, summary: "Enable or disable a workflow" }
     }
   )

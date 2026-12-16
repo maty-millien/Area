@@ -3,6 +3,12 @@
     "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
+  "inbox": {
+    "title": "Boîte de réception",
+    "empty": "Aucune tâche ni notification en attente.",
+    "done": "Terminer",
+    "dismiss": "Masquer"
+  },
   "common": {
     "loading": "Chargement",
     "retry": "Réessayer",
@@ -117,6 +123,27 @@
     "signOut": "Se déconnecter",
     "server": "Serveur",
     "changeServer": "Changer l'adresse du serveur"
+  },
+  "connections": {
+    "title": "Services connectés",
+    "intro": "Connecte un compte pour que tes workflows utilisent ses Actions et REActions.",
+    "connect": "Connecter",
+    "connectNamed": "Connecter {{name}}",
+    "disconnect": "Déconnecter",
+    "disconnectNamed": "Déconnecter {{name}}",
+    "isConnected": "Connecté",
+    "notConnected": "Non connecté",
+    "connected": "{{name}} connecté",
+    "failed": "La connexion n'a pas abouti",
+    "reasons": {
+      "cancelled": "Tu as annulé ou refusé l'accès. Réessaie quand tu veux.",
+      "exchange": "Le service n'a pas confirmé la connexion. Réessaie dans un instant.",
+      "unknown": "Le service a rencontré un problème. Réessaie."
+    },
+    "connectFailed": "Impossible de connecter {{name}}",
+    "disconnectFailed": "{{name}} n'a pas été déconnecté",
+    "notConfigured": "Ce service n'est pas configuré sur ce serveur.",
+    "googleShared": "Gmail et Google Agenda partagent une seule connexion Google : en déconnecter un déconnecte les deux."
   },
   "builder": {
     "insertValue": "Insérer une valeur",
@@ -386,8 +413,29 @@
         }
       }
     },
+    "inbox": {
+      "name": "Boîte de réception",
+      "notify": {
+        "name": "Envoyer une notification",
+        "description": "Enregistre une notification dans votre boîte de réception AREA.",
+        "params": { "message": "Message" },
+        "keys": { "id": "Identifiant de la notification" }
+      },
+      "create_task": {
+        "name": "Créer une tâche",
+        "description": "Ajoute une tâche à votre boîte de réception AREA.",
+        "params": { "message": "Tâche à réaliser" },
+        "keys": { "id": "Identifiant de la tâche" }
+      }
+    },
     "weather": {
       "name": "Météo",
+      "current": {
+        "name": "Lire la température actuelle",
+        "description": "Consulte Open-Meteo pour le lieu indiqué.",
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Température en °C" }
+      },
       "rain_tomorrow": {
         "name": "Pluie prévue demain",
         "description": "Se déclenche une fois par jour quand Open-Meteo prévoit de la pluie demain.",

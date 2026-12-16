@@ -117,6 +117,7 @@ function Navigation() {
       >
         <Stack.Protected guard={!!session} redirectTo="/sign-in">
           <Stack.Screen name="index" />
+          <Stack.Screen name="inbox" />
           <Stack.Screen name="workflows/[id]/index" />
           <Stack.Screen name="runs/[id]" />
           <Stack.Screen name="settings" />

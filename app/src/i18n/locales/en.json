@@ -3,6 +3,12 @@
     "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
+  "inbox": {
+    "title": "Inbox",
+    "empty": "No pending tasks or notifications.",
+    "done": "Mark done",
+    "dismiss": "Dismiss"
+  },
   "common": {
     "loading": "Loading",
     "retry": "Try again",
@@ -117,6 +123,27 @@
     "signOut": "Sign out",
     "server": "Server",
     "changeServer": "Change server address"
+  },
+  "connections": {
+    "title": "Connected services",
+    "intro": "Connect an account so your workflows can use its Actions and REActions.",
+    "connect": "Connect",
+    "connectNamed": "Connect {{name}}",
+    "disconnect": "Disconnect",
+    "disconnectNamed": "Disconnect {{name}}",
+    "isConnected": "Connected",
+    "notConnected": "Not connected",
+    "connected": "{{name}} connected",
+    "failed": "The connection didn't go through",
+    "reasons": {
+      "cancelled": "You cancelled or refused access. Try again when you're ready.",
+      "exchange": "The service didn't confirm the connection. Try again in a moment.",
+      "unknown": "Something went wrong with the service. Try again."
+    },
+    "connectFailed": "{{name}} couldn't be connected",
+    "disconnectFailed": "{{name}} wasn't disconnected",
+    "notConfigured": "This service isn't set up on this server.",
+    "googleShared": "Gmail and Google Calendar share one Google connection: disconnecting one disconnects both."
   },
   "builder": {
     "insertValue": "Insert a value",
@@ -386,8 +413,29 @@
         }
       }
     },
+    "inbox": {
+      "name": "AREA Inbox",
+      "notify": {
+        "name": "Send a notification",
+        "description": "Saves a notification to your AREA inbox.",
+        "params": { "message": "Message" },
+        "keys": { "id": "Notification ID" }
+      },
+      "create_task": {
+        "name": "Create a task",
+        "description": "Adds a task to your AREA inbox until you mark it done.",
+        "params": { "message": "Task to complete" },
+        "keys": { "id": "Task ID" }
+      }
+    },
     "weather": {
       "name": "Weather",
+      "current": {
+        "name": "Read the current temperature",
+        "description": "Checks Open-Meteo for the specified location.",
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Temperature in °C" }
+      },
       "rain_tomorrow": {
         "name": "Rain forecast tomorrow",
         "description": "Triggers once a day when Open-Meteo forecasts rain tomorrow.",

@@ -43,6 +43,11 @@ jobs:
           fi
           GIT_TERMINAL_PROMPT=0 git fetch origin main
           git merge --ff-only FETCH_HEAD
+          if ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?CONNECTIONS_KEY[[:space:]]*=' .env; then
+            umask 077
+            key=$(openssl rand -base64 32)
+            printf '\nCONNECTIONS_KEY=%s\n' "$key" >> .env
+          fi
           docker compose --project-name area up --detach --build --wait --wait-timeout 90 db server web
           docker image prune --force
           git log -1 --format='Deployed %h %s'

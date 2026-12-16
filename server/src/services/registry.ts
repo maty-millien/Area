@@ -4,6 +4,7 @@ import { gcalendar } from "./gcalendar"
 import { github } from "./github"
 import { gmail } from "./gmail"
 import { ical } from "./ical"
+import { inboxService } from "./inbox"
 import { timer } from "./timer"
 import { weather } from "./weather"
 
@@ -30,5 +31,6 @@ export const registry = createRegistry([
   discord,
   timer,
   ical,
-  weather
+  weather,
+  inboxService
 ])

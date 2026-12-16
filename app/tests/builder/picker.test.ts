@@ -45,7 +45,9 @@ describe("typeGroups", () => {
       "Gmail",
       "Google Calendar",
       "GitHub",
-      "Discord"
+      "Discord",
+      "Weather",
+      "AREA Inbox"
     ])
     expect(groups.flatMap(group => group.options).length).toBe(
       catalog.reactions.size

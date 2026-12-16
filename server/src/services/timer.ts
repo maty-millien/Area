@@ -1,6 +1,24 @@
 import { Type as t } from "@sinclair/typebox"
 
-import { action, notImplemented, type Service } from "./define"
+import { action, type Service } from "./define"
+
+const pad = (value: number) => String(value).padStart(2, "0")
+
+const localDate = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+export const lastDailyOccurrence = (time: string, now = new Date()) => {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number)
+  const occurrence = new Date(now)
+  occurrence.setHours(hours, minutes, 0, 0)
+  if (occurrence > now) occurrence.setDate(occurrence.getDate() - 1)
+  return occurrence
+}
+
+export const lastSlot = (minutes: number, now = Date.now()) => {
+  const length = minutes * 60_000
+  return new Date(Math.floor(now / length) * length)
+}
 
 export const timer: Service = {
   id: "timer",
@@ -15,7 +33,10 @@ export const timer: Service = {
         time: t.String({ pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" })
       }),
       publishes: ["date"],
-      poll: notImplemented("timer.daily")
+      poll: async ({ time }) => {
+        const date = localDate(lastDailyOccurrence(time))
+        return [{ id: `${date} ${time}`, outputs: { date } }]
+      }
     }),
     action({
       id: "timer.every_n_minutes",
@@ -23,7 +44,10 @@ export const timer: Service = {
       description: "Triggers every N minutes.",
       parameters: t.Object({ minutes: t.Integer({ minimum: 1 }) }),
       publishes: ["time"],
-      poll: notImplemented("timer.every_n_minutes")
+      poll: async ({ minutes }) => {
+        const slot = lastSlot(minutes).toISOString()
+        return [{ id: slot, outputs: { time: slot } }]
+      }
     })
   ],
   reactions: []

@@ -67,6 +67,11 @@ export default function Home() {
     <Screen title={title}>
       <View style={styles.heading}>
         <Heading>{title}</Heading>
+        <Button
+          variant="secondary"
+          label={t("inbox.title")}
+          onPress={() => router.navigate("/inbox")}
+        />
         {Platform.OS === "web" ? (
           <Button
             label={t("builder.newWorkflow")}

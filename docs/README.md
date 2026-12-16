@@ -2,6 +2,12 @@
 
 An automation platform in the spirit of IFTTT and Zapier, built for Epitech by Amayyas, Maty, Nawfal and Sefkan. A workflow starts from an Action detected in a service (a failed GitHub run, a new mail, an event in the Epitech planning), runs REActions in other services, and can branch once on a condition. Workflows are built on the web and monitored from Android.
 
+## MVP demo
+
+With Docker and Bun running, use `bun install --frozen-lockfile` and `bun run demo`. This builds the web client and server, starts a separate PostgreSQL volume, follows the local verification link and prints the demo login for http://localhost:18081. The password stays in `.env.demo`. The two examples start disabled. Turn them on, close the tab and reopen it after 90 seconds to see the runs and inbox. Turn them off afterwards. `bun run demo --stop` stops this stack and preserves the data.
+
+See the [defense script](DEFENSE.md), [updated plan](MVP.md) and [connector setup](CONNECTORS.md).
+
 ## Repository
 
 | Path              | Content                                                                         |
@@ -35,6 +41,7 @@ bun run dev
 | `GITHUB_CLIENT_SECRET`  | Server       | Secret of the same OAuth app                                                    |
 | `DISCORD_CLIENT_ID`     | Server       | Discord application, empty to disable connecting Discord                        |
 | `DISCORD_CLIENT_SECRET` | Server       | Secret of the same application                                                  |
+| `DISCORD_BOT_TOKEN`     | Server       | Discord bot token for reading and posting messages                              |
 | `TEST_DATABASE_URL`     | Server tests | A separate database the tests can write to                                      |
 | `EXPO_PUBLIC_API_URL`   | App          | `http://localhost:8080` (default), set before starting Expo or building the app |
 

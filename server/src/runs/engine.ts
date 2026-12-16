@@ -36,7 +36,7 @@ const withTimeout = async <T>(
   timeoutMs: number
 ) => {
   const controller = new AbortController()
-  let timer: Timer | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort()
