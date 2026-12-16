@@ -41,14 +41,11 @@ describe("pickerGroups", () => {
 describe("typeGroups", () => {
   test("groups the REActions by service and skips services without any", () => {
     const groups = typeGroups(catalog, "reaction", labels)
-    expect(groups.map(group => group.label)).toEqual([
-      "Gmail",
-      "Google Calendar",
-      "GitHub",
-      "Discord",
-      "Weather",
-      "AREA Inbox"
-    ])
+    expect(groups.map(group => group.label)).toEqual(
+      catalog.services
+        .filter(service => service.reactions.length > 0)
+        .map(service => service.name)
+    )
     expect(groups.flatMap(group => group.options).length).toBe(
       catalog.reactions.size
     )
