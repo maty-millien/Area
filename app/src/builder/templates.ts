@@ -61,3 +61,52 @@ export const githubAlert = (
       }
     }
   })
+
+export const frostAlert = (
+  name: string,
+  place: { latitude: number | string; longitude: number | string },
+  message: string
+) =>
+  fromWorkflow({
+    name,
+    graph: {
+      trigger: {
+        id: "trigger",
+        type: "timer.daily",
+        params: { time: "07:00" }
+      },
+      steps: [{ id: "weather", type: "weather.current", params: place }],
+      condition: {
+        left: "{{ weather.temperature }}",
+        operator: "contains",
+        right: "-",
+        ifTrue: [
+          {
+            id: "notify",
+            type: "inbox.notify",
+            params: { message }
+          }
+        ],
+        ifFalse: []
+      }
+    }
+  })
+
+export const eventTask = (name: string, url: string, message: string) =>
+  fromWorkflow({
+    name,
+    graph: {
+      trigger: {
+        id: "trigger",
+        type: "ical.event_starts_soon",
+        params: { url, minutes: 30 }
+      },
+      steps: [
+        {
+          id: "task",
+          type: "inbox.create_task",
+          params: { message }
+        }
+      ]
+    }
+  })

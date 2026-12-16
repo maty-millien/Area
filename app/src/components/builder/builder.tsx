@@ -1,11 +1,12 @@
+import { useRouter } from "expo-router"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 
 import { useApi } from "../../api/server"
 import type { Catalog } from "../../builder/catalog"
 import { checkDraft } from "../../builder/check"
-import { fromServer, type Issue, issuesAt } from "../../builder/errors"
+import { fromServer, type Issue } from "../../builder/errors"
 import {
   addCondition,
   addReaction,
@@ -15,29 +16,28 @@ import {
   locate,
   moveReaction,
   removeCondition,
-  removeReaction,
-  setName
+  removeReaction
 } from "../../builder/graph"
 import { neighbourAfterRemoval, placeOf } from "../../builder/places"
+import type { Focusable } from "../../lib/listbox"
 import { type RequestError, toRequestError } from "../../lib/request-error"
 import { Alert } from "../alert"
 import { useAnnounce } from "../announcer"
-import { Button } from "../button"
-import { Field } from "../field"
-import type { Focusable } from "../select"
 import { RequestFailure } from "../status"
+import { ActionBar, NameInput, type SaveStatus } from "./action-bar"
 import { ConditionSection } from "./condition-section"
 import {
   Builder as BuilderContext,
   type BuilderActions,
-  focusKeys
+  focusKeys,
+  nodeOfKey
 } from "./context"
-import { IssueSummary } from "./issue-summary"
+import { IssueSummary, uniqueIssues } from "./issue-summary"
 import { StepList } from "./step-list"
 import { Templates } from "./templates"
 import { useBuilderText } from "./text"
 
-type Notice = "created" | "saved" | null
+const wideBar = 768
 
 // The builder edits a local draft and sends it whole on save, as the server
 // stores it: one atomic write. Problems are shown after the first save
@@ -56,17 +56,33 @@ export function Builder({
   onCreated: (id: string) => void
 }) {
   const { t } = useTranslation()
+  const router = useRouter()
+  const { width } = useWindowDimensions()
   const text = useBuilderText(catalog)
   const announce = useAnnounce()
   const api = useApi()
   const [draft, setDraftState] = useState(initial)
+  const [savedDraft, setSavedDraft] = useState(() => JSON.stringify(initial))
   const [attempted, setAttempted] = useState(false)
   const [serverIssues, setServerIssues] = useState<Issue[]>([])
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<RequestError | null>(null)
-  const [notice, setNotice] = useState<Notice>(created ? "created" : null)
+  const [notice, setNotice] = useState(created)
+  const [open, setOpen] = useState<string | null>(workflowId ? null : "trigger")
+  const [started, setStarted] = useState(false)
+  const [, rerender] = useState(0)
   const checked = useMemo(() => checkDraft(draft, catalog), [draft, catalog])
   const issues = attempted ? [...checked.issues, ...serverIssues] : serverIssues
+  const dirty = useMemo(
+    () => JSON.stringify(draft) !== savedDraft,
+    [draft, savedDraft]
+  )
+  const gallery =
+    !workflowId &&
+    !started &&
+    !draft.trigger.type &&
+    draft.steps.length === 0 &&
+    !draft.condition
 
   const elements = useRef(new Map<string, Focusable>())
   const pendingFocus = useRef<string | null>(null)
@@ -74,15 +90,31 @@ export function Builder({
     if (element) elements.current.set(key, element)
     else elements.current.delete(key)
   }
-  const focus = (key: string) => elements.current.get(key)?.focus()
 
   // Focus moves after the render that shows the change, once the element
   // it goes to exists.
+  const focusSoon = (key: string) => {
+    pendingFocus.current = key
+    const node = nodeOfKey(key)
+    if (node && !elements.current.has(key)) setOpen(node)
+  }
+  const focus = (key: string, reveal = false) => {
+    const element = elements.current.get(key)
+    if (element && !reveal) {
+      element.focus()
+      return
+    }
+    pendingFocus.current = key
+    const node = nodeOfKey(key)
+    if (node) setOpen(node)
+    rerender(count => count + 1)
+  }
+
   useEffect(() => {
     const key = pendingFocus.current
     if (!key) return
     pendingFocus.current = null
-    focus(key)
+    elements.current.get(key)?.focus()
   })
 
   const setDraft: BuilderActions["setDraft"] = (
@@ -91,11 +123,12 @@ export function Builder({
     announcement
   ) => {
     if (next === draft) return
-    if (focusKey) pendingFocus.current = focusKey
+    if (focusKey) focusSoon(focusKey)
+    if (gallery) setOpen(null)
     setDraftState(next)
     // A server answer is about the draft it was sent; any edit outdates it.
     setServerIssues([])
-    setNotice(null)
+    setNotice(false)
     if (announcement) announce(announcement)
   }
 
@@ -103,8 +136,8 @@ export function Builder({
 
   const actions: BuilderActions = {
     setDraft,
-    add: (list: ListName) => {
-      const added = addReaction(draft, { list, index: Infinity }, "")
+    add: (list: ListName, index = Infinity) => {
+      const added = addReaction(draft, { list, index }, "")
       if (!added) return
       setDraft(
         added.draft,
@@ -157,7 +190,7 @@ export function Builder({
   const save = async () => {
     setAttempted(true)
     setFailure(null)
-    setNotice(null)
+    setNotice(false)
     if (checked.issues.length > 0) {
       // The summary already shows on a second attempt, and nothing renders
       // again, so focus goes to it now.
@@ -183,7 +216,7 @@ export function Builder({
         return
       }
       if (workflowId) {
-        setNotice("saved")
+        setSavedDraft(JSON.stringify(draft))
         announce(t("builder.saved"))
       } else onCreated(response.data.id)
     } catch {
@@ -193,56 +226,112 @@ export function Builder({
     }
   }
 
-  const [nameIssue] = issuesAt(issues, null, "name")
+  const cancel = () => {
+    if (router.canGoBack()) router.back()
+    else if (workflowId)
+      router.replace({
+        pathname: "/workflows/[id]",
+        params: { id: workflowId }
+      })
+    else router.replace("/")
+  }
+
+  const problems = uniqueIssues(issues).length
+  const status: SaveStatus = saving
+    ? { kind: "saving" }
+    : problems > 0
+      ? { kind: "issues", count: problems }
+      : failure
+        ? { kind: "failed" }
+        : !workflowId
+          ? { kind: "draft" }
+          : dirty
+            ? { kind: "unsaved" }
+            : { kind: "saved" }
+
+  const wide = width >= wideBar
+  const bar = (placement: "top" | "bottom") => (
+    <ActionBar
+      placement={placement}
+      isNew={!workflowId}
+      status={status}
+      dirty={dirty}
+      saving={saving}
+      onSave={() => void save()}
+      onCancel={cancel}
+    />
+  )
 
   return (
     <BuilderContext
-      value={{ draft, catalog, text, issues, register, focus, actions }}
+      value={{
+        draft,
+        catalog,
+        text,
+        issues,
+        register,
+        focus,
+        open,
+        toggle: nodeId =>
+          setOpen(current => (current === nodeId ? null : nodeId)),
+        actions
+      }}
     >
-      <View style={styles.builder}>
-        {notice ? (
-          <Alert
-            tone="success"
-            title={t(
-              notice === "created" ? "builder.created" : "builder.saved"
+      <View style={styles.page}>
+        {wide ? bar("top") : null}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.content}>
+            {wide ? null : <NameInput large isNew={!workflowId} />}
+            {notice ? (
+              <Alert tone="success" title={t("builder.created")}>
+                {t("builder.createdBody")}
+              </Alert>
+            ) : null}
+            <IssueSummary issues={issues} />
+            {failure ? (
+              <RequestFailure error={failure} onRetry={() => void save()} />
+            ) : null}
+            {gallery ? (
+              <Templates
+                onBlank={() => {
+                  setStarted(true)
+                  setOpen("trigger")
+                  pendingFocus.current = focusKeys.type("trigger")
+                }}
+              />
+            ) : (
+              <View style={styles.flow}>
+                <View style={styles.chain}>
+                  <StepList list="steps" />
+                </View>
+                <ConditionSection />
+              </View>
             )}
-          >
-            {notice === "created" ? t("builder.createdBody") : undefined}
-          </Alert>
-        ) : null}
-        <IssueSummary issues={issues} />
-        {!workflowId &&
-        !draft.name &&
-        !draft.trigger.type &&
-        !draft.steps.length &&
-        !draft.condition ? (
-          <Templates />
-        ) : null}
-        <Field
-          ref={register(focusKeys.name)}
-          label={t("builder.name")}
-          value={draft.name}
-          error={nameIssue ? text.issueMessage(nameIssue) : undefined}
-          onChangeText={name => setDraft(setName(draft, name))}
-        />
-        <StepList list="steps" />
-        <ConditionSection />
-        {failure ? (
-          <RequestFailure error={failure} onRetry={() => void save()} />
-        ) : null}
-        <View style={styles.start}>
-          <Button
-            label={t("builder.save")}
-            busy={saving}
-            onPress={() => void save()}
-          />
-        </View>
+          </View>
+        </ScrollView>
+        {wide ? null : bar("bottom")}
       </View>
     </BuilderContext>
   )
 }
 
 const styles = StyleSheet.create({
-  builder: { gap: 18 },
-  start: { alignItems: "flex-start" }
+  page: { flex: 1 },
+  scroll: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  content: {
+    width: "100%",
+    maxWidth: 1156,
+    alignSelf: "center",
+    padding: 18,
+    paddingTop: 24,
+    paddingBottom: 64,
+    gap: 18
+  },
+  flow: { width: "100%" },
+  chain: { width: "100%", maxWidth: 720, alignSelf: "center" }
 })

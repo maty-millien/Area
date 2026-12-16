@@ -250,7 +250,8 @@ describe("contract", () => {
     ["GET", "/api/runs/:run", undefined, [200]],
     ["GET", "/api/runs/unknown", undefined, [404]],
     ["GET", "/api/inbox", undefined, [200]],
-    ["DELETE", "/api/inbox/:item", undefined, [204]]
+    ["DELETE", "/api/inbox/:item", undefined, [204]],
+    ["DELETE", "/api/inbox", undefined, [204]]
   ] as const)("%s %s answers %#", async (method, path, body, expected) => {
     const url = path
       .replace(":id", id)

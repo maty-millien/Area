@@ -3,8 +3,8 @@ import { hasReference } from "./references"
 // Turns a node type's parameters, a JSON Schema object from about.json, into
 // the fields of its form, and the text typed in a field into the value the
 // schema expects. Only the keywords the catalog uses are read: type,
-// required, minimum, maximum, pattern and format. Anything else is left to
-// the server, which validates the whole workflow on save.
+// required, minimum, maximum, maxLength, pattern and format. Anything else is
+// left to the server, which validates the whole workflow on save.
 
 export type FieldKind = "text" | "integer" | "number" | "boolean"
 
@@ -18,6 +18,7 @@ export type FieldSpec = {
   pattern: string | null
   minimum: number | null
   maximum: number | null
+  maxLength: number | null
 }
 
 export type FieldProblem =
@@ -61,7 +62,8 @@ export const fieldsOf = (schema: unknown): FieldSpec[] => {
       format: stringOr(spec.format),
       pattern: stringOr(spec.pattern),
       minimum: numberOr(spec.minimum),
-      maximum: numberOr(spec.maximum)
+      maximum: numberOr(spec.maximum),
+      maxLength: numberOr(spec.maxLength)
     }
   })
 }

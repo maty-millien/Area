@@ -2,7 +2,12 @@ import { expect, test } from "bun:test"
 
 import { validateGraph } from "../../../server/src/workflows/validate"
 import { checkDraft } from "../../src/builder/check"
-import { githubAlert, timerReminder } from "../../src/builder/templates"
+import {
+  eventTask,
+  frostAlert,
+  githubAlert,
+  timerReminder
+} from "../../src/builder/templates"
 import { catalog, registry } from "./fixture"
 
 const channel = "1234567890123456789"
@@ -33,4 +38,37 @@ test("a repository URL or a channel name cannot be saved as a destination", () =
   )
   expect(issues.map(issue => issue.field)).toContain("repository")
   expect(issues.map(issue => issue.field)).toContain("channelId")
+})
+
+test("the templates without an account pass the builder and the server checks", () => {
+  const frost = checkDraft(
+    frostAlert(
+      "Frost",
+      { latitude: 48.85, longitude: 2.35 },
+      "Frost: {{ weather.temperature }} °C"
+    ),
+    catalog
+  )
+  const task = checkDraft(
+    eventTask(
+      "Prepare",
+      "https://example.com/planning.ics",
+      "Prepare {{ trigger.title }}"
+    ),
+    catalog
+  )
+  for (const draft of [frost, task]) {
+    expect(draft.issues).toEqual([])
+    expect(validateGraph(draft.graph, registry)).toEqual([])
+  }
+  expect(frost.graph.steps[0]?.params).toEqual({
+    latitude: 48.85,
+    longitude: 2.35
+  })
+  expect(task.graph.trigger.params.minutes).toBe(30)
+})
+
+test("a feed address that isn't a URL is reported before saving", () => {
+  const { issues } = checkDraft(eventTask("Prepare", "planning", "Go"), catalog)
+  expect(issues.map(issue => issue.field)).toEqual(["url"])
 })

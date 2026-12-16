@@ -6,15 +6,14 @@
     "app"
   ],
   "scripts": {
-    "dev": "bash scripts/dev.sh",
-    "demo": "bun server/scripts/demo.ts",
-    "test": "cd server && bun test --preload ./tests/setup.ts && cd ../app && bun test",
+    "dev": "bun scripts/dev.ts",
+    "test": "bun scripts/test.ts",
     "db": "cd server && bun x drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case",
     "ci": "oxfmt && oxlint --fix && bun check --no-script -p server && bun check --no-script -p app && bun run test"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009"
   }
 }

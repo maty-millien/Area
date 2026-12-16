@@ -3,7 +3,7 @@ import { expect, it } from "bun:test"
 import { eq } from "drizzle-orm"
 
 import { db } from "../src/db/client"
-import { workflows } from "../src/db/schema"
+import { inbox, user, workflows } from "../src/db/schema"
 import { runWorkflow } from "../src/runs/engine"
 import { api, ok, request, signIn, workflowInput } from "./request"
 
@@ -59,5 +59,36 @@ it("delivers a task and its receipt only to the workflow owner", async () => {
     expect(ok(await api.inbox.get())).toEqual([])
   } finally {
     await api.workflows({ id: workflow.id }).delete()
+  }
+})
+
+it("dismisses every notification but keeps tasks", async () => {
+  const other = await signIn("inbox-bulk-other@example.com")
+  const [owner] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, "test@example.com"))
+  const [stranger] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, "inbox-bulk-other@example.com"))
+  if (!owner || !stranger) throw new Error("Missing users")
+  await db.insert(inbox).values([
+    { userId: owner.id, message: "Read me", task: false },
+    { userId: owner.id, message: "Do me", task: true },
+    { userId: stranger.id, message: "Not yours", task: false }
+  ])
+  try {
+    const response = await request("DELETE", "/api/inbox")
+    expect(response.status).toBe(204)
+    expect(
+      ok(await api.inbox.get()).map(({ message, task }) => ({ message, task }))
+    ).toEqual([{ message: "Do me", task: true }])
+    expect(
+      await (await request("GET", "/api/inbox", undefined, other)).json()
+    ).toMatchObject([{ message: "Not yours" }])
+  } finally {
+    await db.delete(inbox).where(eq(inbox.userId, owner.id))
+    await db.delete(inbox).where(eq(inbox.userId, stranger.id))
   }
 })

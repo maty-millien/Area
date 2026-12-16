@@ -11,71 +11,27 @@ import {
   type NativeStackHeaderProps,
   SplashScreen,
   Stack,
-  ThemeProvider,
-  useRouter
+  ThemeProvider
 } from "expo-router"
 import Head from "expo-router/head"
-import { getHeaderTitle, Header } from "expo-router/react-navigation"
 import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { Platform, useColorScheme, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import SettingsIcon from "rn-remixicon/settings-3-line"
+import { Platform, StyleSheet, useColorScheme, View } from "react-native"
 
 import { canChangeServer } from "../api/client"
 import { ServerProvider, useServer } from "../api/server"
 import { useSession } from "../api/session"
-import { Button } from "../components/button"
-import { Logo } from "../components/logo"
+import { NavBar } from "../components/nav-bar"
+import { InboxCountProvider } from "../components/nav-inbox"
+import { useNarrow } from "../components/nav-sections"
+import { NavTabs } from "../components/nav-tabs"
 import { restoreLanguage } from "../i18n"
-import { font, useColors } from "../lib/theme"
+import { useColors } from "../lib/theme"
 
 void SplashScreen.preventAutoHideAsync()
 
 export const unstable_settings = { anchor: "index" }
 
-function SettingsButton() {
-  const { t } = useTranslation()
-  const router = useRouter()
-
-  return (
-    <Button
-      variant="secondary"
-      label={t("settings.title")}
-      icon={SettingsIcon}
-      onPress={() => router.navigate("/settings")}
-    />
-  )
-}
-
-const renderLogo = () => <Logo />
-const renderSettings = () => <SettingsButton />
-const renderNavbar = (props: NativeStackHeaderProps) => <Navbar {...props} />
-
-function Navbar({ back, options, route }: NativeStackHeaderProps) {
-  const colors = useColors()
-  const { top } = useSafeAreaInsets()
-  const home = route.name === "index"
-  const branded = home || route.name === "sign-in" || route.name === "sign-up"
-
-  return (
-    <View role="banner">
-      <Header
-        title={getHeaderTitle(options, route.name)}
-        back={branded ? undefined : back}
-        headerTitle={branded ? renderLogo : undefined}
-        headerTitleAlign={branded ? "left" : undefined}
-        headerTitleStyle={{ fontFamily: font.bold, color: colors.text }}
-        headerTintColor={colors.secondary}
-        headerStyle={{ height: 60 + top, backgroundColor: colors.surface }}
-        headerStatusBarHeight={top}
-        headerShadowVisible={false}
-        headerRightContainerStyle={{ paddingEnd: 18 }}
-        headerRight={home ? renderSettings : undefined}
-      />
-    </View>
-  )
-}
+const renderNavbar = (props: NativeStackHeaderProps) => <NavBar {...props} />
 
 function Navigation() {
   const colors = useColors()
@@ -90,6 +46,7 @@ function Navigation() {
   const server = useServer()
   const { data: session, isPending } = useSession()
   const [sessionLoaded, setSessionLoaded] = useState(false)
+  const narrow = useNarrow()
   if (!sessionLoaded && !isPending) setSessionLoaded(true)
   const ready = fontsLoaded && languageRestored && server.ready && sessionLoaded
 
@@ -109,33 +66,38 @@ function Navigation() {
         colors: { ...baseTheme.colors, background: colors.page }
       }}
     >
-      <Stack
-        screenOptions={{
-          header: renderNavbar,
-          contentStyle: { backgroundColor: colors.page }
-        }}
-      >
-        <Stack.Protected guard={!!session} redirectTo="/sign-in">
-          <Stack.Screen name="index" />
-          <Stack.Screen name="inbox" />
-          <Stack.Screen name="workflows/[id]/index" />
-          <Stack.Screen name="runs/[id]" />
-          <Stack.Screen name="settings" />
-          {/* The builder is web only, as the subject asks: on mobile these
+      <InboxCountProvider signedIn={!!session}>
+        <View style={styles.app}>
+          <Stack
+            screenOptions={{
+              header: renderNavbar,
+              contentStyle: { backgroundColor: colors.page }
+            }}
+          >
+            <Stack.Protected guard={!!session} redirectTo="sign-in">
+              <Stack.Screen name="index" />
+              <Stack.Screen name="inbox" />
+              <Stack.Screen name="workflows/[id]/index" />
+              <Stack.Screen name="runs/[id]" />
+              <Stack.Screen name="settings" />
+              {/* The builder is web only, as the subject asks: on mobile these
               routes don't exist and a link to them lands on the list. */}
-          <Stack.Protected guard={Platform.OS === "web"} redirectTo="/">
-            <Stack.Screen name="workflows/new" />
-            <Stack.Screen name="workflows/[id]/edit" />
-          </Stack.Protected>
-        </Stack.Protected>
-        <Stack.Protected guard={!session} redirectTo="/">
-          <Stack.Screen name="sign-in" />
-          <Stack.Screen name="sign-up" />
-        </Stack.Protected>
-        <Stack.Protected guard={canChangeServer}>
-          <Stack.Screen name="server" />
-        </Stack.Protected>
-      </Stack>
+              <Stack.Protected guard={Platform.OS === "web"} redirectTo="index">
+                <Stack.Screen name="workflows/new" />
+                <Stack.Screen name="workflows/[id]/edit" />
+              </Stack.Protected>
+            </Stack.Protected>
+            <Stack.Protected guard={!session} redirectTo="index">
+              <Stack.Screen name="sign-in" />
+              <Stack.Screen name="sign-up" />
+            </Stack.Protected>
+            <Stack.Protected guard={canChangeServer}>
+              <Stack.Screen name="server" />
+            </Stack.Protected>
+          </Stack>
+          {session && narrow ? <NavTabs /> : null}
+        </View>
+      </InboxCountProvider>
     </ThemeProvider>
   )
 }
@@ -161,3 +123,7 @@ export default function Layout() {
     </>
   )
 }
+
+const styles = StyleSheet.create({
+  app: { flex: 1 }
+})

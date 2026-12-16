@@ -27,6 +27,9 @@ const resetBaseline = (id: string) =>
     .set({ baselinePending: false })
     .where(eq(workflows.id, id))
 
+const shown = (run: { startedAt: string } | null | undefined) =>
+  run ? new Date(run.startedAt).getTime() : null
+
 afterEach(() =>
   Promise.all(
     created.splice(0).map(id => request("DELETE", `/api/workflows/${id}`))
@@ -190,6 +193,31 @@ describe("running a workflow", () => {
     const listed = ok(await api.workflows({ id }).runs.get())
     expect(listed.map(run => run.id)).toEqual([second.id, first.id])
     expect(listed[0]?.failure?.message).toBe("Connect Discord first")
+  })
+
+  it("shows the newest run on each workflow", async () => {
+    const { id, lastRun } = await create()
+    const { id: idle } = await create()
+    expect(lastRun).toBeNull()
+    const workflow = await row(id)
+    await runWorkflow(workflow, { time: "09:00" })
+    await db.insert(runs).values({
+      workflowId: id,
+      status: "succeeded",
+      startedAt: new Date("2020-01-01T00:00:00Z"),
+      finishedAt: new Date("2020-01-01T00:00:01Z")
+    })
+    const newest = await runWorkflow(workflow, {})
+    const [stored] = await db.select().from(runs).where(eq(runs.id, newest.id))
+    const listed = ok(await api.workflows.get())
+    expect(listed.find(item => item.id === id)?.lastRun?.status).toBe("failed")
+    expect(shown(listed.find(item => item.id === id)?.lastRun)).toBe(
+      stored?.startedAt.getTime() ?? 0
+    )
+    expect(listed.find(item => item.id === idle)?.lastRun).toBeNull()
+    expect(shown(ok(await api.workflows({ id }).get()).lastRun)).toBe(
+      stored?.startedAt.getTime() ?? 0
+    )
   })
 
   it("fails runs left running by a stopped server", async () => {

@@ -41,6 +41,24 @@ export const inboxRoutes = new Elysia({ prefix: "/inbox" })
     }
   )
   .delete(
+    "",
+    async ({ user, status }) => {
+      await db
+        .delete(inbox)
+        .where(and(eq(inbox.userId, user.id), eq(inbox.task, false)))
+      return status(204, undefined)
+    },
+    {
+      signedIn: true,
+      response: { 204: t.Void(), 401: ErrorBody },
+      detail: {
+        tags: ["Inbox"],
+        summary: "Dismiss every notification",
+        description: "Tasks stay in the inbox until they are completed."
+      }
+    }
+  )
+  .delete(
     "/:id",
     async ({ user, params, status }) => {
       if (isUuid(params.id))

@@ -19,7 +19,7 @@ function IssueLink({ issue, first }: { issue: Issue; first: boolean }) {
   const { t } = useTranslation()
   const { draft, text, register, focus } = useBuilder()
   const { focused, ...focusEvents } = useKeyboardFocus()
-  const follow = () => focus(targetOf(issue))
+  const follow = () => focus(targetOf(issue), true)
   return (
     <Pressable
       ref={first ? register(focusKeys.summary) : undefined}
@@ -52,21 +52,23 @@ function IssueLink({ issue, first }: { issue: Issue; first: boolean }) {
   )
 }
 
+// The same broken reference twice in a field is one thing to fix.
+export const uniqueIssues = (issues: readonly Issue[]) => [
+  ...new Map(
+    issues.map(issue => [
+      `${issue.nodeId}/${issue.field}/${issue.code}/${JSON.stringify(issue.values)}`,
+      issue
+    ])
+  )
+]
+
 // After a refused save, the list of what to fix, each line moving focus to
 // its field: the error summary pattern, so a keyboard or screen reader user
 // doesn't have to hunt for red fields.
 export function IssueSummary({ issues }: { issues: readonly Issue[] }) {
   const colors = useColors()
   const { t } = useTranslation()
-  // The same broken reference twice in a field is one thing to fix.
-  const unique = [
-    ...new Map(
-      issues.map(issue => [
-        `${issue.nodeId}/${issue.field}/${issue.code}/${JSON.stringify(issue.values)}`,
-        issue
-      ])
-    )
-  ]
+  const unique = uniqueIssues(issues)
   if (unique.length === 0) return null
   return (
     <View

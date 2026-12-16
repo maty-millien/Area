@@ -1,104 +1,201 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { FlatList, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
+import TasksIcon from "rn-remixicon/checkbox-circle-line"
+import InboxIcon from "rn-remixicon/inbox-2-line"
+import BellIcon from "rn-remixicon/notification-off-line"
+import RefreshIcon from "rn-remixicon/refresh-line"
 
 import type { Api } from "../api/client"
 import { useApi } from "../api/server"
 import { useRequest } from "../api/use-request"
 import { Button } from "../components/button"
-import { Heading } from "../components/heading"
+import { Divider } from "../components/divider"
+import { EmptyState } from "../components/empty-state"
+import { dayName, groupByDay } from "../components/inbox-days"
+import { type InboxEntry, InboxItem } from "../components/inbox-item"
+import { PageHeader } from "../components/page-header"
 import { Screen } from "../components/screen"
+import { Segmented } from "../components/segmented"
 import { Loading, RequestFailure } from "../components/status"
-import { formatDateTime } from "../lib/format"
-import { type RequestError, toRequestError } from "../lib/request-error"
+import {
+  type EdenError,
+  type RequestError,
+  toRequestError
+} from "../lib/request-error"
 import { ui, useColors } from "../lib/theme"
 
+type Filter = "tasks" | "notifications" | "all"
+
 const load = (client: Api) => client.api.inbox.get()
+
+const newestFirst = (a: InboxEntry, b: InboxEntry) =>
+  b.createdAt.localeCompare(a.createdAt)
+
+const empties = {
+  tasks: TasksIcon,
+  notifications: BellIcon,
+  all: InboxIcon
+}
 
 export default function Inbox() {
   const { t, i18n } = useTranslation()
   const colors = useColors()
   const api = useApi()
   const items = useRequest(load)
-  const [pending, setPending] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>("all")
   const [failure, setFailure] = useState<RequestError | null>(null)
-  const dismiss = async (id: string) => {
-    setPending(id)
+
+  const restore = (removed: InboxEntry[]) =>
+    items.setData(list =>
+      [...list, ...removed.filter(item => !list.includes(item))].toSorted(
+        newestFirst
+      )
+    )
+
+  const settle = async (
+    removed: InboxEntry[],
+    request: () => Promise<{ error: EdenError | null }>
+  ) => {
     setFailure(null)
+    items.setData(list => list.filter(item => !removed.includes(item)))
     try {
-      const { error } = await api.api.inbox({ id }).delete()
-      if (error) setFailure(toRequestError(error))
-      else items.setData(list => list.filter(item => item.id !== id))
+      const { error } = await request()
+      if (error) {
+        setFailure(toRequestError(error))
+        restore(removed)
+      }
     } catch {
       setFailure({ kind: "unreachable" })
-    } finally {
-      setPending(null)
+      restore(removed)
     }
   }
+
+  const remove = (item: InboxEntry) =>
+    void settle([item], () => api.api.inbox({ id: item.id }).delete())
+
+  const list = items.data ?? []
+  const tasks = list.filter(item => item.task)
+  const notifications = list.filter(item => !item.task)
+
+  const dismissAll = () =>
+    void settle(notifications, () => api.api.inbox.delete())
+
   const refresh = () => {
     setFailure(null)
     items.refetch()
   }
+
+  const shown =
+    filter === "tasks"
+      ? tasks
+      : filter === "notifications"
+        ? notifications
+        : list
+  const days = groupByDay(shown)
+  const words = { today: t("inbox.today"), yesterday: t("inbox.yesterday") }
   const error = failure ?? items.error
   const title = t("inbox.title")
+
   return (
-    <Screen title={title}>
-      <View style={styles.heading}>
-        <Heading>{title}</Heading>
-        <Button
-          label={t("common.refresh")}
-          variant="secondary"
-          onPress={refresh}
-          busy={items.loading}
+    <Screen
+      title={title}
+      scroll
+      refresh={{
+        refreshing: items.loading && items.data !== null,
+        onRefresh: refresh
+      }}
+    >
+      <PageHeader
+        title={title}
+        subtitle={
+          items.data
+            ? list.length === 0
+              ? t("inbox.allClear")
+              : t("inbox.summary", {
+                  tasks: t("inbox.tasksCount", { count: tasks.length }),
+                  notifications: t("inbox.notificationsCount", {
+                    count: notifications.length
+                  })
+                })
+            : undefined
+        }
+        actions={
+          <Button
+            variant="ghost"
+            icon={RefreshIcon}
+            label={t("common.refresh")}
+            busy={items.loading}
+            onPress={refresh}
+          />
+        }
+      />
+      <View style={styles.toolbar}>
+        <Segmented
+          label={t("inbox.filter")}
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "tasks", label: t("inbox.filters.tasks") },
+            { value: "notifications", label: t("inbox.filters.notifications") },
+            { value: "all", label: t("inbox.filters.all") }
+          ]}
         />
+        {filter !== "tasks" && notifications.length > 1 ? (
+          <Button
+            variant="ghost"
+            label={t("inbox.dismissAll")}
+            accessibleLabel={t("inbox.dismissAllNamed", {
+              count: notifications.length
+            })}
+            onPress={dismissAll}
+          />
+        ) : null}
       </View>
       {error ? <RequestFailure error={error} onRetry={refresh} /> : null}
       {items.loading && !items.data ? <Loading /> : null}
-      {items.data ? (
-        <FlatList
-          data={items.data}
-          keyExtractor={item => item.id}
-          refreshing={items.loading}
-          onRefresh={refresh}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <Text style={[ui.body, { color: colors.muted }]}>
-              {t("inbox.empty")}
-            </Text>
-          }
-          renderItem={({ item }) => (
-            <View style={[styles.card, { backgroundColor: colors.surface }]}>
-              <Text style={[ui.body, { color: colors.text }]}>
-                {item.message}
-              </Text>
-              <View style={styles.heading}>
-                <Text style={[ui.label, { color: colors.muted }]}>
-                  {formatDateTime(item.createdAt, i18n.language)}
-                </Text>
-                <Button
-                  variant={item.task ? "primary" : "secondary"}
-                  label={item.task ? t("inbox.done") : t("inbox.dismiss")}
-                  onPress={() => void dismiss(item.id)}
-                  disabled={pending !== null}
-                  busy={pending === item.id}
-                />
-              </View>
-            </View>
-          )}
+      {items.data && shown.length === 0 ? (
+        <EmptyState
+          icon={empties[filter]}
+          title={t(`inbox.empty.${filter}.title`)}
+          body={t(`inbox.empty.${filter}.body`)}
         />
       ) : null}
+      {days.map(day => (
+        <View key={day.key} style={styles.day}>
+          <Text
+            role="heading"
+            aria-level={2}
+            style={[ui.hint, styles.dayName, { color: colors.muted }]}
+          >
+            {dayName(day.date, i18n.language, words)}
+          </Text>
+          <View
+            role="list"
+            style={[styles.card, { backgroundColor: colors.surface }]}
+          >
+            {day.items.map((item, index) => (
+              <View key={item.id}>
+                {index > 0 ? <Divider /> : null}
+                <InboxItem item={item} onRemove={() => remove(item)} />
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  heading: {
+  toolbar: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12
   },
-  list: { gap: 12 },
-  card: { padding: 18, gap: 10, borderRadius: 18 }
+  day: { gap: 8, marginTop: 6 },
+  dayName: { textTransform: "uppercase", letterSpacing: 0.6, paddingLeft: 4 },
+  card: { borderRadius: 18, paddingHorizontal: 10, paddingVertical: 4 }
 })

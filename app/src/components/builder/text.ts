@@ -4,14 +4,17 @@ import {
   type Catalog,
   catalogLabels,
   findType,
+  humanize,
   type NodeKind,
   type Translate
 } from "../../builder/catalog"
 import type { Issue } from "../../builder/errors"
-import type { Draft } from "../../builder/graph"
+import type { Draft, Params } from "../../builder/graph"
 import { pickerGroups } from "../../builder/picker"
 import { type NodePlace, placeOf } from "../../builder/places"
+import { fieldsOf } from "../../builder/schema-form"
 import type { ScopeEntry } from "../../builder/scope"
+import { readableText, summaryItems } from "../../builder/summary"
 
 // The builder's words: catalog labels with their translation, step names that
 // follow the list, and issue messages. Catalog texts are looked up in the
@@ -67,6 +70,55 @@ export const useBuilderText = (catalog: Catalog) => {
     return entry ? labels.param(entry.type, field) : field
   }
 
+  const nodeService = (draft: Draft, nodeId: string) =>
+    nodeTypeOf(draft, nodeId)?.service.id ?? ""
+
+  const keyLabel = (draft: Draft, nodeId: string, key: string) => {
+    const entry = nodeTypeOf(draft, nodeId)
+    return entry ? labels.key(entry.type, key) : humanize(key)
+  }
+
+  const referenceName = (draft: Draft, nodeId: string, key: string) =>
+    placeOf(draft, nodeId)
+      ? t("builder.referenceName", {
+          step: nodeName(draft, nodeId),
+          key: keyLabel(draft, nodeId, key)
+        })
+      : null
+
+  const describeIn = (draft: Draft) => (nodeId: string, key: string) =>
+    placeOf(draft, nodeId)
+      ? t("builder.inlineReference", {
+          step: nodeName(draft, nodeId),
+          key: keyLabel(draft, nodeId, key)
+        })
+      : humanize(key)
+
+  const readable = (draft: Draft, value: string) =>
+    readableText(value, describeIn(draft))
+
+  const summary = (
+    draft: Draft,
+    kind: NodeKind,
+    type: string,
+    params: Params
+  ) => {
+    const entry = findType(catalog, kind, type)
+    const fields = entry ? fieldsOf(entry.type.parameters) : []
+    if (!entry || fields.length === 0) return null
+    const items = summaryItems(fields, params, describeIn(draft))
+    return items.length === 0
+      ? t("builder.notSetUp")
+      : items
+          .map(item =>
+            t("builder.summaryItem", {
+              label: labels.param(entry.type, item.field),
+              value: item.value
+            })
+          )
+          .join(" · ")
+  }
+
   const issueMessage = (issue: Issue) =>
     t(`builder.issues.${issue.code}`, issue.values)
 
@@ -96,7 +148,12 @@ export const useBuilderText = (catalog: Catalog) => {
     fieldLabel,
     issueMessage,
     issuePlace,
-    scopeGroups
+    scopeGroups,
+    nodeService,
+    keyLabel,
+    referenceName,
+    readable,
+    summary
   }
 }
 

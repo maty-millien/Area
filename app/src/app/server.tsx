@@ -7,6 +7,7 @@ import { createClients } from "../api/client"
 import { useServer } from "../api/server"
 import { Button } from "../components/button"
 import { Field } from "../components/field"
+import { PageHeader } from "../components/page-header"
 import { Screen } from "../components/screen"
 import { RequestFailure } from "../components/status"
 import { type RequestError, toRequestError } from "../lib/request-error"
@@ -40,7 +41,8 @@ export default function Server() {
   }
 
   return (
-    <Screen title={t("server.title")}>
+    <Screen title={t("server.title")} scroll>
+      <PageHeader title={t("server.title")} subtitle={t("server.intro")} />
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Field
           label={t("server.label")}
@@ -57,19 +59,25 @@ export default function Server() {
         <Text style={[ui.body, { color: colors.muted }]}>
           {t("server.hint")}
         </Text>
+        <Text style={[ui.hint, { color: colors.muted }]}>
+          {t("server.current", { address: server.address })}
+        </Text>
         {failure ? (
           <RequestFailure error={failure} onRetry={() => void save()} />
         ) : null}
-        <Button
-          label={t("server.save")}
-          busy={testing}
-          onPress={() => void save()}
-        />
+        <View style={styles.actions}>
+          <Button
+            label={t("server.save")}
+            busy={testing}
+            onPress={() => void save()}
+          />
+        </View>
       </View>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 18, padding: 18, gap: 14 }
+  card: { borderRadius: 18, padding: 20, gap: 14, maxWidth: 560 },
+  actions: { alignItems: "flex-start" }
 })

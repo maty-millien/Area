@@ -15,12 +15,9 @@ describe("pickerGroups", () => {
     const groups = pickerGroups(scope, catalog, labels, title)
     expect(groups.map(group => group.label)).toEqual(["trigger", "node_1"])
     expect(groups[1]?.options).toEqual([
-      {
-        value: "{{ node_1.message_id }}",
-        label: "Message id",
-        detail: "{{ node_1.message_id }}"
-      }
+      { value: "{{ node_1.message_id }}", label: "Message id" }
     ])
+    expect(groups.map(group => group.icon)).toEqual(["github", "discord"])
     expect(groups[0]?.options.map(option => option.value)).toEqual([
       "{{ trigger.branch }}",
       "{{ trigger.commit }}",
