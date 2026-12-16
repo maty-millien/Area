@@ -37,5 +37,9 @@ until docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; do
 done
 
 (cd server && exec bun --watch src/index.ts) &
+(
+  until curl -fs http://localhost:8080/about.json >/dev/null 2>&1; do sleep 1; done
+  bun scripts/seed.ts || echo "The demo account couldn't be created" >&2
+) &
 (cd app && exec node_modules/.bin/expo start) <&0 &
 wait $!

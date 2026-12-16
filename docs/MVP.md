@@ -20,14 +20,14 @@ A GitHub workflow run fails, a condition checks the branch is `main`, then AREA 
 
 ### What we show instead
 
-`bun run demo` starts the Docker Compose stack, creates a local account and two **disabled** workflows, and serves the web client on `http://localhost:18081`. Each workflow is enabled by hand during the demo, then disabled again.
+`bun run dev` starts PostgreSQL, the API and the web client, then creates a local account and two **disabled** workflows ([README](README.md#setup)). Each workflow is enabled by hand during the demo, then disabled again.
 
-| Workflow           | Trigger               | Then                                                  | Condition                               | If true                                                          | If false                                    |
-| ------------------ | --------------------- | ----------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| 1. Task and notice | Timer, every 1 minute |                                                       | `{{ trigger.time }} contains T`         | `inbox.create_task`, then `inbox.notify` quoting `{{ task.id }}` | `inbox.notify` with the unexpected time     |
-| 2. Freezing alert  | Timer, every 1 minute | `weather.current` for Montpellier, as node `forecast` | `{{ forecast.temperature }} contains -` | `inbox.notify`: freezing                                         | `inbox.notify` with the current temperature |
+| Workflow           | Trigger               | Then                                                                           | Condition                               | If true                                                             | If false                                    |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| 1. Task and notice | Timer, every 1 minute | `timer.local_time` in Europe/Paris, as node `local`                            | `{{ local.weekday }} contains day`      | `inbox.create_task`, then `inbox.notify` quoting `{{ local.time }}` | `inbox.notify` with the unexpected day      |
+| 2. Freezing alert  | Timer, every 1 minute | `timer.local_time`, then `weather.current` for Montpellier, as node `forecast` | `{{ forecast.temperature }} contains -` | `inbox.notify`: freezing                                            | `inbox.notify` with the current temperature |
 
-- Workflow 1 is the subject's minimum: a trigger, one condition, two reactions, and data passed from one reaction to the next (`{{ task.id }}`). Its condition is always true, since an ISO time always contains `T`. It shows the mechanism, not a real decision.
+- Workflow 1 is the subject's minimum: a trigger, one condition, two reactions, and data passed from one step to the next (`{{ local.time }}`). Its condition is always true, since every English weekday ends in `day`. It shows the mechanism, not a real decision.
 - Workflow 2 is the real decision: a negative temperature contains `-`, so the branch taken depends on live Open-Meteo data. Open-Meteo needs no account or key.
 - Both need no OAuth connection, so the demo doesn't depend on a provider app being configured.
 
@@ -149,7 +149,7 @@ On December 16 at 11:23 CET, the local Docker stack recorded the task and receip
 
 | MVP expectation                                      | Status                   | Evidence                                                                                                                                               |
 | ---------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reproducibly deployable product                      | Done locally             | `bun run demo` or `docker compose up` after configuring `.env` ([README](README.md)).                                                                  |
+| Reproducibly deployable product                      | Done locally             | `docker compose up` after configuring `.env` ([README](README.md)).                                                                                    |
 | Workflow end to end: trigger, 2 reactions, condition | Done locally             | Workflows 1 and 2 above, run live during the demo                                                                                                      |
 | First technical documentation of the core            | Done                     | This file, [CONNECTORS.md](CONNECTORS.md), [ADR 0001 to 0003](adr/), [README](README.md)                                                               |
 | Updated plan and analysis of changes                 | Done                     | Sections above                                                                                                                                         |

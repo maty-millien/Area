@@ -15,7 +15,7 @@ See [define.ts](../server/src/services/define.ts) and [the registry](../server/s
 
 ## Live exercise: add an uppercase step
 
-1. Start `bun run demo`. Check that `inbox.uppercase` is absent from `http://localhost:18081/about.json`.
+1. Start `bun run dev` and sign in on `http://localhost:8081` as `demo@area.example` / `area-demo-2026`. Check that `inbox.uppercase` is absent from `http://localhost:8080/about.json`.
 2. Create `server/src/services/uppercase.ts`:
 
 ```ts
@@ -34,7 +34,7 @@ export const uppercase = reaction({
 ```
 
 3. In `server/src/services/inbox.ts`, import `{ uppercase }` from `"./uppercase"` and append `uppercase` to `reactions`. No engine or client change is needed.
-4. Stop the demo with Ctrl+C and run `bun run demo` again. The database and login persist. Check `curl -fsS http://localhost:18081/about.json | jq '.server.services[].reactions[] | select(.id == "inbox.uppercase")'`. Expect one result with `publishes: ["result"]`.
+4. Save the file: the API reloads on its own. Check `curl -fsS http://localhost:8080/about.json | jq '.server.services[].reactions[] | select(.id == "inbox.uppercase")'`. Expect one result with `publishes: ["result"]`.
 5. Reload the web app. Create a workflow with Timer every minute, Uppercase text (`pause`), then Send a notification. In Message use the value picker to insert the previous step's `result`. Save and enable. Close the tab, wait for the next minute after the first poll, and reopen Inbox. Expect `PAUSE`. Disable the workflow.
 6. With `TEST_DATABASE_URL` pointed at a dedicated test database, run `bun run ci`. Keep the node and its registration in a separate commit. Use `git show --stat` to show the engine did not change.
 

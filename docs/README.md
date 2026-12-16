@@ -2,10 +2,6 @@
 
 An automation platform in the spirit of IFTTT and Zapier, built for Epitech by Amayyas, Maty, Nawfal and Sefkan. A workflow starts from an Action detected in a service (a failed GitHub run, a new mail, an event in the Epitech planning), runs REActions in other services, and can branch once on a condition. Workflows are built on the web and monitored from Android.
 
-## MVP demo
-
-With Docker and Bun running, use `bun install --frozen-lockfile` and `bun run demo`. This builds the web client and server, starts a separate PostgreSQL volume, follows the local verification link and prints the demo login for http://localhost:18081. The password stays in `.env.demo`. The command then stays in the foreground and streams the server and web logs, like `bun run dev`. Press Ctrl+C to stop the whole stack. The data is kept for the next run. The two examples start disabled. Turn them on, close the tab and reopen it after 90 seconds to see the runs and inbox. Turn them off afterwards.
-
 See the [defense script](DEFENSE.md), [updated plan](MVP.md), [connector setup](CONNECTORS.md) and [how to add a node](HOWTOCONTRIBUTE.md).
 
 ## Repository
@@ -27,6 +23,8 @@ bun run dev
 ```
 
 `bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY` and the OAuth clients from `.env` and generates each secret that is empty, which signs you out and drops your service connections at each start.
+
+Once the API answers, `scripts/seed.ts` creates the confirmed account `demo@area.example` with the password `area-demo-2026`, and two disabled example workflows: a break reminder and a Montpellier weather report. Neither needs a connected service. Each start brings them back to the current examples, and leaves your other workflows alone. To see them run, turn one on, close the tab and reopen it after about 90 seconds: the first check only records the current minute, and the run starts at the next one. Turn it off afterwards.
 
 | Variable                | Used by      | Example                                                                         |
 | ----------------------- | ------------ | ------------------------------------------------------------------------------- |

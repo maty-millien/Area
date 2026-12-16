@@ -4,11 +4,11 @@ Fiche pour la soutenance du mercredi 16/12, de 12:15 à 13:00. Le détail est da
 
 ## Avant 12:15
 
-- [ ] Vers 12:00, lancer `bun run demo` (Docker démarre, compte local créé, deux workflows créés **désactivés**).
-- [ ] Ouvrir `http://localhost:18081`, vérifier qu'on est connecté et que les deux workflows sont là, désactivés.
+- [ ] Vers 12:00, lancer `bun run dev` (PostgreSQL, API et Expo démarrent, le compte `demo@area.example` / `area-demo-2026` et deux workflows **désactivés** sont créés).
+- [ ] Ouvrir `http://localhost:8081`, se connecter, vérifier que les deux workflows sont là, désactivés.
 - [ ] Ouvrir un onglet sur `/openapi`, un sur `/about.json`, un sur `/api/health`.
 - [ ] Ouvrir dans l'éditeur : `server/src/hooks/scheduler.ts`, `server/src/runs/engine.ts`, `server/src/services/registry.ts`.
-- [ ] Un terminal prêt pour `docker stop area-demo-db-1`. Pour tout arrêter après la démo : Ctrl+C dans le terminal de `bun run demo`.
+- [ ] Un terminal prêt pour `docker pause area-db`. Pour tout arrêter après la démo : Ctrl+C dans le terminal de `bun run dev`.
 
 ## Déroulé
 
@@ -35,12 +35,12 @@ Si la démo prend du retard, chaque membre réduit sa partie à sa décision pri
 
 ### Workflow 1 : tâche puis notification
 
-1. Ouvrir le workflow dans le builder. Montrer : Timer toutes les minutes, condition `{{ trigger.time }} contains T`, puis `inbox.create_task`, puis `inbox.notify` qui cite `{{ task.id }}`.
-2. Dire franchement : cette condition est toujours vraie (une heure ISO contient toujours `T`). Elle montre le mécanisme. La vraie décision est dans le workflow 2.
+1. Ouvrir le workflow dans le builder. Montrer : Timer toutes les minutes, conversion en heure de Paris, condition « jour contient `day` », puis `inbox.create_task`, puis `inbox.notify` qui cite l'heure locale.
+2. Dire franchement : cette condition est toujours vraie (tous les jours anglais finissent par `day`). Elle montre le mécanisme. La vraie décision est dans le workflow 2.
 3. **Activer** le workflow.
 4. Pendant l'attente (jusqu'à 90 s), expliquer : le premier poll enregistre la minute en cours sans rien lancer (la **baseline**), pour ne pas rejouer le passé. Le run part au début de la minute suivante. Chaque minute est un événement unique en base, donc elle ne se déclenche qu'une fois.
 5. Rafraîchir. Ouvrir le run : chaque étape, son statut, la branche prise.
-6. Ouvrir l'inbox : la tâche, et la notification qui contient l'id de la tâche. C'est la preuve que les données passent d'une REAction à l'autre.
+6. Ouvrir l'inbox : la tâche et la notification, avec l'heure calculée par l'étape précédente. C'est la preuve que les données passent d'une étape à l'autre.
 7. **Désactiver** le workflow.
 
 ### Workflow 2 : alerte gel à Montpellier
@@ -55,8 +55,8 @@ Si la démo prend du retard, chaque membre réduit sa partie à sa décision pri
 
 1. Ouvrir `/api/health` : un statut par dépendance (base, Google, GitHub, Discord, scheduler).
 2. La démo locale désactive les identifiants OAuth. Google, GitHub et Discord sont donc `down` et la réponse est déjà 503. Montrer que `database` et `scheduler` sont `up`.
-3. `docker stop area-demo-db-1`, rafraîchir : `database` passe à `down` en moins d'une seconde, sans détail interne.
-4. `docker start area-demo-db-1`, attendre le démarrage de PostgreSQL, rafraîchir.
+3. `docker pause area-db`, rafraîchir : `database` passe à `down` en moins d'une seconde, sans détail interne.
+4. `docker unpause area-db`, rafraîchir.
 
 ### Contrat API
 
