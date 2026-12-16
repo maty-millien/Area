@@ -107,7 +107,7 @@ Switches and avatars are fully round. Spacing is in density-independent pixels, 
 - **Field**: `subtle` fill, no border, a visible label above it. Focused: a 2 px `secondary` ring. Invalid: a 1 px inset `error-fg` ring and an error message below in `error-fg`.
 - **Badge**: status background and foreground, with a 6 px dot in the foreground color before the label.
 - **Alert**: status background, a title in the status foreground, the explanation in `muted`, and an optional secondary button on the right.
-- **Switch**: 36 × 20, `accent` track when on and `muted` track when off, with a `text` thumb in both states. A control needs 3:1 against its background: a `border-strong` track reached 1.6:1 in light mode and 1.8:1 in dark mode, and a `surface` thumb disappeared into the card.
+- **Switch**: iOS style, 46 × 28. The track is `accent` when on and a light gray when off (`#E3E3E8` light, `#3A3A40` dark). A white round thumb with a soft shadow slides across in 220 ms and stretches while pressed. The off track is below 3:1 against a card, so the shadowed thumb marks the control's edge and the state is always written next to it ("Active", "Paused"). It is a `role="switch"` with `aria-checked`, toggled by click, Enter or Space, with the `secondary` focus ring.
 - **Radio**: a `muted` ring when unchecked, `accent` when checked.
 - **Link**: `secondary`, semibold, underlined.
 
