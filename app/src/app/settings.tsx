@@ -1,5 +1,7 @@
+import { useLocalSearchParams } from "expo-router"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { Platform, StyleSheet, Text, View } from "react-native"
 
 import { canChangeServer } from "../api/client"
 import { useAuth, useServer } from "../api/server"
@@ -8,9 +10,11 @@ import { Button } from "../components/button"
 import { Heading } from "../components/heading"
 import { RadioGroup } from "../components/radio-group"
 import { Screen } from "../components/screen"
+import { ServiceConnections } from "../components/service-connections"
 import { TextLink } from "../components/text-link"
 import { changeLanguage } from "../i18n"
 import { isLanguage, languages } from "../i18n/languages"
+import { readConnectionOutcome } from "../lib/connections"
 import { ui, useColors } from "../lib/theme"
 
 export default function Settings() {
@@ -19,11 +23,20 @@ export default function Settings() {
   const { address } = useServer()
   const auth = useAuth()
   const { data: session } = useSession()
+  const params = useLocalSearchParams<{ connected?: string; error?: string }>()
+  const [outcome] = useState(() => readConnectionOutcome(params))
+  const returned = Boolean(params.connected ?? params.error)
   const current = isLanguage(i18n.language) ? i18n.language : "en"
   const card = [styles.card, { backgroundColor: colors.surface }]
 
+  useEffect(() => {
+    if (returned && Platform.OS === "web")
+      window.history.replaceState(window.history.state, "", "/settings")
+  }, [returned])
+
   return (
     <Screen title={t("settings.title")}>
+      <ServiceConnections initialOutcome={outcome} />
       <View style={card}>
         <Heading level={2}>{t("settings.language")}</Heading>
         <RadioGroup

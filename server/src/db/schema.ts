@@ -2,11 +2,14 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   check,
+  customType,
   index,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  unique,
   uuid
 } from "drizzle-orm/pg-core"
 
@@ -53,6 +56,51 @@ export const runs = pgTable(
     steps: jsonb().$type<Step[]>().notNull().default([])
   },
   table => [index().on(table.workflowId, table.startedAt.desc())]
+)
+
+export const events = pgTable(
+  "events",
+  {
+    workflowId: uuid()
+      .notNull()
+      .references(() => workflows.id, { onDelete: "cascade" }),
+    eventId: text().notNull(),
+    createdAt: createdAt()
+  },
+  table => [primaryKey({ columns: [table.workflowId, table.eventId] })]
+)
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" })
+
+export const connections = pgTable(
+  "connections",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: text().notNull(),
+    ciphertext: bytea().notNull(),
+    iv: bytea().notNull(),
+    tag: bytea().notNull(),
+    createdAt: createdAt(),
+    updatedAt: createdAt()
+  },
+  table => [unique().on(table.userId, table.provider)]
+)
+
+export const inbox = pgTable(
+  "inbox",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    message: text().notNull(),
+    task: boolean().notNull(),
+    createdAt: createdAt()
+  },
+  table => [index().on(table.userId, table.createdAt.desc())]
 )
 
 export * from "./auth-schema"

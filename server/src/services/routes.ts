@@ -1,5 +1,8 @@
 import { Elysia, t } from "elysia"
 
+import { authorizeUrl, encodeState } from "../connections/oauth"
+import { providers } from "../connections/providers"
+import { connectedProviders, removeConnection } from "../connections/store"
 import { ErrorBody } from "../errors"
 import { signedIn } from "../session"
 import { registry } from "./registry"
@@ -11,17 +14,35 @@ const Service = t.Object({
   connected: t.Boolean()
 })
 
+const isTrustedCallback = (target: string) => {
+  const url = URL.parse(target)
+  if (!url) return false
+  if (url.protocol === "area:") return true
+  if (url.origin === URL.parse(process.env.BETTER_AUTH_URL ?? "")?.origin)
+    return true
+  if (process.env.NODE_ENV === "production") return false
+  return (
+    url.protocol === "exp:" ||
+    (url.protocol === "http:" && url.hostname === "localhost")
+  )
+}
+
+const findService = (id: string) =>
+  registry.services.find(service => service.id === id)
+
 export const services = new Elysia({ prefix: "/services" })
   .use(signedIn)
   .get(
     "",
-    () =>
-      registry.services.map(({ id, name, auth }) => ({
-        id,
-        name,
-        auth,
-        connected: auth === "none"
-      })),
+    async ({ user }) => {
+      const connected = await connectedProviders(user.id)
+      return registry.services.map(service => ({
+        id: service.id,
+        name: service.name,
+        auth: service.auth,
+        connected: service.auth === "none" || connected.has(service.provider)
+      }))
+    },
     {
       signedIn: true,
       response: { 200: t.Array(Service), 401: ErrorBody },
@@ -31,9 +52,65 @@ export const services = new Elysia({ prefix: "/services" })
       }
     }
   )
-  .delete("/:id", ({ status }) => status(204, undefined), {
-    params: t.Object({ id: t.String() }),
-    signedIn: true,
-    response: { 204: t.Void(), 401: ErrorBody },
-    detail: { tags: ["Services"], summary: "Disconnect a service" }
-  })
+  .post(
+    "/:id/connect",
+    ({ params, body, user, status }) => {
+      const service = findService(params.id)
+      if (!service) return status(404, { message: "Service not found" })
+      if (service.auth === "none")
+        return status(400, { message: `${service.name} needs no connection` })
+      if (!isTrustedCallback(body.callbackURL))
+        return status(400, { message: "Untrusted callback URL" })
+      const state = encodeState({
+        userId: user.id,
+        serviceId: service.id,
+        provider: service.provider,
+        callbackURL: body.callbackURL
+      })
+      const url = authorizeUrl(service.provider, state)
+      if (!url)
+        return status(503, {
+          message: `${providers[service.provider].name} is not configured on this server`
+        })
+      return { url }
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ callbackURL: t.String() }),
+      signedIn: true,
+      response: {
+        200: t.Object({ url: t.String() }),
+        400: ErrorBody,
+        401: ErrorBody,
+        404: ErrorBody,
+        503: ErrorBody
+      },
+      detail: {
+        tags: ["Services"],
+        summary: "Start connecting a service",
+        description:
+          "Returns the provider's consent page. After consent, the provider sends the user back to callbackURL with connected or error in the query."
+      }
+    }
+  )
+  .delete(
+    "/:id",
+    async ({ params, user, status }) => {
+      const service = findService(params.id)
+      if (!service) return status(404, { message: "Service not found" })
+      if (service.auth === "oauth2")
+        await removeConnection(user.id, service.provider)
+      return status(204, undefined)
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      signedIn: true,
+      response: { 204: t.Void(), 401: ErrorBody, 404: ErrorBody },
+      detail: {
+        tags: ["Services"],
+        summary: "Disconnect a service",
+        description:
+          "Deletes the stored tokens. Gmail and Google Calendar share one Google connection, so disconnecting one disconnects both."
+      }
+    }
+  )

@@ -2,6 +2,12 @@
 
 An automation platform in the spirit of IFTTT and Zapier, built for Epitech by Amayyas, Maty, Nawfal and Sefkan. A workflow starts from an Action detected in a service (a failed GitHub run, a new mail, an event in the Epitech planning), runs REActions in other services, and can branch once on a condition. Workflows are built on the web and monitored from Android.
 
+## MVP demo
+
+With Docker and Bun running, use `bun install --frozen-lockfile` and `bun run demo`. This builds the web client and server, starts a separate PostgreSQL volume, follows the local verification link and prints the demo login for http://localhost:18081. The password stays in `.env.demo`. The two examples start disabled. Turn them on, close the tab and reopen it after 90 seconds to see the runs and inbox. Turn them off afterwards. `bun run demo --stop` stops this stack and preserves the data.
+
+See the [defense script](DEFENSE.md), [updated plan](MVP.md) and [connector setup](CONNECTORS.md).
+
 ## Repository
 
 | Path              | Content                                                                         |
@@ -20,23 +26,34 @@ bun install
 bun run dev
 ```
 
-`bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET` and the Google client from `.env` and generates a secret if it's empty, which signs you out at each start.
+`bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY` and the OAuth clients from `.env` and generates each secret that is empty, which signs you out and drops your service connections at each start.
 
-| Variable               | Used by      | Example                                                                         |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------- |
-| `DATABASE_URL`         | Server       | `postgres://postgres:area@localhost:5432/postgres`                              |
-| `PORT`                 | Server       | `8080` (default)                                                                |
-| `BETTER_AUTH_SECRET`   | Server       | Output of `openssl rand -base64 32`, signs the session cookies                  |
-| `BETTER_AUTH_URL`      | Server       | `http://localhost:8080`, the public address of the API                          |
-| `GOOGLE_CLIENT_ID`     | Server       | OAuth client of the Google Cloud project, empty to disable Google               |
-| `GOOGLE_CLIENT_SECRET` | Server       | Secret of the same OAuth client                                                 |
-| `TEST_DATABASE_URL`    | Server tests | A separate database the tests can write to                                      |
-| `EXPO_PUBLIC_API_URL`  | App          | `http://localhost:8080` (default), set before starting Expo or building the app |
+| Variable                | Used by      | Example                                                                         |
+| ----------------------- | ------------ | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | Server       | `postgres://postgres:area@localhost:5432/postgres`                              |
+| `PORT`                  | Server       | `8080` (default)                                                                |
+| `BETTER_AUTH_SECRET`    | Server       | Output of `openssl rand -base64 32`, signs the session cookies                  |
+| `BETTER_AUTH_URL`       | Server       | `http://localhost:8080`, the public address of the API                          |
+| `CONNECTIONS_KEY`       | Server       | Output of `openssl rand -base64 32`, encrypts the service tokens                |
+| `GOOGLE_CLIENT_ID`      | Server       | OAuth client of the Google Cloud project, empty to disable Google               |
+| `GOOGLE_CLIENT_SECRET`  | Server       | Secret of the same OAuth client                                                 |
+| `GITHUB_CLIENT_ID`      | Server       | GitHub OAuth app, empty to disable connecting GitHub                            |
+| `GITHUB_CLIENT_SECRET`  | Server       | Secret of the same OAuth app                                                    |
+| `DISCORD_CLIENT_ID`     | Server       | Discord application, empty to disable connecting Discord                        |
+| `DISCORD_CLIENT_SECRET` | Server       | Secret of the same application                                                  |
+| `DISCORD_BOT_TOKEN`     | Server       | Discord bot token for reading and posting messages                              |
+| `TEST_DATABASE_URL`     | Server tests | A separate database the tests can write to                                      |
+| `EXPO_PUBLIC_API_URL`   | App          | `http://localhost:8080` (default), set before starting Expo or building the app |
+
+### Connect services locally
+
+Each OAuth provider sends the user back to `<BETTER_AUTH_URL>/api/oauth/<provider>/callback`, so register `http://localhost:8080/api/oauth/github/callback` (or `google`, `discord`) on the provider's app for `bun run dev`, and port 8081 for Docker Compose. The Google client also needs the Gmail API and Google Calendar API enabled in its project. The Discord application needs a bot with the Message Content intent.
 
 ### Run the API, PostgreSQL and web client with Docker Compose
 
 ```sh
-sed "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" .env.example > .env
+sed -e "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" \
+  -e "s|^CONNECTIONS_KEY=|&$(openssl rand -base64 32)|" .env.example > .env
 docker compose up --build -d
 curl -fsS http://localhost:8081/about.json
 docker compose down
@@ -73,7 +90,7 @@ The [deployment workflow](../.github/workflows/deploy.yml) runs after pushes to 
 
 1. Use a Linux VM with Git, Bash, Docker Engine and Docker Compose 2.23.1 or newer, which reads the inline database init script in `docker-compose.yml`. Assign a DNS label to the VM's public IP. Allow inbound TCP 80 and 443 for Caddy and make SSH on TCP 22 reachable from the GitHub Actions runner.
 2. Set up a dedicated deployment user with access to Docker. Give it a clean checkout of `main` in `~/area`. AREA's repository is private, so configure read access on the VM. For example, register a separate VM-generated public key as a read-only GitHub deploy key and use the SSH clone URL.
-3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`, set `BETTER_AUTH_URL` to `https://<azure-dns-hostname>`, and fill in the Google OAuth client, whose redirect URI is `https://<azure-dns-hostname>/api/auth/callback/google`. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
+3. In `~/area`, create a private `.env` from `.env.example`. Set `AREA_WEB_PORT=80` and `AREA_WEB_HTTPS_PORT=443`, and choose distinct values for `POSTGRES_PASSWORD` and `AREA_DB_PASSWORD`. Generate `BETTER_AUTH_SECRET` and `CONNECTIONS_KEY` with `openssl rand -base64 32`, keep a copy of `CONNECTIONS_KEY` outside the VM since losing it drops every service connection, set `BETTER_AUTH_URL` to `https://<azure-dns-hostname>`, and fill in the OAuth clients. Register these redirect URIs: `https://<azure-dns-hostname>/api/auth/callback/google` and `https://<azure-dns-hostname>/api/oauth/google/callback` on the Google client, `https://<azure-dns-hostname>/api/oauth/github/callback` on the GitHub OAuth app and `https://<azure-dns-hostname>/api/oauth/discord/callback` on the Discord application. If PostgreSQL has already initialized its volume, preserve its credentials or rotate them in PostgreSQL before updating `.env`.
 
 The deployment passes `AZURE_HOST` to Compose as `AREA_DOMAIN`. With a domain set, Caddy requests a certificate and serves HTTPS on ports 80 and 443. The API is published only on the VM's localhost and the database stays on the internal network. Named volumes preserve the database and Caddy's certificates, and the services restart after a VM reboot if they were running before it.
 

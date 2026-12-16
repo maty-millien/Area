@@ -34,6 +34,17 @@ afterEach(() =>
 )
 
 describe("saving a workflow", () => {
+  it("ignores events from the disabled period without resetting an active timer", async () => {
+    const { id } = await create()
+    const endpoint = api.workflows({ id })
+    await endpoint.patch({ enabled: true })
+    await resetBaseline(id)
+    await endpoint.patch({ enabled: true })
+    expect((await row(id)).baselinePending).toBe(false)
+    await endpoint.patch({ enabled: false })
+    await endpoint.patch({ enabled: true })
+    expect((await row(id)).baselinePending).toBe(true)
+  })
   it("lists every error with its node and field", async () => {
     const body = workflowInput(0)
     body.graph.steps.push({
@@ -178,9 +189,7 @@ describe("running a workflow", () => {
     const second = await runWorkflow(workflow, { time: "09:00" })
     const listed = ok(await api.workflows({ id }).runs.get())
     expect(listed.map(run => run.id)).toEqual([second.id, first.id])
-    expect(listed[0]?.failure?.message).toBe(
-      "discord.post_message is not implemented yet"
-    )
+    expect(listed[0]?.failure?.message).toBe("Connect Discord first")
   })
 
   it("fails runs left running by a stopped server", async () => {

@@ -1,23 +1,40 @@
-import { type ComponentType, type ReactNode, useState } from "react"
+import {
+  type ComponentRef,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+  useState
+} from "react"
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native"
 import type { SvgProps } from "react-native-svg"
 
 import { ui, useColors, useKeyboardFocus } from "../lib/theme"
 
 export function Button({
+  ref,
   label,
+  accessibleLabel,
   icon: Icon,
   leadingIcon,
   onPress,
   variant = "primary",
-  busy = false
+  busy = false,
+  disabled = false,
+  popup
 }: {
+  ref?: Ref<ComponentRef<typeof Pressable>>
   label: string
+  // A longer name for screen readers, which must start with the visible label
+  // (WCAG 2.5.3), like "Insert a value into Content" for "Insert a value".
+  accessibleLabel?: string
   icon?: ComponentType<SvgProps>
   leadingIcon?: ReactNode
   onPress: () => void
   variant?: "primary" | "secondary" | "ghost"
   busy?: boolean
+  disabled?: boolean
+  // For a button that opens a list: whether it is open, and the list's id.
+  popup?: { kind: "listbox"; expanded: boolean; controls: string }
 }) {
   const colors = useColors()
   const { focused, ...focusEvents } = useKeyboardFocus()
@@ -29,10 +46,14 @@ export function Button({
   }[variant]
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ busy }}
-      disabled={busy}
+      accessibilityLabel={accessibleLabel ?? label}
+      accessibilityState={{ busy, disabled }}
+      aria-haspopup={popup?.kind}
+      aria-expanded={popup?.expanded}
+      aria-controls={popup?.expanded ? popup.controls : undefined}
+      disabled={busy || disabled}
       onPress={onPress}
       {...focusEvents}
       onHoverIn={() => setHovered(true)}
@@ -43,8 +64,13 @@ export function Button({
         Icon ? styles.iconButton : undefined,
         {
           backgroundColor: hovered ? hoverFill : fill,
-          opacity:
-            pressed || busy ? 0.8 : hovered && variant === "primary" ? 0.9 : 1
+          opacity: disabled
+            ? 0.45
+            : pressed || busy
+              ? 0.8
+              : hovered && variant === "primary"
+                ? 0.9
+                : 1
         },
         focused && {
           outlineStyle: "solid",

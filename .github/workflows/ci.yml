@@ -82,6 +82,7 @@ jobs:
           AREA_DB_PASSWORD: ci
           BETTER_AUTH_SECRET: ci
           BETTER_AUTH_URL: http://localhost:8080
+          CONNECTIONS_KEY: ci
           DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           source: .

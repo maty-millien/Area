@@ -3,6 +3,12 @@
     "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
+  "inbox": {
+    "title": "Boîte de réception",
+    "empty": "Aucune tâche ni notification en attente.",
+    "done": "Terminer",
+    "dismiss": "Masquer"
+  },
   "common": {
     "loading": "Chargement",
     "retry": "Réessayer",
@@ -117,5 +123,342 @@
     "signOut": "Se déconnecter",
     "server": "Serveur",
     "changeServer": "Changer l'adresse du serveur"
+  },
+  "connections": {
+    "title": "Services connectés",
+    "intro": "Connecte un compte pour que tes workflows utilisent ses Actions et REActions.",
+    "connect": "Connecter",
+    "connectNamed": "Connecter {{name}}",
+    "disconnect": "Déconnecter",
+    "disconnectNamed": "Déconnecter {{name}}",
+    "isConnected": "Connecté",
+    "notConnected": "Non connecté",
+    "connected": "{{name}} connecté",
+    "failed": "La connexion n'a pas abouti",
+    "reasons": {
+      "cancelled": "Tu as annulé ou refusé l'accès. Réessaie quand tu veux.",
+      "exchange": "Le service n'a pas confirmé la connexion. Réessaie dans un instant.",
+      "unknown": "Le service a rencontré un problème. Réessaie."
+    },
+    "connectFailed": "Impossible de connecter {{name}}",
+    "disconnectFailed": "{{name}} n'a pas été déconnecté",
+    "notConfigured": "Ce service n'est pas configuré sur ce serveur.",
+    "googleShared": "Gmail et Google Agenda partagent une seule connexion Google : en déconnecter un déconnecte les deux."
+  },
+  "builder": {
+    "insertValue": "Insérer une valeur",
+    "insertValueInto": "Insérer une valeur dans {{field}}",
+    "valuesFor": "Valeurs pour {{field}}",
+    "newTitle": "Nouveau workflow",
+    "editTitle": "Modifier {{name}}",
+    "newWorkflow": "Nouveau workflow",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}",
+    "intro": "Un workflow commence par une Action, puis exécute ses étapes dans l'ordre. Une condition à la fin peut le séparer en deux branches.",
+    "name": "Nom",
+    "steps": "Étapes du workflow",
+    "trigger": "Déclencheur",
+    "triggerType": "Action qui lance le workflow",
+    "chooseAction": "Choisir une Action",
+    "reactionType": "REAction",
+    "chooseReaction": "Choisir une REAction",
+    "notChosen": "pas encore choisie",
+    "stepName": "Étape {{number}}",
+    "branchStepName": "{{branch}}, étape {{number}}",
+    "stepTitle": "{{step}} · {{type}}",
+    "referencedAs": "Identifiant : {{id}}",
+    "noParameters": "Cette étape n'a pas de réglage.",
+    "addStep": "Ajouter une étape",
+    "addStepTo": "Ajouter une étape à {{branch}}",
+    "moveUp": "Monter {{step}}",
+    "moveDown": "Descendre {{step}}",
+    "remove": "Supprimer {{step}}",
+    "removeWarning_one": "{{count}} champ utilise des valeurs de {{step}} et devra en prendre une autre.",
+    "removeWarning_other": "{{count}} champs utilisent des valeurs de {{step}} et devront en prendre une autre.",
+    "removeAnyway": "Supprimer quand même",
+    "cancel": "Annuler",
+    "condition": "Condition",
+    "conditionIntro": "Compare une valeur d'une étape précédente, puis exécute une branche. Chaque branche termine le workflow.",
+    "addCondition": "Ajouter une condition",
+    "removeCondition": "Supprimer la condition",
+    "removeConditionWarning_one": "Les branches et leur {{count}} étape seront supprimées.",
+    "removeConditionWarning_other": "Les branches et leurs {{count}} étapes seront supprimées.",
+    "left": "Valeur à comparer",
+    "leftHint": "Insérez une valeur d'une étape précédente.",
+    "operator": "Comparaison",
+    "operators": {
+      "equals": "est égale à",
+      "contains": "contient"
+    },
+    "right": "Valeur fixe",
+    "branches": {
+      "ifTrue": "Si vrai",
+      "ifFalse": "Si faux"
+    },
+    "emptyBranch": "Rien ne s'exécute ici : le workflow se termine.",
+    "save": "Enregistrer",
+    "created": "Workflow créé",
+    "createdBody": "Il reste inactif jusqu'à ce que vous l'activiez dans la liste des workflows.",
+    "saved": "Modifications enregistrées",
+    "backToList": "Retour aux workflows",
+    "issuesTitle_one": "{{count}} problème à corriger avant d'enregistrer",
+    "issuesTitle_other": "{{count}} problèmes à corriger avant d'enregistrer",
+    "issueAt": "{{place}} : {{message}}",
+    "workflowName": "Nom",
+    "fieldOf": "{{step}}, {{field}}",
+    "formats": {
+      "uri": "Une adresse complète, comme https://example.com/planning.ics",
+      "date-time": "Date, heure et fuseau, comme 2026-12-20T09:00:00+01:00"
+    },
+    "announce": {
+      "added": "{{step}} ajoutée",
+      "removed": "{{step}} supprimée",
+      "moved": "Déplacée en position {{position}} sur {{total}}",
+      "conditionAdded": "Condition ajoutée",
+      "conditionRemoved": "Condition supprimée"
+    },
+    "issues": {
+      "required": "Remplissez ce champ",
+      "integer": "Saisissez un nombre entier",
+      "number": "Saisissez un nombre",
+      "boolean": "Saisissez true ou false",
+      "minimum": "Saisissez {{limit}} ou plus",
+      "maximum": "Saisissez {{limit}} ou moins",
+      "pattern": "Cette valeur n'a pas le format attendu",
+      "format": "Cette valeur ne respecte pas le format {{format}}",
+      "referenceNotText": "Seuls les champs texte peuvent utiliser des valeurs d'autres étapes",
+      "chooseType": "Choisissez ce que fait cette étape",
+      "unknownType": "{{type}} n'existe plus sur le serveur : choisissez-en une autre",
+      "malformedReference": "{{reference}} n'est pas une référence valide",
+      "unknownNode": "{{reference}} désigne une étape qui n'existe pas",
+      "notBefore": "{{reference}} désigne une étape qui s'exécute après ou dans l'autre branche",
+      "unknownKey": "{{reference}} : cette étape ne donne que {{keys}}",
+      "noKeys": "{{reference}} : cette étape ne donne aucune valeur",
+      "leftNeedsReference": "Insérez une valeur d'une étape précédente à comparer",
+      "rightHasReference": "La valeur fixe ne peut pas utiliser de valeurs d'autres étapes",
+      "server": "{{message}}"
+    }
+  },
+  "catalog": {
+    "gmail": {
+      "name": "Gmail",
+      "new_mail": {
+        "name": "Nouveau mail correspondant à une recherche",
+        "description": "Se déclenche à chaque nouveau mail correspondant à une recherche Gmail.",
+        "params": {
+          "query": "Recherche"
+        },
+        "keys": {
+          "from": "Expéditeur",
+          "subject": "Objet",
+          "snippet": "Aperçu",
+          "link": "Lien"
+        },
+        "hints": {
+          "query": "Recherche Gmail, comme from:intra@epitech.eu"
+        }
+      },
+      "send_mail": {
+        "name": "Envoyer un mail",
+        "description": "Envoie un mail depuis le compte Gmail connecté.",
+        "params": {
+          "to": "Destinataire",
+          "subject": "Objet",
+          "body": "Message"
+        },
+        "keys": {
+          "message_id": "ID du message"
+        }
+      }
+    },
+    "gcalendar": {
+      "name": "Google Agenda",
+      "event_starts_soon": {
+        "name": "Un événement commence dans N minutes",
+        "description": "Se déclenche quand un événement de l'agenda principal commence dans N minutes.",
+        "params": {
+          "minutes": "Minutes avant"
+        },
+        "keys": {
+          "title": "Titre",
+          "start": "Début",
+          "link": "Lien"
+        }
+      },
+      "create_event": {
+        "name": "Créer un événement",
+        "description": "Crée un événement dans l'agenda principal.",
+        "params": {
+          "title": "Titre",
+          "start": "Début",
+          "durationMinutes": "Durée en minutes"
+        },
+        "keys": {
+          "event_id": "ID de l'événement",
+          "link": "Lien"
+        }
+      }
+    },
+    "github": {
+      "name": "GitHub",
+      "workflow_run_failed": {
+        "name": "Exécution de workflow échouée",
+        "description": "Se déclenche quand une exécution GitHub Actions échoue dans un dépôt.",
+        "params": {
+          "repository": "Dépôt"
+        },
+        "keys": {
+          "branch": "Branche",
+          "commit": "Commit",
+          "author_email": "Email de l'auteur",
+          "run_url": "Lien de l'exécution"
+        },
+        "hints": {
+          "repository": "Propriétaire et nom, comme maty-millien/Area"
+        }
+      },
+      "create_issue": {
+        "name": "Créer une issue",
+        "description": "Ouvre une issue dans un dépôt.",
+        "params": {
+          "repository": "Dépôt",
+          "title": "Titre",
+          "body": "Description"
+        },
+        "keys": {
+          "issue_url": "Lien de l'issue"
+        },
+        "hints": {
+          "repository": "Propriétaire et nom, comme maty-millien/Area"
+        }
+      }
+    },
+    "discord": {
+      "name": "Discord",
+      "new_message": {
+        "name": "Nouveau message dans un salon",
+        "description": "Se déclenche à chaque nouveau message dans un salon que le bot peut lire.",
+        "params": {
+          "channelId": "ID du salon"
+        },
+        "keys": {
+          "author": "Auteur",
+          "content": "Message",
+          "link": "Lien"
+        }
+      },
+      "post_message": {
+        "name": "Publier un message dans un salon",
+        "description": "Publie un message dans un salon au nom du bot.",
+        "params": {
+          "channelId": "ID du salon",
+          "content": "Message"
+        },
+        "keys": {
+          "message_id": "ID du message"
+        }
+      }
+    },
+    "timer": {
+      "name": "Minuteur",
+      "daily": {
+        "name": "Chaque jour à une heure",
+        "description": "Se déclenche chaque jour à l'heure donnée.",
+        "params": {
+          "time": "Heure"
+        },
+        "keys": {
+          "date": "Date"
+        },
+        "hints": {
+          "time": "Heure sur 24 h, comme 08:30"
+        }
+      },
+      "every_n_minutes": {
+        "name": "Toutes les N minutes",
+        "description": "Se déclenche toutes les N minutes.",
+        "params": {
+          "minutes": "Minutes entre deux exécutions"
+        },
+        "keys": {
+          "time": "Heure"
+        }
+      }
+    },
+    "ical": {
+      "name": "Flux iCal",
+      "event_starts_soon": {
+        "name": "Un événement commence dans N minutes",
+        "description": "Se déclenche quand un événement d'un flux .ics commence dans N minutes.",
+        "params": {
+          "url": "Adresse du flux",
+          "minutes": "Minutes avant"
+        },
+        "keys": {
+          "title": "Titre",
+          "start": "Début",
+          "location": "Lieu"
+        }
+      },
+      "new_event": {
+        "name": "Nouvel événement ajouté",
+        "description": "Se déclenche quand un événement apparaît dans un flux .ics.",
+        "params": {
+          "url": "Adresse du flux"
+        },
+        "keys": {
+          "title": "Titre",
+          "start": "Début",
+          "location": "Lieu"
+        }
+      }
+    },
+    "inbox": {
+      "name": "Boîte de réception",
+      "notify": {
+        "name": "Envoyer une notification",
+        "description": "Enregistre une notification dans votre boîte de réception AREA.",
+        "params": { "message": "Message" },
+        "keys": { "id": "Identifiant de la notification" }
+      },
+      "create_task": {
+        "name": "Créer une tâche",
+        "description": "Ajoute une tâche à votre boîte de réception AREA.",
+        "params": { "message": "Tâche à réaliser" },
+        "keys": { "id": "Identifiant de la tâche" }
+      }
+    },
+    "weather": {
+      "name": "Météo",
+      "current": {
+        "name": "Lire la température actuelle",
+        "description": "Consulte Open-Meteo pour le lieu indiqué.",
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Température en °C" }
+      },
+      "rain_tomorrow": {
+        "name": "Pluie prévue demain",
+        "description": "Se déclenche une fois par jour quand Open-Meteo prévoit de la pluie demain.",
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "keys": {
+          "precipitation_mm": "Pluie en mm"
+        }
+      },
+      "cold_tomorrow": {
+        "name": "Température sous un seuil demain",
+        "description": "Se déclenche une fois par jour quand la minimale de demain passe sous le seuil.",
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "belowCelsius": "Seuil en °C"
+        },
+        "keys": {
+          "min_celsius": "Minimale en °C"
+        }
+      }
+    }
   }
 }

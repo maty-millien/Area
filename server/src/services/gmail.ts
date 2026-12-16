@@ -6,6 +6,7 @@ export const gmail: Service = {
   id: "gmail",
   name: "Gmail",
   auth: "oauth2",
+  provider: "google",
   actions: [
     action({
       id: "gmail.new_mail",

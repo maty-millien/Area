@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "moduleDetection": "force"
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "scripts"]
 }

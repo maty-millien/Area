@@ -3,6 +3,12 @@
     "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
+  "inbox": {
+    "title": "Inbox",
+    "empty": "No pending tasks or notifications.",
+    "done": "Mark done",
+    "dismiss": "Dismiss"
+  },
   "common": {
     "loading": "Loading",
     "retry": "Try again",
@@ -117,5 +123,342 @@
     "signOut": "Sign out",
     "server": "Server",
     "changeServer": "Change server address"
+  },
+  "connections": {
+    "title": "Connected services",
+    "intro": "Connect an account so your workflows can use its Actions and REActions.",
+    "connect": "Connect",
+    "connectNamed": "Connect {{name}}",
+    "disconnect": "Disconnect",
+    "disconnectNamed": "Disconnect {{name}}",
+    "isConnected": "Connected",
+    "notConnected": "Not connected",
+    "connected": "{{name}} connected",
+    "failed": "The connection didn't go through",
+    "reasons": {
+      "cancelled": "You cancelled or refused access. Try again when you're ready.",
+      "exchange": "The service didn't confirm the connection. Try again in a moment.",
+      "unknown": "Something went wrong with the service. Try again."
+    },
+    "connectFailed": "{{name}} couldn't be connected",
+    "disconnectFailed": "{{name}} wasn't disconnected",
+    "notConfigured": "This service isn't set up on this server.",
+    "googleShared": "Gmail and Google Calendar share one Google connection: disconnecting one disconnects both."
+  },
+  "builder": {
+    "insertValue": "Insert a value",
+    "insertValueInto": "Insert a value into {{field}}",
+    "valuesFor": "Values for {{field}}",
+    "newTitle": "New workflow",
+    "editTitle": "Edit {{name}}",
+    "newWorkflow": "New workflow",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "intro": "A workflow starts with one Action, then runs its steps in order. A condition at the end can split it into two branches.",
+    "name": "Name",
+    "steps": "Steps of the workflow",
+    "trigger": "Trigger",
+    "triggerType": "Action that starts the workflow",
+    "chooseAction": "Choose an Action",
+    "reactionType": "REAction",
+    "chooseReaction": "Choose a REAction",
+    "notChosen": "not chosen yet",
+    "stepName": "Step {{number}}",
+    "branchStepName": "{{branch}}, step {{number}}",
+    "stepTitle": "{{step}} · {{type}}",
+    "referencedAs": "Referenced as {{id}}",
+    "noParameters": "This step has no settings.",
+    "addStep": "Add a step",
+    "addStepTo": "Add a step to {{branch}}",
+    "moveUp": "Move {{step}} up",
+    "moveDown": "Move {{step}} down",
+    "remove": "Remove {{step}}",
+    "removeWarning_one": "{{count}} field uses values from {{step}} and will need another value.",
+    "removeWarning_other": "{{count}} fields use values from {{step}} and will need another value.",
+    "removeAnyway": "Remove anyway",
+    "cancel": "Cancel",
+    "condition": "Condition",
+    "conditionIntro": "Compares a value from an earlier step, then runs one branch. Each branch ends the workflow.",
+    "addCondition": "Add a condition",
+    "removeCondition": "Remove the condition",
+    "removeConditionWarning_one": "The branches and their {{count}} step will be removed.",
+    "removeConditionWarning_other": "The branches and their {{count}} steps will be removed.",
+    "left": "Value to compare",
+    "leftHint": "Insert a value from an earlier step.",
+    "operator": "Comparison",
+    "operators": {
+      "equals": "equals",
+      "contains": "contains"
+    },
+    "right": "Fixed value",
+    "branches": {
+      "ifTrue": "If true",
+      "ifFalse": "If false"
+    },
+    "emptyBranch": "Nothing runs here: the workflow ends.",
+    "save": "Save",
+    "created": "Workflow created",
+    "createdBody": "It stays inactive until you enable it in the workflow list.",
+    "saved": "Changes saved",
+    "backToList": "Back to workflows",
+    "issuesTitle_one": "{{count}} problem to fix before saving",
+    "issuesTitle_other": "{{count}} problems to fix before saving",
+    "issueAt": "{{place}}: {{message}}",
+    "workflowName": "Name",
+    "fieldOf": "{{step}}, {{field}}",
+    "formats": {
+      "uri": "A full address, like https://example.com/planning.ics",
+      "date-time": "Date, time and time zone, like 2026-12-20T09:00:00+01:00"
+    },
+    "announce": {
+      "added": "{{step}} added",
+      "removed": "{{step}} removed",
+      "moved": "Moved to position {{position}} of {{total}}",
+      "conditionAdded": "Condition added",
+      "conditionRemoved": "Condition removed"
+    },
+    "issues": {
+      "required": "Fill in this field",
+      "integer": "Enter a whole number",
+      "number": "Enter a number",
+      "boolean": "Enter true or false",
+      "minimum": "Enter {{limit}} or more",
+      "maximum": "Enter {{limit}} or less",
+      "pattern": "This value doesn't have the expected format",
+      "format": "This value doesn't match the {{format}} format",
+      "referenceNotText": "Only text fields can use values from other steps",
+      "chooseType": "Choose what this step does",
+      "unknownType": "{{type}} no longer exists on the server: choose another one",
+      "malformedReference": "{{reference}} isn't a valid reference",
+      "unknownNode": "{{reference}} refers to a step that doesn't exist",
+      "notBefore": "{{reference}} refers to a step that runs later or in the other branch",
+      "unknownKey": "{{reference}}: this step only gives {{keys}}",
+      "noKeys": "{{reference}}: this step gives no values",
+      "leftNeedsReference": "Insert a value from an earlier step to compare",
+      "rightHasReference": "The fixed value can't use values from other steps",
+      "server": "{{message}}"
+    }
+  },
+  "catalog": {
+    "gmail": {
+      "name": "Gmail",
+      "new_mail": {
+        "name": "New mail matching a search",
+        "description": "Triggers on each new mail matching a Gmail search query.",
+        "params": {
+          "query": "Search query"
+        },
+        "keys": {
+          "from": "Sender",
+          "subject": "Subject",
+          "snippet": "Preview",
+          "link": "Link"
+        },
+        "hints": {
+          "query": "Gmail search, like from:intra@epitech.eu"
+        }
+      },
+      "send_mail": {
+        "name": "Send a mail",
+        "description": "Sends a mail from the connected Gmail account.",
+        "params": {
+          "to": "To",
+          "subject": "Subject",
+          "body": "Message"
+        },
+        "keys": {
+          "message_id": "Message ID"
+        }
+      }
+    },
+    "gcalendar": {
+      "name": "Google Calendar",
+      "event_starts_soon": {
+        "name": "Event starts within N minutes",
+        "description": "Triggers when an event of the primary calendar starts within N minutes.",
+        "params": {
+          "minutes": "Minutes before"
+        },
+        "keys": {
+          "title": "Title",
+          "start": "Start",
+          "link": "Link"
+        }
+      },
+      "create_event": {
+        "name": "Create an event",
+        "description": "Creates an event in the primary calendar.",
+        "params": {
+          "title": "Title",
+          "start": "Start",
+          "durationMinutes": "Duration in minutes"
+        },
+        "keys": {
+          "event_id": "Event ID",
+          "link": "Link"
+        }
+      }
+    },
+    "github": {
+      "name": "GitHub",
+      "workflow_run_failed": {
+        "name": "Workflow run failed",
+        "description": "Triggers when a GitHub Actions run fails in a repository.",
+        "params": {
+          "repository": "Repository"
+        },
+        "keys": {
+          "branch": "Branch",
+          "commit": "Commit",
+          "author_email": "Author email",
+          "run_url": "Run link"
+        },
+        "hints": {
+          "repository": "Owner and name, like maty-millien/Area"
+        }
+      },
+      "create_issue": {
+        "name": "Create an issue",
+        "description": "Opens an issue in a repository.",
+        "params": {
+          "repository": "Repository",
+          "title": "Title",
+          "body": "Description"
+        },
+        "keys": {
+          "issue_url": "Issue link"
+        },
+        "hints": {
+          "repository": "Owner and name, like maty-millien/Area"
+        }
+      }
+    },
+    "discord": {
+      "name": "Discord",
+      "new_message": {
+        "name": "New message in a channel",
+        "description": "Triggers on each new message in a channel the bot can read.",
+        "params": {
+          "channelId": "Channel ID"
+        },
+        "keys": {
+          "author": "Author",
+          "content": "Message",
+          "link": "Link"
+        }
+      },
+      "post_message": {
+        "name": "Post a message in a channel",
+        "description": "Posts a message as the bot in a channel.",
+        "params": {
+          "channelId": "Channel ID",
+          "content": "Message"
+        },
+        "keys": {
+          "message_id": "Message ID"
+        }
+      }
+    },
+    "timer": {
+      "name": "Timer",
+      "daily": {
+        "name": "Every day at a time",
+        "description": "Triggers every day at the given time.",
+        "params": {
+          "time": "Time"
+        },
+        "keys": {
+          "date": "Date"
+        },
+        "hints": {
+          "time": "24-hour time, like 08:30"
+        }
+      },
+      "every_n_minutes": {
+        "name": "Every N minutes",
+        "description": "Triggers every N minutes.",
+        "params": {
+          "minutes": "Minutes between runs"
+        },
+        "keys": {
+          "time": "Time"
+        }
+      }
+    },
+    "ical": {
+      "name": "iCal feed",
+      "event_starts_soon": {
+        "name": "Event starts within N minutes",
+        "description": "Triggers when an event of an .ics feed starts within N minutes.",
+        "params": {
+          "url": "Feed address",
+          "minutes": "Minutes before"
+        },
+        "keys": {
+          "title": "Title",
+          "start": "Start",
+          "location": "Location"
+        }
+      },
+      "new_event": {
+        "name": "New event added",
+        "description": "Triggers when an event appears in an .ics feed.",
+        "params": {
+          "url": "Feed address"
+        },
+        "keys": {
+          "title": "Title",
+          "start": "Start",
+          "location": "Location"
+        }
+      }
+    },
+    "inbox": {
+      "name": "AREA Inbox",
+      "notify": {
+        "name": "Send a notification",
+        "description": "Saves a notification to your AREA inbox.",
+        "params": { "message": "Message" },
+        "keys": { "id": "Notification ID" }
+      },
+      "create_task": {
+        "name": "Create a task",
+        "description": "Adds a task to your AREA inbox until you mark it done.",
+        "params": { "message": "Task to complete" },
+        "keys": { "id": "Task ID" }
+      }
+    },
+    "weather": {
+      "name": "Weather",
+      "current": {
+        "name": "Read the current temperature",
+        "description": "Checks Open-Meteo for the specified location.",
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Temperature in °C" }
+      },
+      "rain_tomorrow": {
+        "name": "Rain forecast tomorrow",
+        "description": "Triggers once a day when Open-Meteo forecasts rain tomorrow.",
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "keys": {
+          "precipitation_mm": "Rain in mm"
+        }
+      },
+      "cold_tomorrow": {
+        "name": "Temperature below a threshold tomorrow",
+        "description": "Triggers once a day when tomorrow's minimum is below the threshold.",
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "belowCelsius": "Threshold in °C"
+        },
+        "keys": {
+          "min_celsius": "Minimum in °C"
+        }
+      }
+    }
   }
 }

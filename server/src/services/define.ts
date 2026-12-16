@@ -2,6 +2,8 @@ import type { Static, TObject } from "@sinclair/typebox"
 // oxlint-disable-next-line import/no-unassigned-import
 import "elysia/type-system"
 
+import type { ProviderId } from "../connections/providers"
+
 export type Outputs<Key extends string = string> = Record<Key, string>
 
 export type NodeContext = { userId: string; signal: AbortSignal }
@@ -39,10 +41,9 @@ export type ReactionType<
 export type Service = {
   id: string
   name: string
-  auth: "oauth2" | "none"
   actions: ActionType[]
   reactions: ReactionType[]
-}
+} & ({ auth: "none" } | { auth: "oauth2"; provider: ProviderId })
 
 export const action = <Params extends TObject, const Key extends string>(
   type: ActionType<Params, Key>
