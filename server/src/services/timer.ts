@@ -1,6 +1,7 @@
 import { Type as t } from "@sinclair/typebox"
 
 import { action, type Service } from "./define"
+import { localTime } from "./local-time"
 
 const pad = (value: number) => String(value).padStart(2, "0")
 
@@ -50,5 +51,5 @@ export const timer: Service = {
       }
     })
   ],
-  reactions: []
+  reactions: [localTime]
 }
