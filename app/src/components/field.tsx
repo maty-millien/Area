@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { type ComponentRef, type Ref, useId, useState } from "react"
 import {
   Platform,
   StyleSheet,
@@ -10,13 +10,30 @@ import {
 
 import { font, ui, useColors } from "../lib/theme"
 
+declare module "react-native" {
+  interface TextInputProps {
+    "aria-describedby"?: string
+  }
+}
+
 export function Field({
+  ref,
   label,
+  hint,
   error,
   ...input
-}: { label: string; error?: string } & TextInputProps) {
+}: {
+  ref?: Ref<ComponentRef<typeof TextInput>>
+  label: string
+  hint?: string
+  error?: string
+} & TextInputProps) {
   const colors = useColors()
+  const id = useId()
   const [focused, setFocused] = useState(false)
+  const described = [hint && `${id}-hint`, error && `${id}-error`]
+    .filter(Boolean)
+    .join(" ")
   return (
     <View style={styles.field}>
       <Text style={[ui.label, { color: colors.text }]}>{label}</Text>
@@ -24,7 +41,9 @@ export function Field({
         submitBehavior="submit"
         {...(Platform.OS === "web" ? { blurOnSubmit: false } : {})}
         {...input}
+        ref={ref}
         aria-label={label}
+        aria-describedby={described || undefined}
         aria-invalid={!!error}
         placeholderTextColor={colors.muted}
         onFocus={() => setFocused(true)}
@@ -46,8 +65,15 @@ export function Field({
           }
         ]}
       />
+      {hint ? (
+        <Text id={`${id}-hint`} style={[ui.hint, { color: colors.muted }]}>
+          {hint}
+        </Text>
+      ) : null}
       {error ? (
-        <Text style={[ui.hint, { color: colors.errorFg }]}>{error}</Text>
+        <Text id={`${id}-error`} style={[ui.hint, { color: colors.errorFg }]}>
+          {error}
+        </Text>
       ) : null}
     </View>
   )

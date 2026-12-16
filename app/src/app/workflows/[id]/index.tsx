@@ -1,24 +1,25 @@
-import { useLocalSearchParams } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
-import { FlatList, StyleSheet, Text, View } from "react-native"
+import { FlatList, Platform, StyleSheet, Text, View } from "react-native"
 
-import type { Api } from "../../api/client"
-import { useRequest } from "../../api/use-request"
-import { Button } from "../../components/button"
-import { Divider } from "../../components/divider"
-import { Heading } from "../../components/heading"
-import { RowLink } from "../../components/row-link"
-import { Screen } from "../../components/screen"
-import { Loading, RequestFailure } from "../../components/status"
-import { StatusBadge } from "../../components/status-badge"
-import { formatDateTime, formatDuration } from "../../lib/format"
-import { ui, useColors } from "../../lib/theme"
+import type { Api } from "../../../api/client"
+import { useRequest } from "../../../api/use-request"
+import { Button } from "../../../components/button"
+import { Divider } from "../../../components/divider"
+import { Heading } from "../../../components/heading"
+import { RowLink } from "../../../components/row-link"
+import { Screen } from "../../../components/screen"
+import { Loading, RequestFailure } from "../../../components/status"
+import { StatusBadge } from "../../../components/status-badge"
+import { formatDateTime, formatDuration } from "../../../lib/format"
+import { ui, useColors } from "../../../lib/theme"
 
 export default function WorkflowRuns() {
   const colors = useColors()
   const { t, i18n } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
+  const router = useRouter()
 
   const load = useCallback(
     async (api: Api) => {
@@ -41,12 +42,27 @@ export default function WorkflowRuns() {
         <Heading level={2}>
           {name ? t("runs.heading", { name }) : t("runs.title")}
         </Heading>
-        <Button
-          variant="secondary"
-          label={t("common.refresh")}
-          busy={request.loading}
-          onPress={request.refetch}
-        />
+        <View style={styles.actions}>
+          {Platform.OS === "web" && name ? (
+            <Button
+              variant="secondary"
+              label={t("builder.edit")}
+              accessibleLabel={t("builder.editNamed", { name })}
+              onPress={() =>
+                router.navigate({
+                  pathname: "/workflows/[id]/edit",
+                  params: { id }
+                })
+              }
+            />
+          ) : null}
+          <Button
+            variant="secondary"
+            label={t("common.refresh")}
+            busy={request.loading}
+            onPress={request.refetch}
+          />
+        </View>
       </View>
       {request.error ? (
         <RequestFailure error={request.error} onRetry={request.refetch} />
@@ -109,6 +125,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 14
   },
+  actions: { flexDirection: "row", gap: 8 },
   list: { flexGrow: 0 },
   card: { borderRadius: 18, padding: 18 },
   row: { gap: 6, paddingHorizontal: 8, paddingVertical: 10 },

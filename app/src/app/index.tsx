@@ -1,12 +1,14 @@
+import { useRouter } from "expo-router"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { FlatList, StyleSheet, Text, View } from "react-native"
+import { FlatList, Platform, StyleSheet, Text, View } from "react-native"
 
 import type { Api } from "../api/client"
 import { useApi } from "../api/server"
 import type { Workflow } from "../api/types"
 import { useRequest } from "../api/use-request"
 import { Alert } from "../components/alert"
+import { Button } from "../components/button"
 import { Divider } from "../components/divider"
 import { Heading } from "../components/heading"
 import { RowLink } from "../components/row-link"
@@ -28,6 +30,7 @@ export default function Home() {
   const colors = useColors()
   const { t } = useTranslation()
   const api = useApi()
+  const router = useRouter()
   const errorMessage = useRequestErrorMessage()
   const workflows = useRequest(loadWorkflows)
   const pending = useRef(new Set<string>())
@@ -62,7 +65,15 @@ export default function Home() {
 
   return (
     <Screen title={title}>
-      <Heading>{title}</Heading>
+      <View style={styles.heading}>
+        <Heading>{title}</Heading>
+        {Platform.OS === "web" ? (
+          <Button
+            label={t("builder.newWorkflow")}
+            onPress={() => router.navigate("/workflows/new")}
+          />
+        ) : null}
+      </View>
       {toggleFailure ? (
         <Alert
           tone="error"
@@ -122,6 +133,13 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  heading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 14
+  },
   list: { flexGrow: 0 },
   card: { borderRadius: 18, padding: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },

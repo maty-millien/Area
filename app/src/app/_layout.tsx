@@ -18,7 +18,7 @@ import Head from "expo-router/head"
 import { getHeaderTitle, Header } from "expo-router/react-navigation"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useColorScheme, View } from "react-native"
+import { Platform, useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import SettingsIcon from "rn-remixicon/settings-3-line"
 
@@ -117,9 +117,15 @@ function Navigation() {
       >
         <Stack.Protected guard={!!session} redirectTo="/sign-in">
           <Stack.Screen name="index" />
-          <Stack.Screen name="workflows/[id]" />
+          <Stack.Screen name="workflows/[id]/index" />
           <Stack.Screen name="runs/[id]" />
           <Stack.Screen name="settings" />
+          {/* The builder is web only, as the subject asks: on mobile these
+              routes don't exist and a link to them lands on the list. */}
+          <Stack.Protected guard={Platform.OS === "web"} redirectTo="/">
+            <Stack.Screen name="workflows/new" />
+            <Stack.Screen name="workflows/[id]/edit" />
+          </Stack.Protected>
         </Stack.Protected>
         <Stack.Protected guard={!session} redirectTo="/">
           <Stack.Screen name="sign-in" />

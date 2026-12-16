@@ -9,17 +9,20 @@ declare module "react-native" {
 }
 
 export function Heading({
+  id,
   level = 1,
   center = false,
   children
 }: {
-  level?: 1 | 2
+  id?: string
+  level?: 1 | 2 | 3
   center?: boolean
   children: string
 }) {
   const colors = useColors()
   return (
     <Text
+      id={id}
       role="heading"
       aria-level={level}
       style={[
