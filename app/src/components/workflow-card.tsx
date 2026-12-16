@@ -43,7 +43,7 @@ export function WorkflowCard({
           onHoverIn={() => setHovered(true)}
           onHoverOut={() => setHovered(false)}
           {...focusEvents}
-          style={[StyleSheet.absoluteFill, styles.link]}
+          style={StyleSheet.flatten([StyleSheet.absoluteFill, styles.link])}
         />
       </Link>
       <View style={[styles.top, styles.passThrough]}>

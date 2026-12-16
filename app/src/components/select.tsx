@@ -9,7 +9,7 @@ import {
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import ArrowDownIcon from "rn-remixicon/arrow-down-s-line"
 
-import type { ListGroup } from "../lib/listbox"
+import type { Focusable, ListGroup } from "../lib/listbox"
 import { font, ui, useColors, useKeyboardFocus } from "../lib/theme"
 import { Listbox } from "./listbox"
 
@@ -18,13 +18,14 @@ import { Listbox } from "./listbox"
 // inline listbox under it. The button is named by the visible label and the
 // current value together (aria-labelledby), so a screen reader says
 // "Service, Discord" without any extra text to translate.
-export type Focusable = { focus: () => void }
+export type { Focusable }
 
 export function Select({
   ref,
   label,
   placeholder,
   value,
+  valueLabel,
   groups,
   onChange,
   error
@@ -33,6 +34,7 @@ export function Select({
   label: string
   placeholder: string
   value: string | null
+  valueLabel?: string
   groups: readonly ListGroup[]
   onChange: (value: string) => void
   error?: string
@@ -96,7 +98,7 @@ export function Select({
             { color: current ? colors.text : colors.muted }
           ]}
         >
-          {current?.label ?? placeholder}
+          {current ? (valueLabel ?? current.label) : placeholder}
         </Text>
         <ArrowDownIcon
           width={20}
@@ -108,6 +110,7 @@ export function Select({
       </Pressable>
       {open ? (
         <Listbox
+          inset
           id={`${id}-list`}
           label={label}
           groups={groups}

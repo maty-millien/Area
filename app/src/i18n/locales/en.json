@@ -268,33 +268,42 @@
   "builder": {
     "templates": {
       "title": "Start from a template",
+      "subtitle": "Pick a starting point. You can change everything afterwards.",
       "timer": "Discord reminder",
+      "timerBody": "Posts a message in a Discord channel every minute.",
       "github": "GitHub alert on Discord",
+      "githubBody": "Opens an issue and warns Discord when CI fails on main.",
+      "frost": "Morning frost alert",
+      "frostBody": "Every day at 7:00, tells you in the inbox when it is freezing.",
+      "frostMessage": "It is freezing this morning:",
+      "frostHint": "Paris by default. Find a city's coordinates on any map.",
+      "event": "Task before an event",
+      "eventBody": "Adds a task to the inbox 30 minutes before each event of an iCal feed.",
+      "eventMessage": "Get ready for",
+      "eventHint": "Sends nothing anywhere else: the task only appears in your AREA inbox.",
       "timerHint": "Sends one message per minute once enabled. Connect Discord in settings and disable the reminder after testing.",
       "githubHint": "Each new failure on main creates an issue and sends its link to the channel. Connect GitHub and Discord in settings.",
+      "blank": "Start from scratch",
+      "blankBody": "Choose the trigger and the steps yourself.",
+      "noAccount": "No account needed",
+      "needs": "Needs {{services}}",
       "apply": "Use this template"
     },
-    "insertValue": "Insert a value",
-    "insertValueInto": "Insert a value into {{field}}",
     "valuesFor": "Values for {{field}}",
     "newTitle": "New workflow",
     "editTitle": "Edit {{name}}",
     "newWorkflow": "New workflow",
     "edit": "Edit",
     "editNamed": "Edit {{name}}",
-    "intro": "A workflow starts with one Action, then runs its steps in order. A condition at the end can split it into two branches.",
-    "name": "Name",
     "steps": "Steps of the workflow",
     "trigger": "Trigger",
     "triggerType": "Action that starts the workflow",
     "chooseAction": "Choose an Action",
-    "reactionType": "REAction",
     "chooseReaction": "Choose a REAction",
     "notChosen": "not chosen yet",
     "stepName": "Step {{number}}",
-    "branchStepName": "{{branch}}, step {{number}}",
+    "branchStepName": "{{branch}} · step {{number}}",
     "stepTitle": "{{step}} · {{type}}",
-    "referencedAs": "Referenced as {{id}}",
     "noParameters": "This step has no settings.",
     "addStep": "Add a step",
     "addStepTo": "Add a step to {{branch}}",
@@ -306,7 +315,6 @@
     "removeAnyway": "Remove anyway",
     "cancel": "Cancel",
     "condition": "Condition",
-    "conditionIntro": "Compares a value from an earlier step, then runs one branch. Each branch ends the workflow.",
     "addCondition": "Add a condition",
     "removeCondition": "Remove the condition",
     "removeConditionWarning_one": "The branches and their {{count}} step will be removed.",
@@ -320,10 +328,39 @@
     },
     "right": "Fixed value",
     "branches": {
-      "ifTrue": "If true",
-      "ifFalse": "If false"
+      "ifTrue": "If yes",
+      "ifFalse": "If no"
     },
     "emptyBranch": "Nothing runs here: the workflow ends.",
+    "valueButton": "Value",
+    "valueInto": "Value to insert in {{field}}",
+    "uses": "Uses",
+    "referenceName": "{{step}} · {{key}}",
+    "inlineReference": "{{key}} ({{step}})",
+    "summaryItem": "{{label}}: {{value}}",
+    "notSetUp": "Not set up yet",
+    "noType": "Choose what this step does",
+    "change": "Change",
+    "changeType": "Change what {{step}} does",
+    "needsFix": "Needs a fix",
+    "insertStep": "Insert a step after {{step}}",
+    "untitled": "Untitled workflow",
+    "status": {
+      "draft": "Not saved yet",
+      "unsaved": "Unsaved changes",
+      "saved": "All changes saved",
+      "saving": "Saving",
+      "failed": "Not saved",
+      "issues_one": "{{count}} problem to fix",
+      "issues_other": "{{count}} problems to fix"
+    },
+    "back": "Back",
+    "create": "Create workflow",
+    "conditionIf": "If",
+    "conditionSentence": "If {{left}} {{operator}} \"{{right}}\"",
+    "editing": "Edit workflow",
+    "chooseValue": "Choose a value",
+    "noValues": "No earlier step gives a value yet. Add a step or choose the trigger first.",
     "save": "Save",
     "created": "Workflow created",
     "createdBody": "It stays inactive until you enable it in the workflow list.",
@@ -332,7 +369,7 @@
     "issuesTitle_one": "{{count}} problem to fix before saving",
     "issuesTitle_other": "{{count}} problems to fix before saving",
     "issueAt": "{{place}}: {{message}}",
-    "workflowName": "Name",
+    "workflowName": "Workflow name",
     "fieldOf": "{{step}}, {{field}}",
     "formats": {
       "uri": "A full address, like https://example.com/planning.ics",
@@ -489,6 +526,21 @@
     },
     "timer": {
       "name": "Timer",
+      "local_time": {
+        "name": "Convert to local time",
+        "description": "Converts a Timer timestamp to a time zone such as Europe/Paris.",
+        "params": {
+          "timestamp": "Timestamp",
+          "timeZone": "Time zone"
+        },
+        "keys": {
+          "time": "Local time",
+          "weekday": "Weekday"
+        },
+        "hints": {
+          "timeZone": "A time zone name, like Europe/Paris"
+        }
+      },
       "daily": {
         "name": "Every day at a time",
         "description": "Triggers every day at the given time.",
@@ -546,22 +598,14 @@
       "notify": {
         "name": "Send a notification",
         "description": "Saves a notification to your AREA inbox.",
-        "params": {
-          "message": "Message"
-        },
-        "keys": {
-          "id": "Notification ID"
-        }
+        "params": { "message": "Message" },
+        "keys": { "id": "Notification ID" }
       },
       "create_task": {
         "name": "Create a task",
         "description": "Adds a task to your AREA inbox until you mark it done.",
-        "params": {
-          "message": "Task to complete"
-        },
-        "keys": {
-          "id": "Task ID"
-        }
+        "params": { "message": "Task to complete" },
+        "keys": { "id": "Task ID" }
       }
     },
     "weather": {
@@ -569,13 +613,8 @@
       "current": {
         "name": "Read the current temperature",
         "description": "Checks Open-Meteo for the specified location.",
-        "params": {
-          "latitude": "Latitude",
-          "longitude": "Longitude"
-        },
-        "keys": {
-          "temperature": "Temperature in °C"
-        }
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Temperature in °C" }
       },
       "rain_tomorrow": {
         "name": "Rain forecast tomorrow",

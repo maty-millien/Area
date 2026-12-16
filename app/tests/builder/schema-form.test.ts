@@ -40,7 +40,8 @@ describe("fieldsOf", () => {
       format: null,
       pattern: null,
       minimum: 1,
-      maximum: null
+      maximum: null,
+      maxLength: null
     })
     expect(field("action", "ical.new_event", "url").format).toBe("uri")
     expect(field("action", "timer.daily", "time").pattern).not.toBeNull()
@@ -50,6 +51,9 @@ describe("fieldsOf", () => {
     expect(
       field("reaction", "discord.post_message", "content").acceptsReferences
     ).toBe(true)
+    expect(field("reaction", "discord.post_message", "content").maxLength).toBe(
+      2000
+    )
   })
 
   test("ignores what isn't an object schema", () => {

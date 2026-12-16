@@ -17,6 +17,15 @@ export const findReferences = (text: string): Reference[] =>
       : { raw, node: null, key: null }
   })
 
+export const replaceReferences = (
+  text: string,
+  replace: (reference: Reference) => string
+) =>
+  text.replaceAll(referencePattern, raw => {
+    const [reference] = findReferences(raw)
+    return reference ? replace(reference) : raw
+  })
+
 export const hasReference = (text: string) => findReferences(text).length > 0
 
 export const formatReference = (node: string, key: string) =>

@@ -52,7 +52,7 @@ function NavLink({ section, href, icon: Icon }: (typeof sections)[number]) {
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         {...focusEvents}
-        style={[
+        style={StyleSheet.flatten([
           styles.link,
           {
             backgroundColor: active
@@ -67,7 +67,7 @@ function NavLink({ section, href, icon: Icon }: (typeof sections)[number]) {
             outlineOffset: 2,
             outlineColor: colors.secondary
           }
-        ]}
+        ])}
       >
         <Icon
           width={18}

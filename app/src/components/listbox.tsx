@@ -1,4 +1,11 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react"
+import {
+  type ComponentRef,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState
+} from "react"
 import {
   type KeyDownEvent,
   Platform,
@@ -11,12 +18,14 @@ import {
 import CheckIcon from "rn-remixicon/check-line"
 
 import {
+  type Focusable,
   type ListGroup,
   type ListOption,
   nextIndex,
   typeahead
 } from "../lib/listbox"
 import { font, ui, useColors, useKeyboardFocus } from "../lib/theme"
+import { ServiceIcon } from "./service-icon"
 
 declare module "react-native" {
   interface ViewProps {
@@ -42,6 +51,7 @@ function Option({
   option,
   selected,
   active,
+  inset,
   onPress,
   onFocus,
   onKeyDown
@@ -49,6 +59,7 @@ function Option({
   ref: (element: OptionRef | null) => void
   option: ListOption
   selected: boolean
+  inset: boolean
   active: boolean
   onPress: () => void
   onFocus: () => void
@@ -74,7 +85,10 @@ function Option({
       onHoverOut={() => setHovered(false)}
       style={[
         styles.option,
-        (hovered || selected) && { backgroundColor: colors.subtle },
+        option.icon ? styles.rich : undefined,
+        (hovered || selected) && {
+          backgroundColor: inset ? colors.border : colors.subtle
+        },
         focused && {
           outlineStyle: "solid",
           outlineWidth: 2,
@@ -83,6 +97,7 @@ function Option({
         }
       ]}
     >
+      {option.icon ? <ServiceIcon service={option.icon} size={32} /> : null}
       <View style={styles.text}>
         <Text style={[ui.label, { color: colors.text }]}>{option.label}</Text>
         {option.detail ? (
@@ -99,20 +114,28 @@ function Option({
 }
 
 export function Listbox({
+  ref,
   id,
   label,
   groups,
   selected,
   onSelect,
-  onDismiss
+  onDismiss,
+  autoFocus = true,
+  inset = false,
+  layout = "list"
 }: {
+  ref?: Ref<Focusable>
   id: string
   label: string
   groups: readonly ListGroup[]
   selected: string | null
   onSelect: (value: string) => void
   // Escape or Tab: the caller closes the list and gives focus back.
-  onDismiss: () => void
+  onDismiss?: () => void
+  autoFocus?: boolean
+  inset?: boolean
+  layout?: "list" | "grid"
 }) {
   const colors = useColors()
   const options = groups.flatMap(group => group.options)
@@ -122,10 +145,15 @@ export function Listbox({
   )
   const [active, setActive] = useState(start)
   const refs = useRef<(OptionRef | null)[]>([])
+  useImperativeHandle(
+    ref,
+    () => ({ focus: () => refs.current[active]?.focus() }),
+    [active]
+  )
 
   useEffect(() => {
-    refs.current[start]?.focus()
-  }, [start])
+    if (autoFocus) refs.current[start]?.focus()
+  }, [start, autoFocus])
 
   const onKeyDown = (index: number) => (event: KeyDownEvent) => {
     const { key } = event.nativeEvent
@@ -136,7 +164,7 @@ export function Listbox({
       onSelect(option.value)
       return
     }
-    if (key === "Escape" || key === "Tab") {
+    if ((key === "Escape" || key === "Tab") && onDismiss) {
       event.preventDefault()
       onDismiss()
       return
@@ -166,7 +194,11 @@ export function Listbox({
       id={id}
       role={listboxRole}
       aria-label={label}
-      style={[styles.list, { backgroundColor: colors.surface }]}
+      style={[
+        styles.list,
+        layout === "grid" && styles.grid,
+        { backgroundColor: inset ? colors.page : colors.surface }
+      ]}
     >
       {sections.map(({ group, first }, groupIndex) => {
         const headingId = `${id}-group-${groupIndex}`
@@ -181,26 +213,36 @@ export function Listbox({
               option={option}
               selected={option.value === selected}
               active={index === active}
+              inset={inset}
               onPress={() => onSelect(option.value)}
               onFocus={() => setActive(index)}
               onKeyDown={onKeyDown(index)}
             />
           )
         })
+        const style = [styles.group, layout === "grid" && styles.column]
         return group.label ? (
           <View
             key={headingId}
             role="group"
             aria-labelledby={headingId}
-            style={styles.group}
+            style={style}
           >
-            <Text id={headingId} style={[ui.hint, { color: colors.muted }]}>
-              {group.label}
-            </Text>
+            <View style={styles.heading}>
+              {group.icon ? (
+                <ServiceIcon service={group.icon} size={20} />
+              ) : null}
+              <Text
+                id={headingId}
+                style={[ui.hint, styles.headingText, { color: colors.muted }]}
+              >
+                {group.label}
+              </Text>
+            </View>
             {items}
           </View>
         ) : (
-          <View key={headingId} style={styles.group}>
+          <View key={headingId} style={style}>
             {items}
           </View>
         )
@@ -211,7 +253,18 @@ export function Listbox({
 
 const styles = StyleSheet.create({
   list: { borderRadius: 12, padding: 6, gap: 10 },
+  grid: { flexDirection: "row", flexWrap: "wrap", padding: 0, gap: 14 },
   group: { gap: 2 },
+  column: { flexGrow: 1, flexShrink: 1, flexBasis: 280, minWidth: 0 },
+  heading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingTop: 4,
+    paddingBottom: 2
+  },
+  headingText: { flexShrink: 1 },
   option: {
     flexDirection: "row",
     alignItems: "center",
@@ -221,6 +274,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 10
   },
+  rich: { gap: 12, paddingVertical: 8 },
   text: { flex: 1, gap: 2 },
-  detail: { fontFamily: font.regular, fontSize: 12 }
+  detail: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 }
 })

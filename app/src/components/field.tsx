@@ -1,4 +1,10 @@
-import { type ComponentRef, type Ref, useId, useState } from "react"
+import {
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  useId,
+  useState
+} from "react"
 import {
   Platform,
   StyleSheet,
@@ -21,12 +27,16 @@ export function Field({
   label,
   hint,
   error,
+  accessory,
+  below,
   ...input
 }: {
   ref?: Ref<ComponentRef<typeof TextInput>>
   label: string
   hint?: string
   error?: string
+  accessory?: ReactNode
+  below?: ReactNode
 } & TextInputProps) {
   const colors = useColors()
   const id = useId()
@@ -36,7 +46,16 @@ export function Field({
     .join(" ")
   return (
     <View style={styles.field}>
-      <Text style={[ui.label, { color: colors.text }]}>{label}</Text>
+      {accessory ? (
+        <View style={styles.top}>
+          <Text style={[ui.label, styles.label, { color: colors.text }]}>
+            {label}
+          </Text>
+          {accessory}
+        </View>
+      ) : (
+        <Text style={[ui.label, { color: colors.text }]}>{label}</Text>
+      )}
       <TextInput
         submitBehavior="submit"
         {...(Platform.OS === "web" ? { blurOnSubmit: false } : {})}
@@ -51,6 +70,7 @@ export function Field({
         style={[
           ui.control,
           styles.input,
+          input.multiline && styles.multiline,
           { backgroundColor: colors.subtle, color: colors.text },
           error && {
             outlineStyle: "solid",
@@ -65,6 +85,7 @@ export function Field({
           }
         ]}
       />
+      {below}
       {hint ? (
         <Text id={`${id}-hint`} style={[ui.hint, { color: colors.muted }]}>
           {hint}
@@ -81,5 +102,20 @@ export function Field({
 
 const styles = StyleSheet.create({
   field: { gap: 6 },
-  input: { paddingHorizontal: 12, fontFamily: font.regular, fontSize: 14 }
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    minHeight: 28
+  },
+  label: { flexShrink: 1 },
+  input: { paddingHorizontal: 12, fontFamily: font.regular, fontSize: 14 },
+  multiline: {
+    height: "auto",
+    minHeight: 76,
+    paddingVertical: 9,
+    lineHeight: 20,
+    textAlignVertical: "top"
+  }
 })

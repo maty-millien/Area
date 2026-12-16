@@ -268,33 +268,42 @@
   "builder": {
     "templates": {
       "title": "Partir d'un modèle",
+      "subtitle": "Choisissez un point de départ. Vous pourrez tout modifier ensuite.",
       "timer": "Rappel Discord",
+      "timerBody": "Publie un message dans un salon Discord toutes les minutes.",
       "github": "Alerte GitHub sur Discord",
-      "timerHint": "Envoie un message par minute après activation. Connecte Discord dans les réglages et désactive le rappel après le test.",
-      "githubHint": "À chaque nouvel échec sur main, une issue est créée et son lien est publié dans le salon. Connecte GitHub et Discord dans les réglages.",
+      "githubBody": "Ouvre une issue et prévient Discord quand la CI échoue sur main.",
+      "frost": "Alerte gel du matin",
+      "frostBody": "Chaque jour à 7 h, vous prévient dans la boîte de réception s'il gèle.",
+      "frostMessage": "Il gèle ce matin :",
+      "frostHint": "Paris par défaut. Trouvez les coordonnées d'une ville sur n'importe quelle carte.",
+      "event": "Tâche avant un événement",
+      "eventBody": "Ajoute une tâche dans la boîte de réception 30 minutes avant chaque événement d'un flux iCal.",
+      "eventMessage": "Préparer",
+      "eventHint": "Rien n'est envoyé ailleurs : la tâche apparaît seulement dans votre boîte de réception AREA.",
+      "timerHint": "Envoie un message par minute après activation. Connectez Discord dans les réglages et désactivez le rappel après le test.",
+      "githubHint": "À chaque nouvel échec sur main, une issue est créée et son lien est publié dans le salon. Connectez GitHub et Discord dans les réglages.",
+      "blank": "Partir de zéro",
+      "blankBody": "Choisissez vous-même le déclencheur et les étapes.",
+      "noAccount": "Aucun compte requis",
+      "needs": "Nécessite {{services}}",
       "apply": "Utiliser ce modèle"
     },
-    "insertValue": "Insérer une valeur",
-    "insertValueInto": "Insérer une valeur dans {{field}}",
     "valuesFor": "Valeurs pour {{field}}",
     "newTitle": "Nouveau workflow",
     "editTitle": "Modifier {{name}}",
     "newWorkflow": "Nouveau workflow",
     "edit": "Modifier",
     "editNamed": "Modifier {{name}}",
-    "intro": "Un workflow commence par une Action, puis exécute ses étapes dans l'ordre. Une condition à la fin peut le séparer en deux branches.",
-    "name": "Nom",
     "steps": "Étapes du workflow",
     "trigger": "Déclencheur",
     "triggerType": "Action qui lance le workflow",
     "chooseAction": "Choisir une Action",
-    "reactionType": "REAction",
     "chooseReaction": "Choisir une REAction",
     "notChosen": "pas encore choisie",
     "stepName": "Étape {{number}}",
-    "branchStepName": "{{branch}}, étape {{number}}",
+    "branchStepName": "{{branch}} · étape {{number}}",
     "stepTitle": "{{step}} · {{type}}",
-    "referencedAs": "Identifiant : {{id}}",
     "noParameters": "Cette étape n'a pas de réglage.",
     "addStep": "Ajouter une étape",
     "addStepTo": "Ajouter une étape à {{branch}}",
@@ -306,7 +315,6 @@
     "removeAnyway": "Supprimer quand même",
     "cancel": "Annuler",
     "condition": "Condition",
-    "conditionIntro": "Compare une valeur d'une étape précédente, puis exécute une branche. Chaque branche termine le workflow.",
     "addCondition": "Ajouter une condition",
     "removeCondition": "Supprimer la condition",
     "removeConditionWarning_one": "Les branches et leur {{count}} étape seront supprimées.",
@@ -320,10 +328,39 @@
     },
     "right": "Valeur fixe",
     "branches": {
-      "ifTrue": "Si vrai",
-      "ifFalse": "Si faux"
+      "ifTrue": "Si oui",
+      "ifFalse": "Si non"
     },
     "emptyBranch": "Rien ne s'exécute ici : le workflow se termine.",
+    "valueButton": "Valeur",
+    "valueInto": "Valeur à insérer dans {{field}}",
+    "uses": "Utilise",
+    "referenceName": "{{step}} · {{key}}",
+    "inlineReference": "{{key}} ({{step}})",
+    "summaryItem": "{{label}} : {{value}}",
+    "notSetUp": "Pas encore configurée",
+    "noType": "Choisissez ce que fait cette étape",
+    "change": "Changer",
+    "changeType": "Changer ce que fait {{step}}",
+    "needsFix": "À corriger",
+    "insertStep": "Insérer une étape après {{step}}",
+    "untitled": "Workflow sans nom",
+    "status": {
+      "draft": "Pas encore enregistré",
+      "unsaved": "Modifications non enregistrées",
+      "saved": "Tout est enregistré",
+      "saving": "Enregistrement en cours",
+      "failed": "Non enregistré",
+      "issues_one": "{{count}} problème à corriger",
+      "issues_other": "{{count}} problèmes à corriger"
+    },
+    "back": "Retour",
+    "create": "Créer le workflow",
+    "conditionIf": "Si",
+    "conditionSentence": "Si {{left}} {{operator}} « {{right}} »",
+    "editing": "Modifier le workflow",
+    "chooseValue": "Choisir une valeur",
+    "noValues": "Aucune étape précédente ne donne de valeur. Ajoutez une étape ou choisissez d'abord le déclencheur.",
     "save": "Enregistrer",
     "created": "Workflow créé",
     "createdBody": "Il reste inactif jusqu'à ce que vous l'activiez dans la liste des workflows.",
@@ -332,7 +369,7 @@
     "issuesTitle_one": "{{count}} problème à corriger avant d'enregistrer",
     "issuesTitle_other": "{{count}} problèmes à corriger avant d'enregistrer",
     "issueAt": "{{place}} : {{message}}",
-    "workflowName": "Nom",
+    "workflowName": "Nom du workflow",
     "fieldOf": "{{step}}, {{field}}",
     "formats": {
       "uri": "Une adresse complète, comme https://example.com/planning.ics",
@@ -489,6 +526,21 @@
     },
     "timer": {
       "name": "Minuteur",
+      "local_time": {
+        "name": "Convertir en heure locale",
+        "description": "Convertit un horodatage du Minuteur dans un fuseau horaire comme Europe/Paris.",
+        "params": {
+          "timestamp": "Horodatage",
+          "timeZone": "Fuseau horaire"
+        },
+        "keys": {
+          "time": "Heure locale",
+          "weekday": "Jour de la semaine"
+        },
+        "hints": {
+          "timeZone": "Nom d'un fuseau, comme Europe/Paris"
+        }
+      },
       "daily": {
         "name": "Chaque jour à une heure",
         "description": "Se déclenche chaque jour à l'heure donnée.",
@@ -546,22 +598,14 @@
       "notify": {
         "name": "Envoyer une notification",
         "description": "Enregistre une notification dans votre boîte de réception AREA.",
-        "params": {
-          "message": "Message"
-        },
-        "keys": {
-          "id": "Identifiant de la notification"
-        }
+        "params": { "message": "Message" },
+        "keys": { "id": "Identifiant de la notification" }
       },
       "create_task": {
         "name": "Créer une tâche",
         "description": "Ajoute une tâche à votre boîte de réception AREA.",
-        "params": {
-          "message": "Tâche à réaliser"
-        },
-        "keys": {
-          "id": "Identifiant de la tâche"
-        }
+        "params": { "message": "Tâche à réaliser" },
+        "keys": { "id": "Identifiant de la tâche" }
       }
     },
     "weather": {
@@ -569,13 +613,8 @@
       "current": {
         "name": "Lire la température actuelle",
         "description": "Consulte Open-Meteo pour le lieu indiqué.",
-        "params": {
-          "latitude": "Latitude",
-          "longitude": "Longitude"
-        },
-        "keys": {
-          "temperature": "Température en °C"
-        }
+        "params": { "latitude": "Latitude", "longitude": "Longitude" },
+        "keys": { "temperature": "Température en °C" }
       },
       "rain_tomorrow": {
         "name": "Pluie prévue demain",

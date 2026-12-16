@@ -13,19 +13,16 @@ export const pickerGroups = (
   title: (entry: ScopeEntry) => string
 ): ListGroup[] =>
   scope.flatMap(entry => {
-    const type = findType(catalog, entry.kind, entry.type)?.type
-    if (!type || !entry.keys || entry.keys.length === 0) return []
+    const found = findType(catalog, entry.kind, entry.type)
+    if (!found || !entry.keys || entry.keys.length === 0) return []
     return [
       {
         label: title(entry),
-        options: entry.keys.map(key => {
-          const reference = formatReference(entry.nodeId, key)
-          return {
-            value: reference,
-            label: labels.key(type, key),
-            detail: reference
-          }
-        })
+        icon: found.service.id,
+        options: entry.keys.map(key => ({
+          value: formatReference(entry.nodeId, key),
+          label: labels.key(found.type, key)
+        }))
       }
     ]
   })
@@ -45,7 +42,8 @@ export const typeGroups = (
         options: types.map(type => ({
           value: type.id,
           label: labels.type(type),
-          detail: labels.description(type)
+          detail: labels.description(type),
+          icon: service.id
         }))
       }
     ]

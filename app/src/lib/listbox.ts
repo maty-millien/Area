@@ -2,9 +2,20 @@
 // arrows move one option and stop at the ends, Home and End jump, and typing
 // a letter goes to the next option starting with it, as in a native select.
 
-export type ListOption = { value: string; label: string; detail?: string }
+export type Focusable = { focus: () => void }
 
-export type ListGroup = { label: string | null; options: readonly ListOption[] }
+export type ListOption = {
+  value: string
+  label: string
+  detail?: string
+  icon?: string
+}
+
+export type ListGroup = {
+  label: string | null
+  icon?: string
+  options: readonly ListOption[]
+}
 
 export const nextIndex = (
   key: string,

@@ -22,7 +22,7 @@ function Tab({ section, href, icon: Icon }: (typeof sections)[number]) {
         aria-current={active ? "page" : undefined}
         accessibilityLabel={labels.accessible(section, shown)}
         {...focusEvents}
-        style={[
+        style={StyleSheet.flatten([
           styles.tab,
           focused && {
             outlineStyle: "solid",
@@ -30,7 +30,7 @@ function Tab({ section, href, icon: Icon }: (typeof sections)[number]) {
             outlineOffset: -4,
             outlineColor: colors.secondary
           }
-        ]}
+        ])}
       >
         <View
           style={[styles.pill, active && { backgroundColor: colors.accentBg }]}
