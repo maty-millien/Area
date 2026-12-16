@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import {
+  groupServices,
   readConnectionOutcome,
   readConnectionOutcomeFromUrl
 } from "../src/lib/connections"
@@ -55,5 +56,22 @@ describe("readConnectionOutcomeFromUrl", () => {
 
   test("a link without query has no outcome", () => {
     expect(readConnectionOutcomeFromUrl("area://settings")).toBeNull()
+  })
+})
+
+describe("groupServices", () => {
+  test("puts Gmail and Google Calendar under one Google group", () => {
+    expect(
+      groupServices([
+        { id: "gmail" },
+        { id: "github" },
+        { id: "gcalendar" },
+        { id: "discord" }
+      ]).map(group => [group.id, group.services.map(service => service.id)])
+    ).toEqual([
+      ["google", ["gmail", "gcalendar"]],
+      ["github", ["github"]],
+      ["discord", ["discord"]]
+    ])
   })
 })

@@ -5,9 +5,42 @@
   },
   "inbox": {
     "title": "Inbox",
-    "empty": "No pending tasks or notifications.",
-    "done": "Mark done",
-    "dismiss": "Dismiss"
+    "filter": "Show",
+    "filters": {
+      "tasks": "To do",
+      "notifications": "Notifications",
+      "all": "All"
+    },
+    "summary": "{{tasks}} · {{notifications}}",
+    "tasksCount_one": "{{count}} task to do",
+    "tasksCount_other": "{{count}} tasks to do",
+    "notificationsCount_one": "{{count}} notification",
+    "notificationsCount_other": "{{count}} notifications",
+    "allClear": "You're all caught up.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "taskMeta": "Task · {{time}}",
+    "notificationMeta": "Notification · {{time}}",
+    "completeNamed": "Mark done: {{message}}",
+    "dismiss": "Dismiss",
+    "dismissNamed": "Dismiss: {{message}}",
+    "dismissAll": "Dismiss all",
+    "dismissAllNamed_one": "Dismiss all, {{count}} notification",
+    "dismissAllNamed_other": "Dismiss all, {{count}} notifications",
+    "empty": {
+      "tasks": {
+        "title": "Nothing to do",
+        "body": "Tasks created by your workflows show up here. Check them off when they're done."
+      },
+      "notifications": {
+        "title": "No notifications",
+        "body": "Your workflows let you know here when something happens."
+      },
+      "all": {
+        "title": "Your inbox is empty",
+        "body": "Tasks and notifications from your workflows will land here."
+      }
+    }
   },
   "common": {
     "loading": "Loading",
@@ -25,7 +58,7 @@
   },
   "auth": {
     "signIn": {
-      "title": "Sign in",
+      "title": "Welcome back",
       "intro": "Your workflows keep running while you're away.",
       "noAccount": "No account yet?",
       "createOne": "Create one",
@@ -69,7 +102,17 @@
       "unknownBody": "The server didn't answer. Try again in a moment."
     },
     "server": "Server: {{address}}",
-    "changeServer": "Change"
+    "changeServer": "Change",
+    "pitch": {
+      "title": "Make your apps work together",
+      "body": "When something happens in one service, AREA acts in another. No code, and it keeps running while you're away.",
+      "examples": {
+        "ci": "CI fails, post on Discord",
+        "pause": "Every day at 15:30, add a break task",
+        "frost": "Frost ahead, send an e-mail",
+        "holiday": "Holiday tomorrow, add it to your calendar"
+      }
+    }
   },
   "server": {
     "title": "Server",
@@ -77,42 +120,109 @@
     "hint": "For example https://area.example.com. On the Android emulator, your computer is at 10.0.2.2.",
     "current": "Current server: {{address}}",
     "save": "Test and save",
-    "invalid": "Enter an http or https address, such as https://area.example.com."
+    "invalid": "Enter an http or https address, such as https://area.example.com.",
+    "intro": "The AREA server this app talks to."
   },
   "workflows": {
     "title": "Workflows",
-    "empty": "No workflows yet. They are created in the web builder.",
-    "enabled": "Active",
-    "disabled": "Inactive",
     "toggle": "Enable {{name}}",
-    "toggleFailed": "{{name}} wasn't updated"
+    "toggleFailed": "{{name}} wasn't updated",
+    "summary_one": "{{count}} active of {{total}}",
+    "summary_other": "{{count}} active of {{total}}",
+    "emptyTitle": "No workflows yet",
+    "emptyBody": "A workflow runs REActions each time an Action happens. Start from a template to build your first one in a minute.",
+    "emptyBodyMobile": "Create your first workflow from the AREA website.",
+    "fromTemplate": "Start from a template",
+    "never": "Never run",
+    "unknownType": "Unknown step",
+    "triggers": {
+      "everyMinutes_one": "Every minute",
+      "everyMinutes_other": "Every {{count}} minutes",
+      "daily": "Every day at {{time}}",
+      "githubFailed": "GitHub Actions failure on {{repository}}",
+      "newMail": "New mail matching {{query}}",
+      "calendarSoon": "{{minutes}} min before each calendar event",
+      "feedSoon": "{{minutes}} min before each feed event",
+      "feedNew": "New event in an iCal feed",
+      "discordMessage": "New message in a Discord channel",
+      "rainTomorrow": "Rain expected tomorrow",
+      "coldTomorrow": "Below {{degrees}} °C tomorrow"
+    },
+    "detail": {
+      "flow": "How it runs",
+      "trigger": "When",
+      "step": "Step {{number}}",
+      "if": "If",
+      "quoted": "\"{{text}}\"",
+      "operators": {
+        "equals": "is",
+        "contains": "contains"
+      },
+      "ifTrue": "If yes",
+      "ifFalse": "Otherwise",
+      "emptyBranch": "Nothing happens, the workflow stops.",
+      "noParams": "No settings",
+      "on": "Active",
+      "off": "Paused"
+    }
   },
   "runs": {
     "title": "Runs",
-    "heading": "Runs of {{name}}",
-    "empty": "This workflow hasn't run yet.",
     "started": "Started {{date}}",
     "duration": "Took {{duration}}",
     "status": {
       "running": "Running",
       "succeeded": "Succeeded",
       "failed": "Failed"
-    }
+    },
+    "emptyTitle": "No runs yet",
+    "emptyEnabled": "Runs will show up here as soon as the trigger fires.",
+    "emptyDisabled": "Turn the workflow on and it will run the next time its trigger fires.",
+    "branch": "Took \"{{branch}}\"",
+    "showMore": "Show more",
+    "open": "Open the run from {{time}}"
   },
   "run": {
     "title": "Run",
-    "summary": "Summary",
-    "failure": "Why it failed",
-    "failedNode": "Failed step: {{node}}",
-    "missingKey": "Missing value: {{key}}",
-    "interrupted": "The server stopped during the run.",
-    "steps": "Steps",
+    "steps": "What happened",
     "noSteps": "No step ran.",
+    "failure": "This run failed",
+    "failedAt": "Failed at \"{{step}}\"",
+    "interrupted": "The server stopped during the run. The next run will start from the beginning.",
+    "connectBody": "AREA can't reach your {{name}} account. Connect it in Settings and the next run can go through.",
+    "openSettings": "Open settings",
+    "openSettingsNamed": "Open settings to connect {{name}}",
+    "missingBody": "The value \"{{value}}\" from \"{{step}}\" was empty during this run. Check that this step provides it, or edit the workflow.",
+    "missingShort": "A value it uses was empty",
+    "otherBody": "The service refused this step. Check its settings in the workflow, then wait for the next run.",
+    "serviceMessage": "Service message: {{message}}",
+    "editWorkflow": "Edit workflow",
+    "viewWorkflow": "View workflow",
+    "deletedWorkflow": "This workflow was deleted.",
+    "deletedStep": "Deleted step",
+    "unknownStep": "Step {{number}}",
+    "notConnected": "{{name}} is not connected",
+    "trigger": "Trigger",
     "condition": "Condition",
-    "conditionResult": "Condition: {{result}}",
+    "conditionSentence": "If {{left}} {{operator}} {{right}}",
+    "quoted": "\"{{value}}\"",
     "branch": {
-      "true": "true, first branch taken",
-      "false": "false, second branch taken"
+      "true": "If true",
+      "false": "If false"
+    },
+    "branchTaken": "Taken",
+    "branchSkipped": "Skipped",
+    "emptyBranch": "Nothing to do",
+    "result": {
+      "true": "True",
+      "false": "False"
+    },
+    "state": {
+      "fired": "Triggered",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "notRun": "Not run"
     }
   },
   "settings": {
@@ -122,7 +232,10 @@
     "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out",
     "server": "Server",
-    "changeServer": "Change server address"
+    "changeServer": "Change server address",
+    "intro": "Your accounts, language and session.",
+    "languageHint": "Used for the whole app on this device.",
+    "serverCurrent": "Current server"
   },
   "connections": {
     "title": "Connected services",
@@ -143,7 +256,14 @@
     "connectFailed": "{{name}} couldn't be connected",
     "disconnectFailed": "{{name}} wasn't disconnected",
     "notConfigured": "This service isn't set up on this server.",
-    "googleShared": "Gmail and Google Calendar share one Google connection: disconnecting one disconnects both."
+    "google": "Google",
+    "about": {
+      "google": "Read and send Gmail, and add events to Google Calendar. One connection for both.",
+      "github": "React to failed CI runs and open issues in your repositories.",
+      "discord": "Post messages in your Discord channels."
+    },
+    "aboutDefault": "Lets your workflows use {{name}}.",
+    "builtIn": "Always available, no account needed: {{names}}."
   },
   "builder": {
     "templates": {
@@ -426,14 +546,22 @@
       "notify": {
         "name": "Send a notification",
         "description": "Saves a notification to your AREA inbox.",
-        "params": { "message": "Message" },
-        "keys": { "id": "Notification ID" }
+        "params": {
+          "message": "Message"
+        },
+        "keys": {
+          "id": "Notification ID"
+        }
       },
       "create_task": {
         "name": "Create a task",
         "description": "Adds a task to your AREA inbox until you mark it done.",
-        "params": { "message": "Task to complete" },
-        "keys": { "id": "Task ID" }
+        "params": {
+          "message": "Task to complete"
+        },
+        "keys": {
+          "id": "Task ID"
+        }
       }
     },
     "weather": {
@@ -441,8 +569,13 @@
       "current": {
         "name": "Read the current temperature",
         "description": "Checks Open-Meteo for the specified location.",
-        "params": { "latitude": "Latitude", "longitude": "Longitude" },
-        "keys": { "temperature": "Temperature in °C" }
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "keys": {
+          "temperature": "Temperature in °C"
+        }
       },
       "rain_tomorrow": {
         "name": "Rain forecast tomorrow",
@@ -468,5 +601,14 @@
         }
       }
     }
+  },
+  "nav": {
+    "label": "Main",
+    "workflows": "Workflows",
+    "inbox": "Inbox",
+    "settings": "Settings",
+    "back": "Back",
+    "inboxWithCount_one": "Inbox, {{count}} waiting",
+    "inboxWithCount_other": "Inbox, {{count}} waiting"
   }
 }

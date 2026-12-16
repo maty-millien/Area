@@ -9,6 +9,7 @@ const light = {
   text: "#15151B",
   muted: "#6B6B73",
   accent: "#038013",
+  accentBg: "#E3F5E5",
   onAccent: "#FFFFFF",
   secondary: "#047F21",
   errorBg: "#FEF0EE",
@@ -27,6 +28,7 @@ const dark: typeof light = {
   text: "#F1F1F9",
   muted: "#9D9DA6",
   accent: "#67DC66",
+  accentBg: "#14301B",
   onAccent: "#111318",
   secondary: "#59DE65",
   errorBg: "#371614",
@@ -49,7 +51,7 @@ export const font = {
 const capTrim = { textBoxTrim: "trim-both", textBoxEdge: "cap alphabetic" }
 
 export const ui = StyleSheet.create({
-  title: { fontFamily: font.bold, fontSize: 24 },
+  title: { fontFamily: font.bold, fontSize: 26, letterSpacing: -0.3 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
   label: { fontFamily: font.semibold, fontSize: 14 },
   hint: { fontFamily: font.semibold, fontSize: 12 },

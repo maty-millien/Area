@@ -4,9 +4,9 @@ An automation platform in the spirit of IFTTT and Zapier, built for Epitech by A
 
 ## MVP demo
 
-With Docker and Bun running, use `bun install --frozen-lockfile` and `bun run demo`. This builds the web client and server, starts a separate PostgreSQL volume, follows the local verification link and prints the demo login for http://localhost:18081. The password stays in `.env.demo`. The two examples start disabled. Turn them on, close the tab and reopen it after 90 seconds to see the runs and inbox. Turn them off afterwards. `bun run demo --stop` stops this stack and preserves the data.
+With Docker and Bun running, use `bun install --frozen-lockfile` and `bun run demo`. This builds the web client and server, starts a separate PostgreSQL volume, follows the local verification link and prints the demo login for http://localhost:18081. The password stays in `.env.demo`. The command then stays in the foreground and streams the server and web logs, like `bun run dev`. Press Ctrl+C to stop the whole stack. The data is kept for the next run. The two examples start disabled. Turn them on, close the tab and reopen it after 90 seconds to see the runs and inbox. Turn them off afterwards.
 
-See the [defense script](DEFENSE.md), [updated plan](MVP.md) and [connector setup](CONNECTORS.md).
+See the [defense script](DEFENSE.md), [updated plan](MVP.md), [connector setup](CONNECTORS.md) and [how to add a node](HOWTOCONTRIBUTE.md).
 
 ## Repository
 

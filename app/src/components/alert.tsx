@@ -1,8 +1,12 @@
 import type { ReactNode } from "react"
 import { StyleSheet, Text, View } from "react-native"
+import SuccessIcon from "rn-remixicon/checkbox-circle-line"
+import ErrorIcon from "rn-remixicon/error-warning-line"
 
 import { ui, useColors } from "../lib/theme"
 import { Button } from "./button"
+
+const icons = { error: ErrorIcon, success: SuccessIcon }
 
 export function Alert({
   tone,
@@ -16,19 +20,18 @@ export function Alert({
   action?: { label: string; onPress: () => void }
 }) {
   const colors = useColors()
+  const Icon = icons[tone]
+  const fg = colors[`${tone}Fg`]
   return (
     <View
       role="alert"
       style={[styles.alert, { backgroundColor: colors[`${tone}Bg`] }]}
     >
+      <Icon width={20} height={20} fill={fg} aria-hidden />
       <View style={styles.text}>
-        <Text style={[ui.label, ui.trim, { color: colors[`${tone}Fg`] }]}>
-          {title}
-        </Text>
+        <Text style={[ui.label, { color: fg }]}>{title}</Text>
         {children ? (
-          <Text style={[ui.body, ui.trim, { color: colors.muted }]}>
-            {children}
-          </Text>
+          <Text style={[ui.body, { color: colors.text }]}>{children}</Text>
         ) : null}
       </View>
       {action ? <Button variant="secondary" {...action} /> : null}
@@ -38,12 +41,12 @@ export function Alert({
 
 const styles = StyleSheet.create({
   alert: {
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 16,
+    padding: 16,
     gap: 12,
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     flexWrap: "wrap"
   },
-  text: { flex: 1, minWidth: 180, gap: 8 }
+  text: { flex: 1, minWidth: 180, gap: 4, paddingTop: 1 }
 })

@@ -63,13 +63,27 @@ export const WorkflowInput = t.Object({
   graph: Graph
 })
 
+const LastRun = t.Nullable(
+  t.Object({
+    status: t.Union([
+      t.Literal("running"),
+      t.Literal("succeeded"),
+      t.Literal("failed")
+    ]),
+    startedAt: t.String({ format: "date-time" }),
+    finishedAt: t.Nullable(t.String({ format: "date-time" }))
+  }),
+  { description: "The newest run, or null when the workflow never ran" }
+)
+
 export const Workflow = t.Object({
   id: t.String(),
   name: t.String(),
   enabled: t.Boolean(),
   graph: Graph,
   createdAt: t.String({ format: "date-time" }),
-  updatedAt: t.String({ format: "date-time" })
+  updatedAt: t.String({ format: "date-time" }),
+  lastRun: LastRun
 })
 
 export const InvalidWorkflow = t.Object({

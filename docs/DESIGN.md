@@ -42,7 +42,7 @@ The generated files are in `app/assets/`, except the favicons, which the web exp
 
 | Role            | Size | Weight          |
 | --------------- | ---- | --------------- |
-| Page title      | 24   | Bold (700)      |
+| Page title      | 26   | Bold (700)      |
 | Card title      | 16   | Bold (700)      |
 | Body text       | 14   | Regular (400)   |
 | Labels, buttons | 14   | Semibold (600)  |
@@ -55,18 +55,19 @@ Numbers that change, like counters and run times, use tabular figures (`fontVari
 
 The neutrals are a cool gray with a hint of blue (Zinc). The brand color is the solid color at the center of the gradient, and it's the only color used for primary buttons and switches. The light mode uses the deep gradient with white on top, the dark mode the bright gradient with black on top, so both modes look like the same brand.
 
-| Token           | Light     | Dark      | Use                                                         |
-| --------------- | --------- | --------- | ----------------------------------------------------------- |
-| `page`          | `#F6F6F9` | `#0D0D11` | Screen background                                           |
-| `surface`       | `#FFFFFF` | `#16161A` | Cards, top bar, dialogs                                     |
-| `subtle`        | `#F0F0F3` | `#1F1F23` | Fields, secondary buttons, selected nav item, service chips |
-| `border`        | `#E1E1E5` | `#2D2D32` | Dividers between rows inside a card, never around it        |
-| `border-strong` | `#CACAD0` | `#424247` | Not for controls: under 3:1 on `surface`                    |
-| `text`          | `#15151B` | `#F1F1F9` | Text                                                        |
-| `muted`         | `#6B6B73` | `#9D9DA6` | Secondary text, ghost buttons, placeholders, off controls   |
-| `accent`        | `#038013` | `#67DC66` | Primary buttons, switch track when on                       |
-| `on-accent`     | `#FFFFFF` | `#111318` | Text and icons on `accent`                                  |
-| `secondary`     | `#047F21` | `#59DE65` | Links, focus ring                                           |
+| Token           | Light     | Dark      | Use                                                       |
+| --------------- | --------- | --------- | --------------------------------------------------------- |
+| `page`          | `#F6F6F9` | `#0D0D11` | Screen background                                         |
+| `surface`       | `#FFFFFF` | `#16161A` | Cards, top bar, dialogs                                   |
+| `subtle`        | `#F0F0F3` | `#1F1F23` | Fields, secondary buttons, hovered rows and nav items     |
+| `border`        | `#E1E1E5` | `#2D2D32` | Dividers between rows inside a card, never around it      |
+| `border-strong` | `#CACAD0` | `#424247` | Not for controls: under 3:1 on `surface`                  |
+| `text`          | `#15151B` | `#F1F1F9` | Text                                                      |
+| `muted`         | `#6B6B73` | `#9D9DA6` | Secondary text, ghost buttons, placeholders, off controls |
+| `accent`        | `#038013` | `#67DC66` | Primary buttons, switch track when on, nav count badge    |
+| `accent-bg`     | `#E3F5E5` | `#14301B` | Selected nav item and tab                                 |
+| `on-accent`     | `#FFFFFF` | `#111318` | Text and icons on `accent`                                |
+| `secondary`     | `#047F21` | `#59DE65` | Links, focus ring                                         |
 
 Status colors come in three parts: a background for badges and alerts, a foreground for their text, and a border kept for later use (flat alerts don't draw it).
 
@@ -110,6 +111,53 @@ Switches and avatars are fully round. Spacing is in density-independent pixels, 
 - **Radio**: a `muted` ring when unchecked, `accent` when checked.
 - **Link**: `secondary`, semibold, underlined.
 
+## Layout
+
+### Navigation
+
+Signed in, every screen shares one top bar on `surface`: a back arrow on detail pages, the logo, then the three sections, Workflows, Inbox and Settings. The current section is filled with `accent-bg`, its icon in `secondary` and its label in `text`; the others are `muted` and get `subtle` on hover. Inbox carries a count badge (`accent` fill, `on-accent` text, "99+" above 99) of the open items from `GET /api/inbox`, refreshed on each page change.
+
+Under 700 px the top bar keeps only the back arrow and the logo, and the sections move to a bottom tab bar: three equal tabs, icon above label, at least 60 px high, the current one with an `accent-bg` pill behind its icon. Both bars are a `navigation` landmark whose links set `aria-current="page"`, and the Inbox link says its count in words ("Inbox, 3 waiting"), never as a bare number.
+
+The sign-in, sign-up and server screens show the logo only.
+
+The back arrow goes back in history when there is one, and otherwise to the parent page: the list for a workflow or a run, the workflow for its editor.
+
+### Pages
+
+`Screen` centers the content at 960 px wide, or 1200 px with `wide` for the builder, with 24 px side padding and 32 px on top (16 and 20 under 700 px). Every page opens with a `PageHeader`: the title (the only `h1`), an optional subtitle in `muted` that sums up the page ("3 active of 4"), and the actions on the right, wrapping under the title on narrow screens. Sections inside a page start with an `h2`.
+
+## Services
+
+Each service has an icon and a tint, in `app/src/lib/services.ts`. `ServiceIcon` draws the icon in the tint on a tile of the same tint at 12% opacity, with continuous corners. Every place that shows a service, an Action or a REAction shows its icon: `ServiceIcon service={serviceOf(typeId)}`. An unknown service falls back to a gray plug.
+
+| Service  | Icon           | Light     | Dark      |
+| -------- | -------------- | --------- | --------- |
+| Gmail    | mail           | `#C5221F` | `#FF8A80` |
+| Calendar | calendar-event | `#1A67D2` | `#8AB4F8` |
+| GitHub   | github         | `#24292F` | `#E6EDF3` |
+| Discord  | discord        | `#4752C4` | `#A5ACFF` |
+| Timer    | timer          | `#9A5B00` | `#F5B54A` |
+| iCal     | rss            | `#7A3EC8` | `#C9A4FF` |
+| Weather  | sun-cloudy     | `#0B7285` | `#66D9E8` |
+| Inbox    | inbox-2        | `#038013` | `#67DC66` |
+
+## Workflow screens
+
+- **Workflow card** (list): the name, the trigger in plain words ("Every day at 15:30"), the switch with "Active" or "Paused" next to it, then the flow as service icons joined by arrows (a branch icon marks the condition, consecutive steps of the same service count once, five icons at most) and the last run: its status badge and relative time, or "Never run". The whole card is one link to the workflow; the switch sits beside the link, never inside it. Two columns from 700 px.
+- **Flow diagram** (workflow page): the trigger card, then each step, joined by a short vertical line. A node card shows the service icon, "When" or "Step 2" with the service name, the Action or REAction name, and its settings as label and value. The condition reads as a sentence ("If Temperature contains "-"") and its two branches, "If yes" and "Otherwise", sit side by side, stacked under 700 px. An empty branch says that nothing happens.
+- **Run list**: one row per run with its status badge, the relative time (the full date on hover), the branch taken and the duration, and the failure message under it in `error-fg`. Each row links to the run. Ten rows, then "Show more".
+- **Empty states**: an icon in a `subtle` tile, a title, one or two sentences, and at most one primary action.
+
+## No raw internals
+
+Users never see how a workflow is stored:
+
+- No node ids (`trigger`, `task`, `node_1`), no UUIDs: name a step by its place ("Step 2") and its type, from the catalog labels (`catalogLabels`, `useBuilderText`) translated through i18n.
+- No `{{ node.key }}` on its own: a reference is shown as a chip with the key's label ("Temperature"), tinted with the color of the service that produces it.
+- No ISO timestamps: use `formatRelative` for recent events with the full date from `formatDateTime` on hover, `formatTime` for times of day and `formatDuration` for lengths.
+- No server type ids or English fallbacks when a translation exists; an unknown type reads "Unknown step".
+
 ## Accessibility
 
 Every text pair passes WCAG AA (4.5:1) in both modes. The lowest ratios are in light mode:
@@ -128,4 +176,4 @@ Every text pair passes WCAG AA (4.5:1) in both modes. The lowest ratios are in l
 
 The flat style has one cost: the fill of a field is only 1.14:1 against a card, below the 3:1 that WCAG 1.4.11 asks for the boundary of a control. We make up for it with what the rule also accepts: every field has a visible label, the focus ring is `secondary` (4.5:1 or more on every fill), and an invalid field gets a red ring and a written message, never the color alone.
 
-Status is never shown by color only: badges and alerts always carry a word ("Failed", "Active").
+Status is never shown by color only: badges and alerts always carry a word ("Failed", "Active"), and a switch has a word next to it.

@@ -5,9 +5,42 @@
   },
   "inbox": {
     "title": "Boîte de réception",
-    "empty": "Aucune tâche ni notification en attente.",
-    "done": "Terminer",
-    "dismiss": "Masquer"
+    "filter": "Afficher",
+    "filters": {
+      "tasks": "À faire",
+      "notifications": "Notifications",
+      "all": "Tout"
+    },
+    "summary": "{{tasks}} · {{notifications}}",
+    "tasksCount_one": "{{count}} tâche à faire",
+    "tasksCount_other": "{{count}} tâches à faire",
+    "notificationsCount_one": "{{count}} notification",
+    "notificationsCount_other": "{{count}} notifications",
+    "allClear": "Vous êtes à jour.",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "taskMeta": "Tâche · {{time}}",
+    "notificationMeta": "Notification · {{time}}",
+    "completeNamed": "Marquer comme fait : {{message}}",
+    "dismiss": "Masquer",
+    "dismissNamed": "Masquer : {{message}}",
+    "dismissAll": "Tout masquer",
+    "dismissAllNamed_one": "Tout masquer, {{count}} notification",
+    "dismissAllNamed_other": "Tout masquer, {{count}} notifications",
+    "empty": {
+      "tasks": {
+        "title": "Rien à faire",
+        "body": "Les tâches créées par vos workflows apparaissent ici. Cochez-les une fois faites."
+      },
+      "notifications": {
+        "title": "Aucune notification",
+        "body": "Vos workflows vous préviennent ici quand il se passe quelque chose."
+      },
+      "all": {
+        "title": "Votre boîte est vide",
+        "body": "Les tâches et notifications de vos workflows arriveront ici."
+      }
+    }
   },
   "common": {
     "loading": "Chargement",
@@ -25,7 +58,7 @@
   },
   "auth": {
     "signIn": {
-      "title": "Connexion",
+      "title": "Bon retour",
       "intro": "Vos workflows continuent de tourner pendant votre absence.",
       "noAccount": "Pas encore de compte ?",
       "createOne": "En créer un",
@@ -69,7 +102,17 @@
       "unknownBody": "Le serveur n'a pas répondu. Réessayez dans un instant."
     },
     "server": "Serveur : {{address}}",
-    "changeServer": "Changer"
+    "changeServer": "Changer",
+    "pitch": {
+      "title": "Faites travailler vos apps ensemble",
+      "body": "Quand il se passe quelque chose dans un service, AREA agit dans un autre. Sans code, et même pendant votre absence.",
+      "examples": {
+        "ci": "La CI échoue, message sur Discord",
+        "pause": "Chaque jour à 15:30, une tâche pause",
+        "frost": "Gel prévu, envoi d'un e-mail",
+        "holiday": "Férié demain, ajout à l'agenda"
+      }
+    }
   },
   "server": {
     "title": "Serveur",
@@ -77,42 +120,109 @@
     "hint": "Par exemple https://area.example.com. Sur l'émulateur Android, votre ordinateur est à l'adresse 10.0.2.2.",
     "current": "Serveur actuel : {{address}}",
     "save": "Tester et enregistrer",
-    "invalid": "Saisissez une adresse http ou https, comme https://area.example.com."
+    "invalid": "Saisissez une adresse http ou https, comme https://area.example.com.",
+    "intro": "Le serveur AREA auquel cette application se connecte."
   },
   "workflows": {
     "title": "Workflows",
-    "empty": "Aucun workflow pour l'instant. Ils se créent dans le builder web.",
-    "enabled": "Actif",
-    "disabled": "Inactif",
     "toggle": "Activer {{name}}",
-    "toggleFailed": "{{name}} n'a pas été modifié"
+    "toggleFailed": "{{name}} n'a pas été modifié",
+    "summary_one": "{{count}} actif sur {{total}}",
+    "summary_other": "{{count}} actifs sur {{total}}",
+    "emptyTitle": "Aucun workflow pour l'instant",
+    "emptyBody": "Un workflow lance des REActions chaque fois qu'une Action se produit. Partez d'un modèle pour créer le premier en une minute.",
+    "emptyBodyMobile": "Créez votre premier workflow depuis le site web d'AREA.",
+    "fromTemplate": "Partir d'un modèle",
+    "never": "Jamais exécuté",
+    "unknownType": "Étape inconnue",
+    "triggers": {
+      "everyMinutes_one": "Toutes les minutes",
+      "everyMinutes_other": "Toutes les {{count}} minutes",
+      "daily": "Tous les jours à {{time}}",
+      "githubFailed": "Échec GitHub Actions sur {{repository}}",
+      "newMail": "Nouveau mail : {{query}}",
+      "calendarSoon": "{{minutes}} min avant chaque événement de l'agenda",
+      "feedSoon": "{{minutes}} min avant chaque événement du flux",
+      "feedNew": "Nouvel événement dans un flux iCal",
+      "discordMessage": "Nouveau message dans un salon Discord",
+      "rainTomorrow": "Pluie prévue demain",
+      "coldTomorrow": "Moins de {{degrees}} °C demain"
+    },
+    "detail": {
+      "flow": "Déroulement",
+      "trigger": "Quand",
+      "step": "Étape {{number}}",
+      "if": "Si",
+      "quoted": "« {{text}} »",
+      "operators": {
+        "equals": "est",
+        "contains": "contient"
+      },
+      "ifTrue": "Si oui",
+      "ifFalse": "Sinon",
+      "emptyBranch": "Rien ne se passe, le workflow s'arrête.",
+      "noParams": "Aucun réglage",
+      "on": "Actif",
+      "off": "En pause"
+    }
   },
   "runs": {
     "title": "Exécutions",
-    "heading": "Exécutions de {{name}}",
-    "empty": "Ce workflow ne s'est pas encore exécuté.",
     "started": "Démarrée le {{date}}",
     "duration": "Durée : {{duration}}",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",
       "failed": "Échouée"
-    }
+    },
+    "emptyTitle": "Pas encore d'exécution",
+    "emptyEnabled": "Les exécutions apparaîtront ici dès que le déclencheur se produira.",
+    "emptyDisabled": "Activez le workflow : il se lancera au prochain déclencheur.",
+    "branch": "Branche « {{branch}} »",
+    "showMore": "Afficher plus",
+    "open": "Ouvrir l'exécution {{time}}"
   },
   "run": {
     "title": "Exécution",
-    "summary": "Résumé",
-    "failure": "Cause de l'échec",
-    "failedNode": "Étape en échec : {{node}}",
-    "missingKey": "Valeur manquante : {{key}}",
-    "interrupted": "Le serveur s'est arrêté pendant l'exécution.",
-    "steps": "Étapes",
+    "steps": "Déroulé",
     "noSteps": "Aucune étape exécutée.",
+    "failure": "Cette exécution a échoué",
+    "failedAt": "Échec à l'étape « {{step}} »",
+    "interrupted": "Le serveur s'est arrêté pendant l'exécution. La prochaine exécution repartira du début.",
+    "connectBody": "AREA n'a pas accès à votre compte {{name}}. Connectez-le dans les réglages : la prochaine exécution pourra aboutir.",
+    "openSettings": "Ouvrir les réglages",
+    "openSettingsNamed": "Ouvrir les réglages pour connecter {{name}}",
+    "missingBody": "La valeur « {{value}} » de « {{step}} » était vide lors de cette exécution. Vérifiez que cette étape la fournit, ou modifiez le workflow.",
+    "missingShort": "Une valeur utilisée était vide",
+    "otherBody": "Le service a refusé cette étape. Vérifiez ses paramètres dans le workflow, puis attendez la prochaine exécution.",
+    "serviceMessage": "Message du service : {{message}}",
+    "editWorkflow": "Modifier le workflow",
+    "viewWorkflow": "Voir le workflow",
+    "deletedWorkflow": "Ce workflow a été supprimé.",
+    "deletedStep": "Étape supprimée",
+    "unknownStep": "Étape {{number}}",
+    "notConnected": "{{name}} n'est pas connecté",
+    "trigger": "Déclencheur",
     "condition": "Condition",
-    "conditionResult": "Condition : {{result}}",
+    "conditionSentence": "Si {{left}} {{operator}} {{right}}",
+    "quoted": "« {{value}} »",
     "branch": {
-      "true": "vraie, première branche suivie",
-      "false": "fausse, seconde branche suivie"
+      "true": "Si vrai",
+      "false": "Si faux"
+    },
+    "branchTaken": "Suivie",
+    "branchSkipped": "Ignorée",
+    "emptyBranch": "Rien à faire",
+    "result": {
+      "true": "Vraie",
+      "false": "Fausse"
+    },
+    "state": {
+      "fired": "Déclenché",
+      "succeeded": "Réussie",
+      "failed": "Échouée",
+      "skipped": "Ignorée",
+      "notRun": "Non exécutée"
     }
   },
   "settings": {
@@ -122,11 +232,14 @@
     "signedInAs": "Connecté en tant que {{email}}",
     "signOut": "Se déconnecter",
     "server": "Serveur",
-    "changeServer": "Changer l'adresse du serveur"
+    "changeServer": "Changer l'adresse du serveur",
+    "intro": "Vos comptes, votre langue et votre session.",
+    "languageHint": "Utilisée dans toute l'application sur cet appareil.",
+    "serverCurrent": "Serveur actuel"
   },
   "connections": {
     "title": "Services connectés",
-    "intro": "Connecte un compte pour que tes workflows utilisent ses Actions et REActions.",
+    "intro": "Connectez un compte pour que vos workflows utilisent ses Actions et REActions.",
     "connect": "Connecter",
     "connectNamed": "Connecter {{name}}",
     "disconnect": "Déconnecter",
@@ -136,14 +249,21 @@
     "connected": "{{name}} connecté",
     "failed": "La connexion n'a pas abouti",
     "reasons": {
-      "cancelled": "Tu as annulé ou refusé l'accès. Réessaie quand tu veux.",
-      "exchange": "Le service n'a pas confirmé la connexion. Réessaie dans un instant.",
-      "unknown": "Le service a rencontré un problème. Réessaie."
+      "cancelled": "Vous avez annulé ou refusé l'accès. Réessayez quand vous voulez.",
+      "exchange": "Le service n'a pas confirmé la connexion. Réessayez dans un instant.",
+      "unknown": "Le service a rencontré un problème. Réessayez."
     },
     "connectFailed": "Impossible de connecter {{name}}",
     "disconnectFailed": "{{name}} n'a pas été déconnecté",
     "notConfigured": "Ce service n'est pas configuré sur ce serveur.",
-    "googleShared": "Gmail et Google Agenda partagent une seule connexion Google : en déconnecter un déconnecte les deux."
+    "google": "Google",
+    "about": {
+      "google": "Lire et envoyer des mails Gmail, et ajouter des événements à Google Agenda. Une seule connexion pour les deux.",
+      "github": "Réagir aux échecs de CI et ouvrir des issues dans vos dépôts.",
+      "discord": "Publier des messages dans vos salons Discord."
+    },
+    "aboutDefault": "Permet à vos workflows d'utiliser {{name}}.",
+    "builtIn": "Toujours disponibles, sans compte : {{names}}."
   },
   "builder": {
     "templates": {
@@ -426,14 +546,22 @@
       "notify": {
         "name": "Envoyer une notification",
         "description": "Enregistre une notification dans votre boîte de réception AREA.",
-        "params": { "message": "Message" },
-        "keys": { "id": "Identifiant de la notification" }
+        "params": {
+          "message": "Message"
+        },
+        "keys": {
+          "id": "Identifiant de la notification"
+        }
       },
       "create_task": {
         "name": "Créer une tâche",
         "description": "Ajoute une tâche à votre boîte de réception AREA.",
-        "params": { "message": "Tâche à réaliser" },
-        "keys": { "id": "Identifiant de la tâche" }
+        "params": {
+          "message": "Tâche à réaliser"
+        },
+        "keys": {
+          "id": "Identifiant de la tâche"
+        }
       }
     },
     "weather": {
@@ -441,8 +569,13 @@
       "current": {
         "name": "Lire la température actuelle",
         "description": "Consulte Open-Meteo pour le lieu indiqué.",
-        "params": { "latitude": "Latitude", "longitude": "Longitude" },
-        "keys": { "temperature": "Température en °C" }
+        "params": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "keys": {
+          "temperature": "Température en °C"
+        }
       },
       "rain_tomorrow": {
         "name": "Pluie prévue demain",
@@ -468,5 +601,14 @@
         }
       }
     }
+  },
+  "nav": {
+    "label": "Principale",
+    "workflows": "Workflows",
+    "inbox": "Boîte de réception",
+    "settings": "Réglages",
+    "back": "Retour",
+    "inboxWithCount_one": "Boîte de réception, {{count}} en attente",
+    "inboxWithCount_other": "Boîte de réception, {{count}} en attente"
   }
 }

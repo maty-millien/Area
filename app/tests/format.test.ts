@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test"
 
-import { formatDateTime, formatDuration } from "../src/lib/format"
+import {
+  formatDateTime,
+  formatDuration,
+  formatRelative
+} from "../src/lib/format"
 
 describe("formatDuration", () => {
   test("shows milliseconds under one second", () => {
@@ -41,6 +45,32 @@ describe("formatDuration", () => {
         "en"
       )
     ).toBe("0 ms")
+  })
+})
+
+describe("formatRelative", () => {
+  const now = Date.parse("2026-12-16T12:00:00.000Z")
+
+  test("says now for the last few seconds", () => {
+    expect(formatRelative("2026-12-16T11:59:30.000Z", "en", now)).toBe("now")
+  })
+
+  test("picks the largest fitting unit", () => {
+    expect(formatRelative("2026-12-16T11:55:00.000Z", "en", now)).toBe(
+      "5 minutes ago"
+    )
+    expect(formatRelative("2026-12-16T09:00:00.000Z", "en", now)).toBe(
+      "3 hours ago"
+    )
+    expect(formatRelative("2026-12-15T12:00:00.000Z", "en", now)).toBe(
+      "yesterday"
+    )
+  })
+
+  test("follows the language", () => {
+    expect(formatRelative("2026-12-16T11:55:00.000Z", "fr", now)).toBe(
+      "il y a 5 minutes"
+    )
   })
 })
 

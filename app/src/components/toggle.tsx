@@ -11,17 +11,20 @@ declare module "react-native" {
 export function Toggle({
   label,
   value,
-  onChange
+  onChange,
+  disabled = false
 }: {
   label: string
   value: boolean
   onChange: (value: boolean) => void
+  disabled?: boolean
 }) {
   const colors = useColors()
   return (
     <Switch
       accessibilityLabel={label}
       value={value}
+      disabled={disabled}
       onValueChange={onChange}
       trackColor={{ false: colors.muted, true: colors.accent }}
       thumbColor={colors.text}

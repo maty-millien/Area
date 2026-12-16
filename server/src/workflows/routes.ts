@@ -1,8 +1,8 @@
-import { and, eq, sql } from "drizzle-orm"
+import { and, desc, eq, type SQL, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 
 import { db, isUuid } from "../db/client"
-import { workflows as table } from "../db/schema"
+import { runs, workflows as table } from "../db/schema"
 import { ErrorBody } from "../errors"
 import { registry } from "../services/registry"
 import { signedIn } from "../session"
@@ -12,27 +12,53 @@ import { validateGraph } from "./validate"
 export const ownedWorkflow = (id: string, userId: string) =>
   isUuid(id) ? and(eq(table.id, id), eq(table.userId, userId)) : undefined
 
+const lastRun = db
+  .select({
+    status: runs.status,
+    startedAt: runs.startedAt,
+    finishedAt: runs.finishedAt
+  })
+  .from(runs)
+  .where(eq(runs.workflowId, table.id))
+  .orderBy(desc(runs.startedAt))
+  .limit(1)
+  .as("last_run")
+
+const selectWorkflows = async (where: SQL) =>
+  (
+    await db
+      .select({
+        workflow: table,
+        status: lastRun.status,
+        startedAt: lastRun.startedAt,
+        finishedAt: lastRun.finishedAt
+      })
+      .from(table)
+      .leftJoinLateral(lastRun, sql`true`)
+      .where(where)
+      .orderBy(table.createdAt)
+  ).map(({ workflow, status, startedAt, finishedAt }) => ({
+    id: workflow.id,
+    name: workflow.name,
+    enabled: workflow.enabled,
+    graph: workflow.graph,
+    createdAt: workflow.createdAt.toISOString(),
+    updatedAt: workflow.updatedAt.toISOString(),
+    lastRun:
+      status && startedAt
+        ? {
+            status,
+            startedAt: startedAt.toISOString(),
+            finishedAt: finishedAt?.toISOString() ?? null
+          }
+        : null
+  }))
+
 const findWorkflow = async (id: string, userId: string) => {
   const where = ownedWorkflow(id, userId)
-  const [row] = where ? await db.select().from(table).where(where) : []
-  return row
+  const [workflow] = where ? await selectWorkflows(where) : []
+  return workflow
 }
-
-const toWorkflow = ({
-  id,
-  name,
-  enabled,
-  graph,
-  createdAt,
-  updatedAt
-}: typeof table.$inferSelect) => ({
-  id,
-  name,
-  enabled,
-  graph,
-  createdAt: createdAt.toISOString(),
-  updatedAt: updatedAt.toISOString()
-})
 
 const invalid = (body: typeof WorkflowInput.static) => {
   const errors = validateGraph(body.graph, registry)
@@ -58,22 +84,11 @@ export const workflows = new Elysia({ prefix: "/workflows" })
         ]
       })
   })
-  .get(
-    "",
-    async ({ user }) =>
-      (
-        await db
-          .select()
-          .from(table)
-          .where(eq(table.userId, user.id))
-          .orderBy(table.createdAt)
-      ).map(toWorkflow),
-    {
-      signedIn: true,
-      response: { 200: t.Array(Workflow), 401: ErrorBody },
-      detail: { ...detail, summary: "List workflows" }
-    }
-  )
+  .get("", async ({ user }) => selectWorkflows(eq(table.userId, user.id)), {
+    signedIn: true,
+    response: { 200: t.Array(Workflow), 401: ErrorBody },
+    detail: { ...detail, summary: "List workflows" }
+  })
   .post(
     "",
     async ({ body, status, user }) => {
@@ -82,9 +97,10 @@ export const workflows = new Elysia({ prefix: "/workflows" })
       const [row] = await db
         .insert(table)
         .values({ ...body, userId: user.id })
-        .returning()
-      if (!row) throw new Error("The workflow was not saved")
-      return status(201, toWorkflow(row))
+        .returning({ id: table.id })
+      const workflow = row && (await findWorkflow(row.id, user.id))
+      if (!workflow) throw new Error("The workflow was not saved")
+      return status(201, workflow)
     },
     {
       body: WorkflowInput,
@@ -96,8 +112,8 @@ export const workflows = new Elysia({ prefix: "/workflows" })
   .get(
     "/:id",
     async ({ params, status, user }) => {
-      const row = await findWorkflow(params.id, user.id)
-      return row ? toWorkflow(row) : status(404, notFound)
+      const workflow = await findWorkflow(params.id, user.id)
+      return workflow ?? status(404, notFound)
     },
     {
       params: idParams,
@@ -121,8 +137,9 @@ export const workflows = new Elysia({ prefix: "/workflows" })
           updatedAt: new Date()
         })
         .where(eq(table.id, current.id))
-        .returning()
-      return row ? toWorkflow(row) : status(404, notFound)
+        .returning({ id: table.id })
+      const workflow = row && (await findWorkflow(row.id, user.id))
+      return workflow ?? status(404, notFound)
     },
     {
       params: idParams,
@@ -150,9 +167,10 @@ export const workflows = new Elysia({ prefix: "/workflows" })
               updatedAt: new Date()
             })
             .where(where)
-            .returning()
+            .returning({ id: table.id })
         : []
-      return row ? toWorkflow(row) : status(404, notFound)
+      const workflow = row && (await findWorkflow(row.id, user.id))
+      return workflow ?? status(404, notFound)
     },
     {
       params: idParams,

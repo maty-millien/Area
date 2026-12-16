@@ -169,7 +169,7 @@ One third of 8 is about 3 points. Delivered: 3 points. Partly observable: the ot
 | ENG-ADR     | 1      | Sefkan  | Delivered: three dated records with status, alternatives and consequences                                                                          | A record per new structural decision (inbox)                |
 | SYS-HEALTH  | 1      | Sefkan  | Delivered: `/api/health` names the failing dependency within one second (`health.test.ts`). Stopping the `db` container turns `database` to `down` | Repeat with production credentials                          |
 | SEC-CRYPTO  | 2      | Nawfal  | Ciphertext in the `connections` table, tampering refused in `crypto.test.ts`                                                                       | Dump before and after, no token in logs, key rotation, note |
-| ENG-EXT     | 2      | Maty    | One registry feeds `about.json`, validation and the builder. [Extension procedure](../HOWTOCONTRIBUTE.md)                                          | Add a node live at the defense                              |
+| ENG-EXT     | 2      | Maty    | One registry feeds `about.json`, validation and the builder. [Extension procedure](HOWTOCONTRIBUTE.md)                                             | Add a node live at the defense                              |
 | SYS-SECRETS | 1      | Sefkan  | Secrets only in `.env`, `.env.example` in the repository                                                                                           | Secret scanning over the history in CI                      |
 
 ## Known limits

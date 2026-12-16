@@ -8,7 +8,7 @@ Fiche pour la soutenance du mercredi 16/12, de 12:15 à 13:00. Le détail est da
 - [ ] Ouvrir `http://localhost:18081`, vérifier qu'on est connecté et que les deux workflows sont là, désactivés.
 - [ ] Ouvrir un onglet sur `/openapi`, un sur `/about.json`, un sur `/api/health`.
 - [ ] Ouvrir dans l'éditeur : `server/src/hooks/scheduler.ts`, `server/src/runs/engine.ts`, `server/src/services/registry.ts`.
-- [ ] Un terminal prêt pour `docker stop area-demo-db-1`. Pour tout arrêter après la démo : `bun run demo --stop`.
+- [ ] Un terminal prêt pour `docker stop area-demo-db-1`. Pour tout arrêter après la démo : Ctrl+C dans le terminal de `bun run demo`.
 
 ## Déroulé
 
@@ -82,7 +82,7 @@ Basé sur l'historique git. Chacun parle de **sa** décision : le besoin, les op
 
 - **Commits** : sujet et décisions projet (#1, #26, #28), sélection serveur (#27), monorepo et contrat API (#32), moteur de workflows (#33), outils Ox (#34), ADR et README (#35), charte graphique (#37), écrans de compte (#43), intégration MVP (inbox, démo, docs).
 - **Décision** : un workflow = une ligne avec un graphe en JSONB (ADR 0001). Le format n'a pas de place pour une boucle, une fusion ou une deuxième condition, donc le schéma seul refuse ce que le sujet interdit. Les références `{{ node.key }}` sont du remplacement de texte, jamais du code exécuté.
-- **Feature** : ENG-EXT. Un seul registre alimente `about.json`, la validation et le builder. Montrer `git show --stat 50de85f` : la conversion d'heure a demandé deux fichiers, sans changement du moteur. Pour ajouter une étape en direct, suivre [HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md).
+- **Feature** : ENG-EXT. Un seul registre alimente `about.json`, la validation et le builder. Montrer `git show --stat 50de85f` : la conversion d'heure a demandé deux fichiers, sans changement du moteur. Pour ajouter une étape en direct, suivre [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md).
 
 ### Nawfal (3 min)
 

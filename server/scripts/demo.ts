@@ -31,84 +31,82 @@ const values = Object.fromEntries(
       return [line.slice(0, index), line.slice(index + 1)]
     })
 )
-const compose = (...args: string[]) => {
-  const result = Bun.spawnSync(
-    [
-      "docker",
-      "compose",
-      "-f",
-      "docker-compose.yml",
-      "--env-file",
-      file,
-      "-p",
-      "area-demo",
-      ...args
-    ],
-    {
-      env: {
-        ...process.env,
-        ...values,
-        AREA_DOMAIN: ":80",
-        AREA_WEB_PORT: "127.0.0.1:18081",
-        AREA_API_PORT: "18080",
-        AREA_WEB_HTTPS_PORT: "127.0.0.1:18443",
-        BETTER_AUTH_URL: origin,
-        GOOGLE_CLIENT_ID: "",
-        GOOGLE_CLIENT_SECRET: "",
-        GITHUB_CLIENT_ID: "",
-        GITHUB_CLIENT_SECRET: "",
-        DISCORD_CLIENT_ID: "",
-        DISCORD_CLIENT_SECRET: "",
-        DISCORD_BOT_TOKEN: ""
-      },
-      stderr: "inherit",
-      stdout: args[0] === "logs" ? "pipe" : "inherit"
-    }
-  )
-  if (!result.success) throw new Error("Docker Compose failed")
-  return result.stdout?.toString() ?? ""
+const command = [
+  "docker",
+  "compose",
+  "-f",
+  "docker-compose.yml",
+  "--env-file",
+  file,
+  "-p",
+  "area-demo"
+]
+const env = {
+  ...process.env,
+  ...values,
+  AREA_DOMAIN: ":80",
+  AREA_WEB_PORT: "127.0.0.1:18081",
+  AREA_API_PORT: "18080",
+  AREA_WEB_HTTPS_PORT: "127.0.0.1:18443",
+  BETTER_AUTH_URL: origin,
+  GOOGLE_CLIENT_ID: "",
+  GOOGLE_CLIENT_SECRET: "",
+  GITHUB_CLIENT_ID: "",
+  GITHUB_CLIENT_SECRET: "",
+  DISCORD_CLIENT_ID: "",
+  DISCORD_CLIENT_SECRET: "",
+  DISCORD_BOT_TOKEN: ""
 }
 
-if (process.argv.includes("--stop")) {
-  compose("stop")
+let stopping = false
+const stop = () => {
+  if (stopping) return
+  stopping = true
+  console.log("\nStopping the demo, the data is kept")
+  Bun.spawnSync([...command, "stop"], {
+    env,
+    stdout: "inherit",
+    stderr: "inherit"
+  })
   process.exit(0)
 }
 
-compose(
-  "up",
-  "--build",
-  "--wait",
-  "--wait-timeout",
-  "120",
-  "db",
-  "server",
-  "web"
-)
-const email = "demo@area.example"
-const password = values.DEMO_PASSWORD
-if (!password) throw new Error("Missing DEMO_PASSWORD in .env.demo")
-const auth = (path: string) =>
-  fetch(`${origin}/api/auth/${path}/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin },
-    body: JSON.stringify({ email, password, name: "AREA Demo" })
+const compose = async (args: string[], capture = false) => {
+  const child = Bun.spawn([...command, ...args], {
+    env,
+    stdin: "ignore",
+    stdout: capture ? "pipe" : "inherit",
+    stderr: "inherit"
   })
-let response = await auth("sign-in")
-if (!response.ok) {
-  const signup = await auth("sign-up")
-  if (!signup.ok && signup.status !== 422)
-    throw new Error(`Sign-up: ${signup.status}`)
-  const logs = compose("logs", "--no-color", "server")
-  const link = logs.split(`Confirm ${email}: `).at(-1)?.split(/\s/)[0]
-  if (!link?.startsWith(`${origin}/api/auth/verify-email?`))
-    throw new Error("Missing local verification link")
-  const verification = await fetch(link, { redirect: "manual" })
-  if (verification.status >= 400) throw new Error("Verification failed")
-  response = await auth("sign-in")
+  const output = capture ? await new Response(child.stdout).text() : ""
+  const code = await child.exited
+  if (stopping) await new Promise(() => {})
+  if (code !== 0) throw new Error(`docker compose ${args[0]} failed`)
+  return output
 }
-const cookie = response.headers.get("set-cookie")?.split(";")[0]
-if (!cookie || !response.ok) throw new Error(`Sign-in: ${response.status}`)
-const { api } = treaty<App>(origin, { headers: { cookie, origin } })
+
+if (process.argv.includes("--stop")) stop()
+
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
+  process.on(signal, stop)
+
+try {
+  await compose([
+    "up",
+    "--build",
+    "--wait",
+    "--wait-timeout",
+    "120",
+    "db",
+    "server",
+    "web"
+  ])
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error)
+  stop()
+}
+const email = "demo@area.example"
+const password = values.DEMO_PASSWORD ?? ""
 const trigger = {
   id: "trigger",
   type: "timer.every_n_minutes",
@@ -119,71 +117,119 @@ const notify = (id: string, message: string) => ({
   type: "inbox.notify",
   params: { message }
 })
-const examples: (typeof WorkflowInput.static)[] = [
-  {
-    name: "01 · Rappel de pause",
-    graph: {
-      trigger,
-      steps: [],
-      condition: {
-        left: "{{ trigger.time }}",
-        operator: "contains",
-        right: "T",
-        ifTrue: [
-          {
-            id: "task",
-            type: "inbox.create_task",
-            params: {
-              message: "Faire une pause de 5 minutes à {{ trigger.time }}"
-            }
-          },
-          notify("receipt", "Rappel créé : {{ task.id }}")
-        ],
-        ifFalse: [
-          notify("unexpected", "Heure non reconnue : {{ trigger.time }}")
-        ]
-      }
-    }
-  },
-  {
-    name: "02 · Météo de Montpellier",
-    graph: {
-      trigger,
-      steps: [
-        {
-          id: "forecast",
-          type: "weather.current",
-          params: { latitude: 43.61, longitude: 3.88 }
-        }
-      ],
-      condition: {
-        left: "{{ forecast.temperature }}",
-        operator: "contains",
-        right: "-",
-        ifTrue: [
-          notify(
-            "frost",
-            "Risque de gel : {{ forecast.temperature }} °C à Montpellier."
-          )
-        ],
-        ifFalse: [
-          notify(
-            "report",
-            "Montpellier : {{ forecast.temperature }} °C à {{ trigger.time }}."
-          )
-        ]
-      }
-    }
-  }
-]
-const existing = await api.workflows.get()
-if (existing.error) throw new Error("Could not list workflows")
-await Promise.all(
-  examples
-    .filter(example => !existing.data.some(item => item.name === example.name))
-    .map(async example => {
-      const result = await api.workflows.post(example)
-      if (result.error) throw new Error(JSON.stringify(result.error.value))
+const localTime = {
+  id: "local",
+  type: "timer.local_time",
+  params: { timestamp: "{{ trigger.time }}", timeZone: "Europe/Paris" }
+}
+
+const provision = async () => {
+  if (!password) throw new Error("Missing DEMO_PASSWORD in .env.demo")
+  const auth = (path: string) =>
+    fetch(`${origin}/api/auth/${path}/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ email, password, name: "AREA Demo" })
     })
+  let response = await auth("sign-in")
+  if (!response.ok) {
+    const signup = await auth("sign-up")
+    if (!signup.ok && signup.status !== 422)
+      throw new Error(`Sign-up: ${signup.status}`)
+    const logs = await compose(["logs", "--no-color", "server"], true)
+    const link = logs.split(`Confirm ${email}: `).at(-1)?.split(/\s/)[0]
+    if (!link?.startsWith(`${origin}/api/auth/verify-email?`))
+      throw new Error("Missing local verification link")
+    const verification = await fetch(link, { redirect: "manual" })
+    if (verification.status >= 400) throw new Error("Verification failed")
+    response = await auth("sign-in")
+  }
+  const cookie = response.headers.get("set-cookie")?.split(";")[0]
+  if (!cookie || !response.ok) throw new Error(`Sign-in: ${response.status}`)
+  const { api } = treaty<App>(origin, { headers: { cookie, origin } })
+  const examples: (typeof WorkflowInput.static)[] = [
+    {
+      name: "01 · Rappel de pause",
+      graph: {
+        trigger,
+        steps: [localTime],
+        condition: {
+          left: "{{ local.weekday }}",
+          operator: "contains",
+          right: "day",
+          ifTrue: [
+            {
+              id: "task",
+              type: "inbox.create_task",
+              params: {
+                message: "Faire une pause de 5 minutes ({{ local.time }})"
+              }
+            },
+            notify("receipt", "Rappel de pause ajouté pour {{ local.time }}")
+          ],
+          ifFalse: [
+            notify("unexpected", "Jour non reconnu : {{ local.weekday }}")
+          ]
+        }
+      }
+    },
+    {
+      name: "02 · Météo de Montpellier",
+      graph: {
+        trigger,
+        steps: [
+          localTime,
+          {
+            id: "forecast",
+            type: "weather.current",
+            params: { latitude: 43.61, longitude: 3.88 }
+          }
+        ],
+        condition: {
+          left: "{{ forecast.temperature }}",
+          operator: "contains",
+          right: "-",
+          ifTrue: [
+            notify(
+              "frost",
+              "Risque de gel à Montpellier : {{ forecast.temperature }} °C à {{ local.time }}."
+            )
+          ],
+          ifFalse: [
+            notify(
+              "report",
+              "Montpellier : {{ forecast.temperature }} °C à {{ local.time }}."
+            )
+          ]
+        }
+      }
+    }
+  ]
+  const existing = await api.workflows.get()
+  if (existing.error) throw new Error("Could not list workflows")
+  await Promise.all(
+    examples
+      .filter(
+        example => !existing.data.some(item => item.name === example.name)
+      )
+      .map(async example => {
+        const result = await api.workflows.post(example)
+        if (result.error) throw new Error(JSON.stringify(result.error.value))
+      })
+  )
+}
+
+try {
+  await provision()
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error)
+  stop()
+}
+
+console.log(
+  `\nAREA demo: ${origin}\nE-mail: ${email}\nPassword: ${password}\nPress Ctrl+C to stop\n`
 )
-console.log(`${origin}\n${email}\n${password}\nStop: bun run demo --stop`)
+await compose(["logs", "--follow", "--tail", "0", "server", "web"]).catch(
+  () => {}
+)
+stop()
