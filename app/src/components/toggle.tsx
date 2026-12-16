@@ -109,13 +109,7 @@ export function Toggle({
           }
         ]}
       >
-        <Animated.View
-          style={[
-            styles.thumb,
-            dark ? styles.thumbDark : styles.thumbLight,
-            { left, width: thumbWidth }
-          ]}
-        />
+        <Animated.View style={[styles.thumb, { left, width: thumbWidth }]} />
       </Animated.View>
     </Pressable>
   )
@@ -135,12 +129,5 @@ const styles = StyleSheet.create({
     height: thumb,
     borderRadius: thumb / 2,
     backgroundColor: "#FFFFFF"
-  },
-  thumbLight: {
-    boxShadow:
-      "0px 3px 8px rgba(0, 0, 0, 0.15), 0px 3px 1px rgba(0, 0, 0, 0.06), 0px 0px 0px 0.5px rgba(0, 0, 0, 0.04)"
-  },
-  thumbDark: {
-    boxShadow: "0px 3px 8px rgba(0, 0, 0, 0.35), 0px 3px 1px rgba(0, 0, 0, 0.1)"
   }
 })
