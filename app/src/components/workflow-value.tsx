@@ -1,6 +1,6 @@
 import { StyleSheet, Text, type TextStyle, useColorScheme } from "react-native"
 
-import { serviceLook } from "../lib/services"
+import { serviceLook, tintFill } from "../lib/services"
 import { font, useColors } from "../lib/theme"
 import type { Segment } from "./workflow-text"
 
@@ -38,7 +38,7 @@ function Chip({ label, service }: { label: string; service: string }) {
     <Text
       style={[
         styles.chip,
-        { backgroundColor: `${tint}1F`, color: colors.text }
+        { backgroundColor: tintFill(tint, colors.surface), color: colors.text }
       ]}
     >
       {`\u00A0${label.replaceAll(" ", "\u00A0")}\u00A0`}

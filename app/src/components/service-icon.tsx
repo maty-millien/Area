@@ -1,6 +1,7 @@
 import { StyleSheet, useColorScheme, View } from "react-native"
 
-import { serviceLook } from "../lib/services"
+import { serviceLook, tintFill } from "../lib/services"
+import { useColors } from "../lib/theme"
 
 export function ServiceIcon({
   service,
@@ -10,6 +11,7 @@ export function ServiceIcon({
   size?: number
 }) {
   const scheme = useColorScheme()
+  const colors = useColors()
   const { icon: Icon, light, dark } = serviceLook(service)
   const tint = scheme === "dark" ? dark : light
   return (
@@ -21,7 +23,7 @@ export function ServiceIcon({
           width: size,
           height: size,
           borderRadius: Math.round(size * 0.3),
-          backgroundColor: `${tint}1F`
+          backgroundColor: tintFill(tint, colors.surface)
         }
       ]}
     >

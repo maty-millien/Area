@@ -307,10 +307,10 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12
   },
-  top: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: -2 },
+  top: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: -4 },
   icons: { flexDirection: "row" },
-  ring: { borderWidth: 2, borderRadius: 14 },
-  overlap: { marginLeft: -14 },
+  ring: { borderWidth: 4, borderRadius: 16 },
+  overlap: { marginLeft: -22 },
   name: { flex: 1, minWidth: 0, gap: 6, alignItems: "flex-start" },
   title: { fontSize: 15 },
   about: { flexGrow: 1 },

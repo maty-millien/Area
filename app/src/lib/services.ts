@@ -32,3 +32,18 @@ const fallback: Look = { icon: PlugIcon, light: "#6B6B73", dark: "#9D9DA6" }
 export const serviceOf = (typeId: string) => typeId.split(".")[0] ?? ""
 
 export const serviceLook = (serviceId: string) => looks[serviceId] ?? fallback
+
+const channels = (hex: string) =>
+  [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16))
+
+export const tintFill = (tint: string, base: string, amount = 0.12) => {
+  const over = channels(tint)
+  const under = channels(base)
+  return `#${under
+    .map((value, index) =>
+      Math.round(value + ((over[index] ?? value) - value) * amount)
+        .toString(16)
+        .padStart(2, "0")
+    )
+    .join("")}`
+}
