@@ -1,6 +1,6 @@
 # MVP
 
-State of AREA for the MVP defense on 2026-12-16 (12:15 to 13:00), for [#19](https://github.com/maty-millien/Area/issues/19). It covers the updated plan, what changed and why, the core architecture, and what we can show against each MVP expectation of the [subject](SUBJECT.md). Decisions made before the MVP live in [PROJECT.md](PROJECT.md). Provider setup for each connector is in [CONNECTORS.md](CONNECTORS.md).
+State of AREA for the MVP defense on 2026-12-16 (12:15 to 13:00), for [#19](https://github.com/maty-millien/Area/issues/19). It covers the updated plan, what changed and why, the core architecture, and what we can show against each MVP expectation of the [subject](SUBJECT.md). Decisions made before the MVP live in [PROJECT.md](PROJECT.md). Provider setup is in the [README](README.md#connect-services-locally).
 
 Status words used below:
 
@@ -131,13 +131,13 @@ All of it runs from one `docker-compose.yml`: PostgreSQL, the server, the web bu
 
 `GET /api/health` checks the database, Google, GitHub and Discord token endpoints, and whether the scheduler ticked recently. Each check has an 800 ms timeout. It answers 200 when all are up, otherwise 503 with the name of each failing dependency and no internal detail. The demo deliberately runs without OAuth credentials, so the three providers show `down`.
 
-On December 16 at 11:23 CET, the local Docker stack recorded the task and receipt on the true branch, and the weather workflow took the false branch with a live reading of 10.3 °C in Montpellier. With `area-demo-db-1` stopped, the same endpoint identified `database` as `down` in 25 ms. See [the reproduction steps](DEFENSE.md).
+On December 16 at 11:23 CET, the local Docker stack recorded the task and receipt on the true branch, and the weather workflow took the false branch with a live reading of 10.3 °C in Montpellier. With `area-demo-db-1` stopped, the same endpoint identified `database` as `down` in 25 ms.
 
 ### Accounts and service connections
 
 - Better Auth handles accounts, email confirmation, Google login (OIDC) and sessions, stored in PostgreSQL. Cookie on the web, token in SecureStore on Android.
 - Connecting GitHub, Discord or Google uses OAuth2. Tokens are encrypted with AES-256-GCM before reaching the database, with the key (`CONNECTIONS_KEY`) only in the environment. An altered ciphertext is refused.
-- GitHub and Discord calls always use the workflow owner's connection. Details and limits in [CONNECTORS.md](CONNECTORS.md).
+- GitHub and Discord calls always use the workflow owner's connection. Setup in the [README](README.md#connect-services-locally).
 
 ### Deployment and CI
 
@@ -151,13 +151,13 @@ On December 16 at 11:23 CET, the local Docker stack recorded the task and receip
 | ---------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Reproducibly deployable product                      | Done locally             | `docker compose up` after configuring `.env` ([README](README.md)).                                                                                    |
 | Workflow end to end: trigger, 2 reactions, condition | Done locally             | Workflows 1 and 2 above, run live during the demo                                                                                                      |
-| First technical documentation of the core            | Done                     | This file, [CONNECTORS.md](CONNECTORS.md), [ADR 0001 to 0003](adr/), [README](README.md)                                                               |
+| First technical documentation of the core            | Done                     | This file, [ADR 0001 to 0003](adr/), [README](README.md)                                                                                               |
 | Updated plan and analysis of changes                 | Done                     | Sections above                                                                                                                                         |
 | Progress on at least 1/3 of the catalogue points     | Done: 3 points delivered | See the table below                                                                                                                                    |
 | Tests cover important behaviors                      | Done                     | `server/tests/`: engine, validation, scheduler, health, connectors, weather, auth, connections, encryption, contract. `app/tests/`: builder and others |
 | Lint, tests and build on every contribution          | Done                     | `ci.yml`, `dependencies.yml`, checks shown on each pull request                                                                                        |
 | OpenAPI served and covering the MVP endpoints        | Done                     | `/openapi`, `server/tests/contract.test.ts` exercises each documented operation and checks status and response shape.                                  |
-| Every member explains their contribution             | Prepared                 | [DEFENSE.md](DEFENSE.md), backed by the git history                                                                                                    |
+| Every member explains their contribution             | Prepared                 | The git history                                                                                                                                        |
 
 ### Additional features (8 points)
 

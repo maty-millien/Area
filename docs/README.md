@@ -2,8 +2,6 @@
 
 An automation platform in the spirit of IFTTT and Zapier, built for Epitech by Amayyas, Maty, Nawfal and Sefkan. A workflow starts from an Action detected in a service (a failed GitHub run, a new mail, an event in the Epitech planning), runs REActions in other services, and can branch once on a condition. Workflows are built on the web and monitored from Android.
 
-See the [defense script](DEFENSE.md), [updated plan](MVP.md), [connector setup](CONNECTORS.md) and [how to add a node](HOWTOCONTRIBUTE.md).
-
 ## Repository
 
 | Path              | Content                                                                         |
@@ -24,7 +22,7 @@ bun run dev
 
 `bun run dev` starts PostgreSQL in the `area-db` container on port 5432, the API on port 8080 with reload on save, and Expo on port 8081 (press `w` for the web client). Stopping it with Ctrl+C stops all three and removes the container. The data stays in the `area-db` volume. The script reads `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY` and the OAuth clients from `.env` and generates each secret that is empty, which signs you out and drops your service connections at each start.
 
-Once the API answers, `scripts/seed.ts` creates the confirmed account `demo@area.example` with the password `area-demo-2026`, and two disabled example workflows: a break reminder and a Montpellier weather report. Neither needs a connected service. Each start brings them back to the current examples, and leaves your other workflows alone. To see them run, turn one on, close the tab and reopen it after about 90 seconds: the first check only records the current minute, and the run starts at the next one. Turn it off afterwards.
+Once the API answers, `scripts/dev.ts` creates the confirmed account `demo@area.example` with the password `area-demo-2026`, and two disabled example workflows: a break reminder and a Montpellier weather report. Neither needs a connected service. Each start brings them back to the current examples, and leaves your other workflows alone. To see them run, turn one on, close the tab and reopen it after about 90 seconds: the first check only records the current minute, and the run starts at the next one. Turn it off afterwards.
 
 | Variable                | Used by      | Example                                                                         |
 | ----------------------- | ------------ | ------------------------------------------------------------------------------- |
@@ -45,7 +43,9 @@ Once the API answers, `scripts/seed.ts` creates the confirmed account `demo@area
 
 ### Connect services locally
 
-Each OAuth provider sends the user back to `<BETTER_AUTH_URL>/api/oauth/<provider>/callback`, so register `http://localhost:8080/api/oauth/github/callback` (or `google`, `discord`) on the provider's app for `bun run dev`, and port 8081 for Docker Compose. The Google client also needs the Gmail API and Google Calendar API enabled in its project. The Discord application needs a bot with the Message Content intent.
+Each OAuth provider sends the user back to `<BETTER_AUTH_URL>/api/oauth/<provider>/callback`, so register `http://localhost:8080/api/oauth/github/callback` (or `google`, `discord`) on the provider's app for `bun run dev`, and port 8081 for Docker Compose. The Google client also needs the Gmail API and Google Calendar API enabled in its project. The GitHub OAuth app asks for the `repo` scope. The Discord application needs a bot with the Message Content intent and the token in `DISCORD_BOT_TOKEN`. Connecting Discord adds the bot to a server you manage with View Channel, Send Messages and Read Message History, and the nodes only reach channels of that server. To copy a channel ID, enable Developer Mode in Discord (Settings, Advanced), then right click the channel.
+
+A node that needs an account fails with "Connect <provider> first" until it is connected in Settings. Timer, Weather, iCal and the AREA inbox need no account. An iCal feed must be a public HTTP or HTTPS address: private destinations and redirects are refused, and the download stops at 5 MiB or 10 seconds.
 
 ### Run the API, PostgreSQL and web client with Docker Compose
 
@@ -144,7 +144,8 @@ The workflow format, references such as `{{ trigger.branch }}` and failure rules
 ## Documentation
 
 - [PROJECT.md](PROJECT.md): every decision in short, with services, additional features, plan, ownership and the contribution workflow.
-- [DESIGN.md](DESIGN.md): logo, colors, font and component rules for both clients.
+- [MVP.md](MVP.md): the updated plan, what changed and why, the core architecture and where each acceptance criterion can be observed.
+- [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md): the node interface and how to add a Service, Action or REAction.
 - [stack/](stack/): technology selections for the [server](stack/SERVER.md), [persistence](stack/PERSISTENCE.md) and [front-end](stack/FRONTEND.md).
 - [adr/](adr/): architecture decision records for the [workflow engine](adr/0001-WORKFLOW-ENGINE.md), [hooks](adr/0002-HOOKS.md) and [deployment](adr/0003-DEPLOYMENT.md).
 - [SUBJECT.md](SUBJECT.md): the official subject, read-only.
