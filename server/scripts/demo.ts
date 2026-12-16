@@ -208,14 +208,14 @@ const provision = async () => {
   const existing = await api.workflows.get()
   if (existing.error) throw new Error("Could not list workflows")
   await Promise.all(
-    examples
-      .filter(
-        example => !existing.data.some(item => item.name === example.name)
-      )
-      .map(async example => {
-        const result = await api.workflows.post(example)
-        if (result.error) throw new Error(JSON.stringify(result.error.value))
-      })
+    examples.map(async example => {
+      const current = existing.data.find(item => item.name === example.name)
+      if (current && Bun.deepEquals(current.graph, example.graph)) return
+      const result = current
+        ? await api.workflows({ id: current.id }).put(example)
+        : await api.workflows.post(example)
+      if (result.error) throw new Error(JSON.stringify(result.error.value))
+    })
   )
 }
 
