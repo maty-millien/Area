@@ -1,8 +1,15 @@
 import { Type as t } from "@sinclair/typebox"
 
-import { action, notImplemented, type Service } from "./define"
+import { fetchCalendar } from "./calendar-feed"
+import { action, type Service } from "./define"
+import { type CalendarEvent, listEvents, listOccurrences } from "./ical-parser"
 
-export const ical: Service = {
+const toTrigger = ({ uid, title, location, start }: CalendarEvent) => ({
+  id: `${uid}|${start}`,
+  outputs: { title, start, location }
+})
+
+export const createIcal = (fetchFeed = fetchCalendar): Service => ({
   id: "ical",
   name: "iCal feed",
   auth: "none",
@@ -17,7 +24,13 @@ export const ical: Service = {
         minutes: t.Integer({ minimum: 1 })
       }),
       publishes: ["title", "start", "location"],
-      poll: notImplemented("ical.event_starts_soon")
+      poll: async ({ url, minutes }, { signal }) => {
+        const source = await fetchFeed(url, signal)
+        const now = Date.now()
+        return listOccurrences(source, now, now + minutes * 60_000).map(
+          toTrigger
+        )
+      }
     }),
     action({
       id: "ical.new_event",
@@ -25,8 +38,11 @@ export const ical: Service = {
       description: "Triggers when an event appears in an .ics feed.",
       parameters: t.Object({ url: t.String({ format: "uri" }) }),
       publishes: ["title", "start", "location"],
-      poll: notImplemented("ical.new_event")
+      poll: async ({ url }, { signal }) =>
+        listEvents(await fetchFeed(url, signal)).map(toTrigger)
     })
   ],
   reactions: []
-}
+})
+
+export const ical = createIcal()
