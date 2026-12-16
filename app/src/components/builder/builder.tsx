@@ -34,6 +34,7 @@ import {
 } from "./context"
 import { IssueSummary } from "./issue-summary"
 import { StepList } from "./step-list"
+import { Templates } from "./templates"
 import { useBuilderText } from "./text"
 
 type Notice = "created" | "saved" | null
@@ -210,6 +211,13 @@ export function Builder({
           </Alert>
         ) : null}
         <IssueSummary issues={issues} />
+        {!workflowId &&
+        !draft.name &&
+        !draft.trigger.type &&
+        !draft.steps.length &&
+        !draft.condition ? (
+          <Templates />
+        ) : null}
         <Field
           ref={register(focusKeys.name)}
           label={t("builder.name")}

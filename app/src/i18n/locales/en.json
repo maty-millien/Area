@@ -146,6 +146,14 @@
     "googleShared": "Gmail and Google Calendar share one Google connection: disconnecting one disconnects both."
   },
   "builder": {
+    "templates": {
+      "title": "Start from a template",
+      "timer": "Discord reminder",
+      "github": "GitHub alert on Discord",
+      "timerHint": "Sends one message per minute once enabled. Connect Discord in settings and disable the reminder after testing.",
+      "githubHint": "Each new failure on main creates an issue and sends its link to the channel. Connect GitHub and Discord in settings.",
+      "apply": "Use this template"
+    },
     "insertValue": "Insert a value",
     "insertValueInto": "Insert a value into {{field}}",
     "valuesFor": "Values for {{field}}",

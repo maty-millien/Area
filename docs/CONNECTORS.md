@@ -32,3 +32,20 @@ Connecting Discord adds the AREA bot to a server the user manages. Discord retur
 **Access control**: the bot can be in many servers, so before each call AREA reads the channel and checks it belongs to the server the user connected. Otherwise the node fails with "This channel is not in the Discord server you connected to AREA". Posts are sent with mentions disabled, so `@everyone` or a role in the content pings no one. Without `DISCORD_BOT_TOKEN` both nodes fail with "Discord is not configured on this server".
 
 For channel ids, enable Developer Mode in Discord (Settings, Advanced), then right click a channel and choose Copy Channel ID.
+
+## Public iCal feeds
+
+Use the direct HTTP or HTTPS address of an iCalendar file. The downloader rejects private destinations and redirects, limits the response to 5 MiB and times out after 10 seconds. A feed URL is part of the stored workflow, so use a public calendar.
+
+`ical.new_event` detects additions after the initial snapshot. `ical.event_starts_soon` detects upcoming occurrences in the next N minutes. Both publish `title`, `start` and `location`. Each workflow remembers the event UID and start time together. Moving an event to a new start time can trigger a new run. All-day events retain their calendar date. Floating times use the calendar time zone or UTC. The parser limits expansion to 10,000 occurrences per series and 20,000 iterations per feed.
+
+On December 16, the [French public holiday calendar](https://etalab.github.io/jours-feries-france-data/ics/jours_feries_metropole.ics) returned 121 events. A 15-day window picked December 25. An event already inside the window at activation is recorded without running the workflow.
+
+## Live checks in the web builder
+
+Use the deployed web app with a dedicated test repository and channel. `bun run demo` deliberately sets no OAuth credentials. In the VM's `~/area/.env`, set the GitHub and Discord variables above, including the bot token. Use the HTTPS domain of the web client for both callbacks. Recreate the server with `docker compose -p area up -d --wait server`. Check `/api/health`, then connect the two accounts under Settings. An available token endpoint alone does not prove that the bot can post.
+
+1. **Timer to Discord (#14)**. In New workflow, pick Discord reminder, paste the numeric channel ID, use the template and save. Enable it from the list. The first poll records a baseline. Close the tab, check the channel after the next minute, disable the workflow and open its last run. Confirm a single message for the time slot.
+2. **GitHub to issue and Discord (#19)**. In New workflow, pick GitHub alert on Discord. Enter `owner/repo` and the channel ID. The template fills in both repository fields. Inspect the `main` condition, save and enable. Wait for the first successful poll before triggering a new failed Actions run on the test repository's `main` branch. Check that the issue links to that run and that the Discord post links to the issue. A failed run on another branch must take the empty branch. Disable the workflow afterwards.
+
+`server/tests/live-workflows.test.ts` exercises these paths with the actual scheduler and database but simulated provider HTTP responses. The live checks require real account consent and should be recorded with the run, issue and message links.

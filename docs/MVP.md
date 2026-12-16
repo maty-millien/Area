@@ -35,18 +35,18 @@ The GitHub to Discord workflow from #19 stays the target for the Final milestone
 
 ### State of the work
 
-| Issue                                                 | Owner   | State                                                                                     |
-| ----------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| [#14](https://github.com/maty-millien/Area/issues/14) | Nawfal  | Hook scheduler and Timer: done. Discord connector: done with faked API, not verified live |
-| [#16](https://github.com/maty-millien/Area/issues/16) | Sefkan  | GitHub connector: done with faked API, not verified live                                  |
-| [#17](https://github.com/maty-millien/Area/issues/17) | Sefkan  | Health endpoint (SYS-HEALTH): done                                                        |
-| [#12](https://github.com/maty-millien/Area/issues/12) | Nawfal  | OAuth2 connections and encrypted tokens: done, not verified live                          |
-| [#18](https://github.com/maty-millien/Area/issues/18) | Amayyas | Web builder: done                                                                         |
-| [#15](https://github.com/maty-millien/Area/issues/15) | Sefkan  | Weather: done (Open-Meteo). iCal: not started, moved to the Final milestone               |
-| [#44](https://github.com/maty-millien/Area/issues/44) | Maty    | Confirmation emails: open                                                                 |
-| [#19](https://github.com/maty-millien/Area/issues/19) | Maty    | Local demo and OpenAPI response checks done. Live GitHub to Discord run still pending.    |
+| Issue                                                 | Owner   | State                                                                                                        |
+| ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| [#14](https://github.com/maty-millien/Area/issues/14) | Nawfal  | Hook scheduler and Timer: done. Discord connector: done with faked API, not verified live                    |
+| [#16](https://github.com/maty-millien/Area/issues/16) | Sefkan  | GitHub connector: done with faked API, not verified live                                                     |
+| [#17](https://github.com/maty-millien/Area/issues/17) | Sefkan  | Health endpoint (SYS-HEALTH): done                                                                           |
+| [#12](https://github.com/maty-millien/Area/issues/12) | Nawfal  | OAuth2 connections and encrypted tokens: done, not verified live                                             |
+| [#18](https://github.com/maty-millien/Area/issues/18) | Amayyas | Web builder: done                                                                                            |
+| [#15](https://github.com/maty-millien/Area/issues/15) | Sefkan  | Weather and iCal: both trigger pairs implemented. Tested with Open-Meteo and the public French holiday feed. |
+| [#44](https://github.com/maty-millien/Area/issues/44) | Maty    | Confirmation emails: open                                                                                    |
+| [#19](https://github.com/maty-millien/Area/issues/19) | Maty    | Local demo and OpenAPI response checks done. Live GitHub to Discord run still pending.                       |
 
-After the MVP: run the GitHub to Discord workflow live, finish Gmail, Calendar and iCal, complete the additional features and the WCAG audit.
+After the MVP: run the GitHub to Discord workflow live, finish Gmail and Google Calendar, complete the additional features and the WCAG audit.
 
 ## Changes and their reasons
 

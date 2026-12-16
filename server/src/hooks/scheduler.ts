@@ -182,17 +182,21 @@ export const startScheduler = ({
 }: Options = {}) => {
   healthWindowMs = Math.max(3 * intervalMs, 30_000)
   lastTickAt = Date.now()
+  const active = new Set<Promise<void>>()
   const run = () => {
-    tick(options).catch((error: unknown) =>
+    const pending = tick(options).catch((error: unknown) =>
       console.error(
         `Scheduler: ${error instanceof Error ? error.message : String(error)}`
       )
     )
+    active.add(pending)
+    void pending.finally(() => active.delete(pending))
   }
   run()
   const interval = setInterval(run, intervalMs)
-  return () => {
+  return async () => {
     clearInterval(interval)
     healthWindowMs = 0
+    await Promise.all(active)
   }
 }

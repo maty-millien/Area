@@ -8,10 +8,9 @@ on:
 permissions:
   contents: read
 
-concurrency: production-deploy
-
 jobs:
   deploy:
+    concurrency: area-web-deploy
     runs-on: ubuntu-26.04
     timeout-minutes: 30
 

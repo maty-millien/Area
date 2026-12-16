@@ -146,6 +146,14 @@
     "googleShared": "Gmail et Google Agenda partagent une seule connexion Google : en déconnecter un déconnecte les deux."
   },
   "builder": {
+    "templates": {
+      "title": "Partir d'un modèle",
+      "timer": "Rappel Discord",
+      "github": "Alerte GitHub sur Discord",
+      "timerHint": "Envoie un message par minute après activation. Connecte Discord dans les réglages et désactive le rappel après le test.",
+      "githubHint": "À chaque nouvel échec sur main, une issue est créée et son lien est publié dans le salon. Connecte GitHub et Discord dans les réglages.",
+      "apply": "Utiliser ce modèle"
+    },
     "insertValue": "Insérer une valeur",
     "insertValueInto": "Insérer une valeur dans {{field}}",
     "valuesFor": "Valeurs pour {{field}}",
