@@ -122,6 +122,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Restore the Gradle and C++ caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: android-cache
+          key: android-${{ github.sha }}
+          restore-keys: android-
+
+      - name: Put the caches into the Docker build
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723
+        with:
+          cache-map: |
+            {
+              "android-cache/gradle": { "target": "/root/.gradle", "id": "gradle" },
+              "android-cache/ccache": { "target": "/root/.ccache", "id": "ccache" }
+            }
+
       - name: Build the APK
         uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e
         env:

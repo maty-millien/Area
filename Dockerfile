@@ -61,7 +61,7 @@ ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${ANDROID_HOME}/cmdline-tools/latest/bin:${PATH}"
 COPY --from=eclipse-temurin:17-jdk /opt/java/openjdk /opt/java/openjdk
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl unzip \
+      ca-certificates ccache curl unzip \
     && rm -rf /var/lib/apt/lists/*
 RUN curl --fail --silent --show-error --location \
       https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip \
@@ -80,10 +80,17 @@ ENV EXPO_PUBLIC_API_URL=${ANDROID_API_URL}
 WORKDIR /workspace/app
 RUN bun x --no-install expo prebuild --platform android --no-install
 WORKDIR /workspace/app/android
-RUN ./gradlew --no-daemon --parallel -Pkotlin.compiler.execution.strategy=in-process \
+ENV CCACHE_DIR=/root/.ccache
+ENV CCACHE_MAXSIZE=2G
+ENV CMAKE_C_COMPILER_LAUNCHER=ccache
+ENV CMAKE_CXX_COMPILER_LAUNCHER=ccache
+RUN --mount=type=cache,id=gradle,target=/root/.gradle \
+    --mount=type=cache,id=ccache,target=/root/.ccache \
+    ./gradlew --no-daemon --parallel --build-cache -Pkotlin.compiler.execution.strategy=in-process \
       "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" \
       -PreactNativeArchitectures=arm64-v8a :app:assembleRelease \
-    && "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
+    && "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk \
+    && ccache --show-stats
 
 FROM busybox:1.38 AS apk
 COPY --from=apk-build /workspace/app/android/app/build/outputs/apk/release/app-release.apk /area.apk
