@@ -1,6 +1,6 @@
 FROM oven/bun:1.4-slim AS server
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json bun.lock bunfig.toml ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
 RUN bun install --frozen-lockfile --production --filter server
@@ -18,7 +18,7 @@ ENV CI=1
 
 FROM node-bun AS app-source
 WORKDIR /workspace
-COPY package.json bun.lock ./
+COPY package.json bun.lock bunfig.toml ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
 RUN bun install --frozen-lockfile --filter app
