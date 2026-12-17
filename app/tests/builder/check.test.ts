@@ -41,9 +41,6 @@ const withFalseBranch = (content: string) => {
   )
 }
 
-// The places each side flags, as node/field. The client must flag what the
-// server flags, no more and no less, so the builder shows a problem before
-// the save instead of after it.
 const place = (nodeId: string | null, field: string | null) =>
   `${nodeId}/${field ?? ""}`
 

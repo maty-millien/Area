@@ -8,13 +8,6 @@ import { referencesNode } from "./references"
 import { fieldsOf, parseField } from "./schema-form"
 import { type ScopeEntry, scopeOf } from "./scope"
 
-// Converts the draft into the graph the server stores, and lists what the
-// server would refuse, before sending it. The rules mirror
-// server/src/workflows/validate.ts, and tests/builder/check.test.ts runs both
-// on the same drafts. The server stays the authority: its 422 answer is shown
-// as it comes (errors.ts), so a rule only the server knows still reaches the
-// user.
-
 type Checked = { name: string; graph: Graph; issues: Issue[] }
 
 export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
@@ -70,8 +63,6 @@ export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
       report(nodeId, null, type === "" ? "chooseType" : "unknownType", { type })
       return { ...params }
     }
-    // Only the schema's fields are sent: a value left from a parameter the
-    // node type no longer has would be refused, and the form can't show it.
     const converted: Record<string, unknown> = {}
     for (const spec of fieldsOf(entry.type.parameters)) {
       const parsed = parseField(spec, params[spec.name] ?? "")
@@ -146,8 +137,6 @@ export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
   }
 }
 
-// The fields that read a node's values, so removing that node can first say
-// what it will break.
 export const fieldsReferencing = (draft: Draft, nodeId: string) => {
   const fields: { nodeId: string; field: string }[] = []
   for (const node of allNodes(draft))

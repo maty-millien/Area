@@ -142,10 +142,6 @@ function Header({
   )
 }
 
-// One step of the workflow: the trigger, or a reaction in the steps or in a
-// branch. Collapsed, it reads as one line, its type and what it is set to;
-// open, it shows the type picker and the form. Its position names it ("Step
-// 2"), and the ids other steps use in references stay out of sight.
 export function NodeCard({
   nodeId,
   kind,
@@ -169,7 +165,6 @@ export function NodeCard({
   const [picking, setPicking] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const cancel = useRef<ComponentRef<typeof Pressable>>(null)
-  // The warning takes focus once, when it opens, on the safe choice.
   useEffect(() => {
     if (confirming) cancel.current?.focus()
   }, [confirming])

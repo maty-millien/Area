@@ -11,13 +11,8 @@ import ArrowDownIcon from "rn-remixicon/arrow-down-s-line"
 
 import type { Focusable, ListGroup } from "../lib/listbox"
 import { font, ui, useColors, useKeyboardFocus } from "../lib/theme"
+import { FieldError } from "./field"
 import { Listbox } from "./listbox"
-
-// A choice among options, drawn like a field. React Native has no select, and
-// the builder can't use a web-only one, so this is a button that opens an
-// inline listbox under it. The button is named by the visible label and the
-// current value together (aria-labelledby), so a screen reader says
-// "Service, Discord" without any extra text to translate.
 
 export function Select({
   ref,
@@ -121,11 +116,7 @@ export function Select({
           onDismiss={close}
         />
       ) : null}
-      {error ? (
-        <Text id={`${id}-error`} style={[ui.hint, { color: colors.errorFg }]}>
-          {error}
-        </Text>
-      ) : null}
+      <FieldError id={id} error={error} />
     </View>
   )
 }

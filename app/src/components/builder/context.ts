@@ -6,9 +6,6 @@ import type { Draft, ListName } from "../../builder/graph"
 import type { Focusable } from "../../lib/listbox"
 import type { BuilderText } from "./text"
 
-// Every control that focus may need to reach after an edit registers under a
-// key, so the builder can put focus back on something meaningful when the
-// element that had it moves or disappears.
 export const focusKeys = {
   name: "name",
   type: (nodeId: string) => `type:${nodeId}`,

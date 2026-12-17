@@ -203,7 +203,6 @@
       "false": "If false"
     },
     "branchTaken": "Taken",
-    "emptyBranch": "Nothing to do",
     "result": {
       "true": "True",
       "false": "False"

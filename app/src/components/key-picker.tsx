@@ -7,11 +7,6 @@ import type { ListGroup } from "../lib/listbox"
 import { ui, useColors, useKeyboardFocus } from "../lib/theme"
 import { Listbox } from "./listbox"
 
-// Lists the values earlier steps publish, grouped by step, and gives the
-// chosen {{ node.key }} to the field, which inserts it at its cursor and takes
-// focus back. Typing the reference by hand works too: the picker only offers
-// what the save would accept. The button sits on the field's label row and
-// the list opens right under the field.
 export function ValueButton({
   ref,
   field,

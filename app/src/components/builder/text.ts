@@ -15,9 +15,6 @@ import { fieldsOf } from "../../builder/schema-form"
 import type { ScopeEntry } from "../../builder/scope"
 import { readableText, summaryItems } from "../../builder/summary"
 
-// The builder's words: catalog labels with their translation, step names that
-// follow the list, and issue messages. Catalog texts are looked up in the
-// current language, then in English, then taken from about.json.
 export const useBuilderText = (catalog: Catalog) => {
   const { t } = useTranslation()
   const labels = useCatalogLabels()

@@ -2,12 +2,6 @@ import { useTranslation } from "react-i18next"
 
 import type { About, NodeType, Service } from "../api/types"
 
-// Everything the builder offers comes from GET /about.json: nothing about a
-// service is written in the client. Names and descriptions are translated
-// when a translation exists under catalog.<node id>, and fall back to the
-// server's English text otherwise, so a new Action works without any client
-// change and only reads in English until someone translates it.
-
 export type CatalogEntry = { service: Service; type: NodeType }
 
 export type Catalog = {
@@ -45,7 +39,6 @@ export const publishedKeys = (
 
 type Translate = (key: string) => string | undefined
 
-// "channelId" and "run_url" become "Channel id" and "Run url".
 export const humanize = (name: string) => {
   const words = name
     .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -65,8 +58,6 @@ export const catalogLabels = (translate: Translate) => ({
     translate(`catalog.${type.id}.params.${name}`) ?? humanize(name),
   key: (type: NodeType, key: string) =>
     translate(`catalog.${type.id}.keys.${key}`) ?? humanize(key),
-  // Help under a field, like the expected format. None when untranslated:
-  // the schema has no text to fall back to.
   hint: (type: NodeType, name: string) =>
     translate(`catalog.${type.id}.hints.${name}`)
 })

@@ -5,8 +5,6 @@ import type { Issue } from "../../builder/errors"
 import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
 import { focusKeys, useBuilder } from "./context"
 
-// Where focus goes for an issue: the field, or the step's type when the
-// problem is the step itself.
 const targetOf = (issue: Issue) => {
   if (issue.nodeId === null) return focusKeys.name
   return issue.field === null
@@ -25,8 +23,6 @@ function IssueLink({ issue, first }: { issue: Issue; first: boolean }) {
       ref={first ? register(focusKeys.summary) : undefined}
       role="link"
       onPress={follow}
-      // react-native-web presses a link-role element on click only, while a
-      // link follows on Enter.
       onKeyDown={event => {
         if (event.nativeEvent.key !== "Enter") return
         event.preventDefault()
@@ -52,7 +48,6 @@ function IssueLink({ issue, first }: { issue: Issue; first: boolean }) {
   )
 }
 
-// The same broken reference twice in a field is one thing to fix.
 export const uniqueIssues = (issues: readonly Issue[]) => [
   ...new Map(
     issues.map(issue => [
@@ -62,9 +57,6 @@ export const uniqueIssues = (issues: readonly Issue[]) => [
   )
 ]
 
-// After a refused save, the list of what to fix, each line moving focus to
-// its field: the error summary pattern, so a keyboard or screen reader user
-// doesn't have to hunt for red fields.
 export function IssueSummary({ issues }: { issues: readonly Issue[] }) {
   const colors = useColors()
   const { t } = useTranslation()

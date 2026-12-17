@@ -98,11 +98,6 @@ function Branch({
   )
 }
 
-// The optional condition, always after the steps: the draft has one slot for
-// it, so the builder offers "Add a condition" only while it is empty, and a
-// branch has no such button. A nested condition or merging branches can't be
-// built, not just refused. It reads as a sentence, "If [value] [equals]
-// [text]", and its two branches fork from it.
 export function ConditionSection() {
   const colors = useColors()
   const { t } = useTranslation()

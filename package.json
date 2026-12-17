@@ -10,7 +10,7 @@
     "test": "bun scripts/test.ts",
     "scan": "bun scripts/audit.ts",
     "db": "cd server && bun x drizzle-kit generate --dialect postgresql --schema src/db/schema.ts --casing snake_case",
-    "ci": "oxfmt && oxlint --fix && bun check --no-script -p server && bun check --no-script -p app && bun run test"
+    "ci": "oxfmt && oxlint --fix && bun scripts/audit.ts && bun check -p server && bun check -p app && bun run test"
   },
   "devDependencies": {
     "oxfmt": "^0.83.0",

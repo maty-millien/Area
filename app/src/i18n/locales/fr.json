@@ -203,7 +203,6 @@
       "false": "Si faux"
     },
     "branchTaken": "Suivie",
-    "emptyBranch": "Rien à faire",
     "result": {
       "true": "Vraie",
       "false": "Fausse"

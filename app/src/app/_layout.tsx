@@ -80,8 +80,6 @@ function Navigation() {
               <Stack.Screen name="workflows/[id]/index" />
               <Stack.Screen name="runs/[id]" />
               <Stack.Screen name="settings" />
-              {/* The builder is web only, as the subject asks: on mobile these
-              routes don't exist and a link to them lands on the list. */}
               <Stack.Protected guard={Platform.OS === "web"} redirectTo="index">
                 <Stack.Screen name="workflows/new" />
                 <Stack.Screen name="workflows/[id]/edit" />

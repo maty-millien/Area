@@ -35,16 +35,9 @@ declare module "react-native" {
 
 type OptionRef = ComponentRef<typeof Pressable>
 
-// React Native's Role type has "option" but not "listbox", which
-// react-native-web renders as is. The builder is web only, so the list keeps
-// the role a screen reader expects for it.
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
 const listboxRole = "listbox" as unknown as Role
 
-// An inline list of options, opened under the control that shows it. Focus
-// moves into the list and only one option is a tab stop (roving focus), so Tab
-// leaves the list in one press. The roving tabIndex is web only: on Android a
-// tabIndex of -1 hides the element from TalkBack.
 function Option({
   ref,
   option,
@@ -130,7 +123,6 @@ export function Listbox({
   groups: readonly ListGroup[]
   selected: string | null
   onSelect: (value: string) => void
-  // Escape or Tab: the caller closes the list and gives focus back.
   onDismiss?: () => void
   autoFocus?: boolean
   inset?: boolean
@@ -157,7 +149,6 @@ export function Listbox({
   const onKeyDown = (index: number) => (event: KeyDownEvent) => {
     const { key } = event.nativeEvent
     const option = options[index]
-    // react-native-web only presses buttons with Space, so options handle it.
     if (key === " " && option) {
       event.preventDefault()
       onSelect(option.value)

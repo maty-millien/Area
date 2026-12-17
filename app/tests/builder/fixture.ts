@@ -4,8 +4,6 @@ import type { About } from "../../src/api/types"
 import { toCatalog } from "../../src/builder/catalog"
 import { type Draft, fromWorkflow } from "../../src/builder/graph"
 
-// The real catalog, built by the server's own code, so the tests follow
-// about.json when a service changes.
 export const about: About = {
   schemaVersion: 1,
   client: { host: "" },
@@ -16,8 +14,6 @@ export const catalog = toCatalog(about)
 
 export { registry }
 
-// The subject's demo: a failed GitHub run posts in Discord, then on main it
-// opens an issue and mails the author, and does nothing on other branches.
 export const demo = (): Draft =>
   fromWorkflow({
     name: "Failed run",

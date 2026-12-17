@@ -55,9 +55,6 @@ function UsedValues({ value }: { value: string }) {
   )
 }
 
-// One parameter: a field with its label, help and first problem, and for
-// text, the value button that inserts {{ node.key }} where the cursor was,
-// with the values it already uses named under it.
 export function ParamField({
   nodeId,
   field,
@@ -86,8 +83,6 @@ export function ParamField({
   const [open, setOpen] = useState(false)
   const input = useRef<ComponentRef<typeof TextInput>>(null)
   const button = useRef<ComponentRef<typeof Pressable>>(null)
-  // The cursor is followed without controlling it, and set only right after
-  // an insertion, so typing never fights with a controlled selection.
   const cursor = useRef<Selection>({ start: value.length, end: value.length })
   const [selection, setSelection] = useState<Selection | undefined>()
   const [issue] = issuesAt(issues, nodeId, field)

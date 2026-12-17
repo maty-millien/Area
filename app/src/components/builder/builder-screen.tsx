@@ -13,10 +13,6 @@ import { Announcer } from "../announcer"
 import { Loading, RequestFailure } from "../status"
 import { Builder } from "./builder"
 
-// Loads what the builder needs, the catalog from GET /about.json and, to edit,
-// the workflow, then hands them to it. Web only: the routes that render this
-// screen are not registered on mobile (see app/_layout.tsx). The builder lays
-// out its own page, so its action bar stays in place while the flow scrolls.
 export function BuilderScreen({
   workflowId,
   created = false

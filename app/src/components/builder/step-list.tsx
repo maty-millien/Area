@@ -8,11 +8,6 @@ import { InsertButton, Line, Pill } from "./connector"
 import { focusKeys, useBuilder } from "./context"
 import { NodeCard } from "./node-card"
 
-// The reactions of one list as a chain of cards, with a button on each link
-// to insert a step there and one at the end. The main list starts with the
-// trigger, so a screen reader announces the whole chain and its length, and
-// ends with the offer of a condition while there is none. A branch may be
-// empty, which the subject allows and our model reads as "the workflow ends".
 export function StepList({ list }: { list: ListName }) {
   const colors = useColors()
   const { t } = useTranslation()

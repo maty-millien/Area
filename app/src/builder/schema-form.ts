@@ -1,18 +1,11 @@
 import { hasReference } from "server/references"
 
-// Turns a node type's parameters, a JSON Schema object from about.json, into
-// the fields of its form, and the text typed in a field into the value the
-// schema expects. Only the keywords the catalog uses are read: type,
-// required, minimum, maximum, maxLength, pattern and format. Anything else is
-// left to the server, which validates the whole workflow on save.
-
 export type FieldKind = "text" | "integer" | "number" | "boolean"
 
 export type FieldSpec = {
   name: string
   kind: FieldKind
   required: boolean
-  // Only text fields can hold {{ node.key }}, as the server requires.
   acceptsReferences: boolean
   format: string | null
   pattern: string | null
@@ -94,8 +87,6 @@ const fail = (value: string, problem: FieldProblem): Parsed => ({
 })
 
 const parseText = (spec: FieldSpec, text: string): Parsed => {
-  // A reference is replaced when the workflow runs, so its format can only
-  // be checked then. The server skips the same checks.
   if (hasReference(text)) return { ok: true, value: text }
   if (spec.pattern !== null && !matchesPattern(spec.pattern, text))
     return fail(text, { code: "pattern" })
@@ -118,7 +109,6 @@ const parseNumber = (spec: FieldSpec, text: string): Parsed => {
   return { ok: true, value }
 }
 
-// undefined means "leave the parameter out", for an empty optional field.
 export const parseField = (spec: FieldSpec, text: string): Parsed => {
   if (text.trim() === "")
     return spec.required

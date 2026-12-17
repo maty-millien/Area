@@ -39,9 +39,6 @@ import { useBuilderText } from "./text"
 
 const wideBar = 768
 
-// The builder edits a local draft and sends it whole on save, as the server
-// stores it: one atomic write. Problems are shown after the first save
-// attempt, then follow each edit, so fixing a field clears its message.
 export function Builder({
   catalog,
   initial,
@@ -91,8 +88,6 @@ export function Builder({
     else elements.current.delete(key)
   }
 
-  // Focus moves after the render that shows the change, once the element
-  // it goes to exists.
   const focusSoon = (key: string) => {
     pendingFocus.current = key
     const node = nodeOfKey(key)
@@ -126,7 +121,6 @@ export function Builder({
     if (focusKey) focusSoon(focusKey)
     if (gallery) setOpen(null)
     setDraftState(next)
-    // A server answer is about the draft it was sent; any edit outdates it.
     setServerIssues([])
     setNotice(false)
     if (announcement) announce(announcement)
@@ -159,8 +153,6 @@ export function Builder({
       const next = moveReaction(draft, nodeId, offset)
       const place = placeOf(next, nodeId)
       if (next === draft || place?.kind !== "step") return
-      // The pressed button keeps focus, unless it can't move further that
-      // way: then the other one, which still can.
       setDraft(
         next,
         focusKeys.move(
@@ -192,8 +184,6 @@ export function Builder({
     setFailure(null)
     setNotice(false)
     if (checked.issues.length > 0) {
-      // The summary already shows on a second attempt, and nothing renders
-      // again, so focus goes to it now.
       if (attempted) focus(focusKeys.summary)
       else pendingFocus.current = focusKeys.summary
       return

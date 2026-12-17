@@ -1,7 +1,3 @@
-// The keyboard model of a listbox, kept apart from React so it can be tested:
-// arrows move one option and stop at the ends, Home and End jump, and typing
-// a letter goes to the next option starting with it, as in a native select.
-
 export type Focusable = { focus: () => void }
 
 export type ListOption = {

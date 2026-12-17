@@ -11,9 +11,6 @@ import { StyleSheet, Text, View } from "react-native"
 
 const Announce = createContext<(message: string) => void>(() => {})
 
-// Says what an action changed when the change isn't where focus is, like
-// "Step moved to position 2". A polite live region that stays mounted,
-// emptied first so the same message twice is read twice.
 export function Announcer({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState("")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -43,7 +40,6 @@ export function Announcer({ children }: { children: ReactNode }) {
 
 export const useAnnounce = () => useContext(Announce)
 
-// Out of sight but still read, like the usual visually-hidden CSS.
 const styles = StyleSheet.create({
   hidden: {
     position: "absolute",

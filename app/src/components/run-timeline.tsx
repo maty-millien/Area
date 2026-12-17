@@ -239,7 +239,7 @@ export function RunTimeline({
         </View>
         {nodes.length === 0 ? (
           <Text style={[ui.body, { color: colors.muted }]}>
-            {t("run.emptyBranch")}
+            {t("inbox.empty.tasks.title")}
           </Text>
         ) : (
           <View role="list">

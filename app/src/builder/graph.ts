@@ -1,16 +1,6 @@
 import type { Graph, Operator, Reaction } from "../api/types"
 import { nextNumberAfter, nodeId } from "./ids"
 
-// The builder edits a draft whose shape is the server's graph: a trigger, the
-// steps after it, and at most one condition holding two lists. Parameters are
-// kept as the text the user typed, and converted to the schema's types only
-// when the workflow is saved (see check.ts).
-//
-// The type has no slot for a second condition, and a branch only holds
-// reactions, so a nested condition or two merging branches can't be written.
-// Every operation below returns another value of this type, which keeps the
-// draft valid in shape whatever the user does.
-
 export type Params = Record<string, string>
 
 export type DraftNode = { id: string; type: string; params: Params }
@@ -161,8 +151,6 @@ export const setTriggerParam = (
   }
 })
 
-// Returns null when the list doesn't exist, that is a branch without a
-// condition. The index is clamped, so "add at the end" is any large index.
 export const addReaction = (
   draft: Draft,
   place: Place,
@@ -191,9 +179,6 @@ export const removeReaction = (draft: Draft, id: string): Draft => {
     : draft
 }
 
-// Moves a reaction one place up or down inside its own list. A step never
-// leaves its list, so moving can't put a reaction before the trigger or carry
-// it from one branch into the other.
 export const moveReaction = (
   draft: Draft,
   id: string,
@@ -233,7 +218,6 @@ export const setReactionParam = (
     params: { ...node.params, [field]: value }
   }))
 
-// Only offered when there is no condition yet: the draft keeps at most one.
 export const addCondition = (draft: Draft): Draft =>
   draft.condition
     ? draft

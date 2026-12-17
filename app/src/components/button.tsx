@@ -23,8 +23,6 @@ export function Button({
 }: {
   ref?: Ref<ComponentRef<typeof Pressable>>
   label: string
-  // A longer name for screen readers, which must start with the visible label
-  // (WCAG 2.5.3), like "Insert a value into Content" for "Insert a value".
   accessibleLabel?: string
   icon?: ComponentType<SvgProps>
   leadingIcon?: ReactNode

@@ -22,6 +22,15 @@ declare module "react-native" {
   }
 }
 
+export function FieldError({ id, error }: { id: string; error?: string }) {
+  const colors = useColors()
+  return error ? (
+    <Text id={`${id}-error`} style={[ui.hint, { color: colors.errorFg }]}>
+      {error}
+    </Text>
+  ) : null
+}
+
 export function Field({
   ref,
   label,
@@ -91,11 +100,7 @@ export function Field({
           {hint}
         </Text>
       ) : null}
-      {error ? (
-        <Text id={`${id}-error`} style={[ui.hint, { color: colors.errorFg }]}>
-          {error}
-        </Text>
-      ) : null}
+      <FieldError id={id} error={error} />
     </View>
   )
 }

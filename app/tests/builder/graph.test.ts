@@ -143,9 +143,6 @@ const random = (seed: number) => () => {
   return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296
 }
 
-// Random edits, from a fixed seed so a failure replays. Whatever the order,
-// the draft converts to a graph the server's format accepts: unique ids that
-// match its pattern, the trigger first, one condition at most.
 describe("any sequence of edits", () => {
   test("keeps a workflow the server can store", () => {
     const next = random(18)

@@ -67,15 +67,7 @@ const listing = (dir: string) => {
 }
 
 const root = join(import.meta.dir, "..")
-const args = process.argv.slice(2)
-const flags = new Set(args)
-const option = (name: string, fallback: number) =>
-  Number(
-    args.find(arg => arg.startsWith(`--${name}=`))?.split("=")[1] ?? fallback
-  )
-const minTokens = option("min", 60)
-const limit = flags.has("--all") ? Infinity : option("limit", 25)
-const loose = flags.has("--loose")
+const minTokens = 60
 
 const codeExt = new Set([
   ".ts",
@@ -112,14 +104,11 @@ const routeExports = new Set([
   "generateStaticParams",
   "loader"
 ])
-const keywords = new Set(
-  "break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof new null return super switch this throw true try typeof var void while with as implements interface let package private protected public static yield async await of type keyof readonly declare abstract infer is satisfies unique never unknown any string number boolean undefined".split(
-    " "
-  )
-)
 const literalValue =
   /^(?:"[^"]*"|'[^']*'|true|false|null|-?\d[\w.]*|\{ (?:"[^"]*"|'[^']*'|true|false|null|-?\d[\w.]*) \})$/
 const ALL = "*"
+const directive =
+  /^(?:\/\/\/\s*<reference|\/[/*]\s*(?:oxlint-|eslint-|prettier-ignore|biome-ignore|@ts-|istanbul |c8 |@jsx|@refresh|webpackChunkName|@vite-ignore|#region|#endregion|global\s))/
 const jsxAfter = new Set(["return", "yield", "default", "case", "await"])
 const isTest = (path: string) =>
   /(^|\/)(tests?|__tests__|__mocks__)\/|\.(test|spec)\.[cm]?[jt]sx?$/.test(path)
@@ -217,16 +206,59 @@ const byName = new Map(workspaces.map(ws => [String(ws.pkg.name), ws]))
 
 const tokenRe =
   /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|\$\{(?:[^{}]|\{[^{}]*\})*\}|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\d[\w.]*|[A-Za-z_$][\w$]*|=>|\?\?=?|\?\.|\.\.\.|[=!]==?|&&=?|\|\|=?|[-+*/%<>&|^]=?|[\s\S]/gy
-type Kind = "id" | "str" | "tpl" | "num" | "op"
+type Kind = "id" | "str" | "tpl" | "num" | "op" | "re"
+const regexLiteral =
+  /\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y
+const beforeRegex = new Set([
+  "return",
+  "typeof",
+  "case",
+  "do",
+  "else",
+  "in",
+  "of",
+  "new",
+  "delete",
+  "void",
+  "throw",
+  "yield",
+  "await",
+  "instanceof"
+])
+const regexAllowed = (last?: Token) =>
+  !last ||
+  (last.kind === "op" && ![")", "]", "}"].includes(last.text)) ||
+  (last.kind === "id" && beforeRegex.has(last.text))
 type Token = { text: string; kind: Kind; line: number }
-const tokenize = (source: string, firstLine = 1): Token[] => {
+type Comment = { line: number; text: string }
+const tokenize = (
+  source: string,
+  firstLine = 1,
+  comments: Comment[] = []
+): Token[] => {
   const tokens: Token[] = []
   let line = firstLine
   const re = new RegExp(tokenRe)
-  for (let match = re.exec(source); match; match = re.exec(source)) {
+  const literal = new RegExp(regexLiteral)
+  for (;;) {
+    const position = re.lastIndex
+    if (source[position] === "/" && regexAllowed(tokens.at(-1))) {
+      literal.lastIndex = position
+      const found = literal.exec(source)
+      if (found) {
+        tokens.push({ text: found[0], kind: "re", line })
+        re.lastIndex = position + found[0].length
+        continue
+      }
+    }
+    const match = re.exec(source)
+    if (!match) break
     const text = match[0]
     const head = text[0] ?? ""
-    if (!/\s/.test(head) && !text.startsWith("//") && !text.startsWith("/*")) {
+    const comment = text.startsWith("//") || text.startsWith("/*")
+    if (comment && source[match.index - 1] !== ":")
+      comments.push({ line, text })
+    if (!/\s/.test(head) && !comment) {
       const kind: Kind =
         head === '"' || head === "'"
           ? "str"
@@ -247,7 +279,8 @@ const tokenize = (source: string, firstLine = 1): Token[] => {
           tokens.push(
             ...tokenize(
               inner[1] ?? "",
-              line + (text.slice(0, inner.index).match(/\n/g)?.length ?? 0)
+              line + (text.slice(0, inner.index).match(/\n/g)?.length ?? 0),
+              comments
             )
           )
     }
@@ -285,6 +318,7 @@ type Parsed = {
   components: Component[]
   env: Map<string, boolean>
   envWrites: Set<string>
+  comments: Comment[]
 }
 
 const readNames = (tokens: Token[], start: number) => {
@@ -384,7 +418,8 @@ const readProps = (tokens: Token[], open: number) => {
 }
 
 const parse = (source: string): Parsed => {
-  const tokens = tokenize(source)
+  const comments: Comment[] = []
+  const tokens = tokenize(source, 1, comments)
   const uses: Use[] = []
   const exports = new Map<string, number>()
   const skip = new Set<number>()
@@ -571,7 +606,8 @@ const parse = (source: string): Parsed => {
     tags,
     components,
     env,
-    envWrites
+    envWrites,
+    comments: comments.filter(item => !directive.test(item.text))
   }
 }
 
@@ -814,19 +850,20 @@ for (const [path, file] of parsed) {
     if (hit(used?.prod)) continue
     if (publicEntries.has(path) && isPublished(path)) continue
     const local = name !== "default" && (file.counts.get(name) ?? 0) > 1
+    if (hit(used?.test) && local) continue
     exportFindings.push({
       path,
       name,
       line,
       status: hit(used?.test)
-        ? "only used by tests"
+        ? "only tests use it, production code never does"
         : local
           ? "drop `export` (used in its file)"
           : "unused"
     })
   }
 }
-const exportRank = ["unused", "only used by tests"]
+const exportRank = ["unused", "only tests use it, production code never does"]
 const exportsSorted = sorted(
   exportFindings,
   (a, b) =>
@@ -1464,13 +1501,11 @@ const ids = new Map<string, number>()
 const intern = (text: string) =>
   ids.get(text) ?? (ids.set(text, ids.size), ids.size - 1)
 const normal = (token: Token) =>
-  token.kind === "str" || token.kind === "tpl"
+  token.kind === "str" || token.kind === "tpl" || token.kind === "re"
     ? "$s"
     : token.kind === "num"
       ? "$n"
-      : loose && token.kind === "id" && !keywords.has(token.text)
-        ? "$i"
-        : token.text
+      : token.text
 const streams = codeFiles
   .filter(path => !path.endsWith(".d.ts"))
   .map(path => {
@@ -1568,81 +1603,66 @@ const duplicateFindings = sorted(
   (a, b) => b.saved - a.saved
 )
 
-const report = {
-  files: unusedFiles,
-  testOnlyFiles,
-  exports: exportsSorted,
-  props: propFindings,
-  dependencies: dependencyFindings,
-  assets: assetsUnused,
-  sameFiles,
-  i18n: keyFindings,
-  env: envFindings,
-  duplicates: duplicateFindings
-}
-if (flags.has("--json")) console.log(JSON.stringify(report, null, 2))
-else {
-  const print = <T>(
-    title: string,
-    rows: T[],
-    format: (row: T) => string,
-    total = ""
-  ) => {
-    console.log(`\n## ${title} (${rows.length}${total ? `, ${total}` : ""})`)
-    if (!rows.length) return console.log("none")
-    for (const row of rows.slice(0, limit)) console.log(`- ${format(row)}`)
-    if (rows.length > limit)
-      console.log(`- ... ${rows.length - limit} more (use --all)`)
-  }
-  console.log(
-    `# Scan: ${codeFiles.length} code files, ${entries.length} entry points, ${visited.size} dependency files traced, clones >= ${minTokens} tokens${loose ? " (loose)" : ""}`
+const commentFindings = codeFiles
+  .filter(
+    path =>
+      !path.endsWith(".d.ts") || (parsed.get(path)?.tokens.length ?? 0) > 0
   )
-  print(
-    "Unused files",
-    unusedFiles,
-    row => `${row.path} (${row.lines} lines)`,
-    `${sum(unusedFiles.map(row => row.lines))} lines`
+  .map(path => {
+    const comments = parsed.get(path)?.comments ?? []
+    return {
+      path,
+      comments,
+      lines: sum(comments.map(item => item.text.split("\n").length))
+    }
+  })
+  .filter(row => row.comments.length)
+const commentsSorted = sorted(commentFindings, (a, b) => b.lines - a.lines)
+
+const problems: [string, string][] = [
+  ...unusedFiles.map((row): [string, string] => [
+    row.path,
+    `unused file (${row.lines} lines)`
+  ]),
+  ...testOnlyFiles.map((row): [string, string] => [
+    row.path,
+    "file only reached from tests"
+  ]),
+  ...exportsSorted.map((row): [string, string] => [
+    `${row.path}:${row.line}`,
+    `export ${row.name}: ${row.status}`
+  ]),
+  ...propFindings.map((row): [string, string] => [
+    `${row.path}:${row.line}`,
+    `prop ${row.text}`
+  ]),
+  ...dependencyFindings.map((row): [string, string] => [row.where, row.text]),
+  ...assetsUnused.map((path): [string, string] => [path, "unused asset"]),
+  ...sameFiles.map((paths): [string, string] => [
+    paths[0] ?? "",
+    `identical to ${paths.slice(1).join(", ")}`
+  ]),
+  ...keyFindings.map((row): [string, string] => [row.dir, row.text]),
+  ...envFindings.map((text): [string, string] => [".env", text]),
+  ...duplicateFindings.map((row): [string, string] => [
+    `${row.fragments[0]?.path ?? ""}:${row.fragments[0]?.from ?? 0}`,
+    `${row.size} duplicated lines, also at ${row.fragments
+      .slice(1)
+      .map(item => `${item.path}:${item.from}-${item.to}`)
+      .join(", ")}`
+  ]),
+  ...commentsSorted.flatMap(row =>
+    row.comments.map((item): [string, string] => [
+      `${row.path}:${item.line}`,
+      `comment: ${item.text.split("\n")[0]?.slice(0, 60) ?? ""}`
+    ])
   )
-  print(
-    "Files only reached from tests",
-    testOnlyFiles,
-    row => `${row.path} (${row.lines} lines)`
-  )
-  print(
-    "Exports",
-    exportsSorted,
-    row => `${row.path}:${row.line} ${row.name}: ${row.status}`
-  )
-  print(
-    "Component props",
-    propFindings,
-    row => `${row.path}:${row.line} ${row.text}`
-  )
-  print("Dependencies", dependencyFindings, row => `${row.where} ${row.text}`)
-  print("Unused assets", assetsUnused, row => row)
-  print("Identical files", sameFiles, row => row.join(" = "))
-  print(
-    "Translations",
-    keyFindings,
-    row => `${row.dir} ${row.text}`,
-    `${sum(keyFindings.map(row => row.count))} keys`
-  )
-  print("Environment variables", envFindings, row => row)
-  print(
-    "Duplicate code",
-    duplicateFindings,
-    row =>
-      `${row.size} lines x${row.fragments.length}${row.tests ? " (tests)" : ""}: ${row.fragments.map(item => `${item.path}:${item.from}-${item.to}`).join(", ")}`,
-    `about ${sum(duplicateFindings.map(row => row.saved))} lines removable`
-  )
-  if (flags.has("--why")) {
-    console.log("\n## Why each dependency is kept")
-    for (const [dep, reason] of why)
-      console.log(`- ${dep.ws.dir || "."} ${dep.name}: ${reason}`)
-  }
-}
-process.exit(
-  flags.has("--strict") && Object.values(report).some(rows => rows.length)
-    ? 1
-    : 0
+]
+for (const [where, message] of problems)
+  console.error(`error ${where} ${message}`)
+console.log(
+  problems.length
+    ? `\n${problems.length} problems in ${codeFiles.length} code files`
+    : `No problems in ${codeFiles.length} code files and ${visited.size} dependency files`
 )
+process.exit(problems.length ? 1 : 0)
