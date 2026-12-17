@@ -80,7 +80,8 @@ ENV EXPO_PUBLIC_API_URL=${ANDROID_API_URL}
 WORKDIR /workspace/app
 RUN bun x --no-install expo prebuild --platform android --no-install
 WORKDIR /workspace/app/android
-RUN ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process \
+RUN ./gradlew --no-daemon --parallel -Pkotlin.compiler.execution.strategy=in-process \
+      "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" \
       -PreactNativeArchitectures=arm64-v8a :app:assembleRelease \
     && "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
 
