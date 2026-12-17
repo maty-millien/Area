@@ -1,3 +1,3 @@
 - Never leave a dev server running after the end of your turn.
 - Run `bun run ci` at the end of your turn if you made changes.
-- Do not write comments in the code.
+- Never write comments in the code.
