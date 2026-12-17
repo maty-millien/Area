@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "test": "bun scripts/test.ts",
-    "ci": "oxfmt && oxlint --fix && bun scripts/unused.ts && bun check -p server && bun check -p app && bun run test"
+    "unused": "bun scripts/unused.ts",
+    "ci": "oxfmt && oxlint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
   },
   "devDependencies": {
     "oxfmt": "^0.83.0",

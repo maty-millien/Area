@@ -77,16 +77,16 @@ const temporaryDatabase = async () => {
   }
 }
 
+const app = run(["bun", "test", "--only-failures"], `${root}/app`)
 const database = process.env.TEST_DATABASE_URL
   ? { url: process.env.TEST_DATABASE_URL, remove: () => {} }
   : await temporaryDatabase()
 
 const env = { ...process.env, TEST_DATABASE_URL: database.url }
 const server = await run(
-  ["bun", "test", "--preload", "./tests/setup.ts"],
+  ["bun", "test", "--only-failures", "--preload", "./tests/setup.ts"],
   `${root}/server`,
   env
 )
-const app = server === 0 ? await run(["bun", "test"], `${root}/app`) : 1
 database.remove()
-process.exit(server || app)
+process.exit(server || (await app))
