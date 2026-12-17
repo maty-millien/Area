@@ -1,11 +1,10 @@
 import { and, desc, eq, type SQL, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 
+import { ErrorBody, signedIn } from "../auth"
 import { db, isUuid } from "../db/client"
 import { runs, workflows as table } from "../db/schema"
-import { ErrorBody } from "../errors"
 import { registry } from "../services/registry"
-import { signedIn } from "../session"
 import { InvalidWorkflow, Workflow, WorkflowInput } from "./schemas"
 import { validateGraph } from "./validate"
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { nextIndex, typeahead } from "../src/lib/listbox"
+import { nextIndex, typeahead } from "../src/features/builder/listbox-model"
 
 describe("nextIndex", () => {
   test("moves one option and stops at the ends", () => {

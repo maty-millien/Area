@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 
-import {
-  type EdenError,
-  type RequestError,
-  toRequestError
-} from "../lib/request-error"
 import type { Api } from "./client"
 import { useApi } from "./server"
+import { type EdenError, type RequestError, toRequestError } from "./types"
 
 type EdenResult<T> = { data: T; error: null } | { data: null; error: EdenError }
 

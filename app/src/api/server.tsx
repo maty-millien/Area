@@ -1,3 +1,4 @@
+import { useStore, type WritableAtom } from "better-auth/react"
 import {
   createContext,
   type ReactNode,
@@ -8,7 +9,6 @@ import {
   useState
 } from "react"
 
-import { normalizeServerAddress } from "../lib/server-address"
 import { readSetting, storageKeys, writeSetting } from "../lib/storage"
 import {
   canChangeServer,
@@ -16,6 +16,7 @@ import {
   createClients,
   defaultServerAddress
 } from "./client"
+import { normalizeServerAddress } from "./server-address"
 
 type Server = Clients & {
   address: string
@@ -64,3 +65,11 @@ export const useServer = () => {
 export const useApi = () => useServer().api
 
 export const useAuth = () => useServer().auth
+
+type Session = ReturnType<Clients["auth"]["useSession"]>
+
+export const useSession = () =>
+  useStore(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    useAuth().$store.atoms.session as WritableAtom<Session>
+  )

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { dayName, groupByDay } from "../src/components/inbox-days"
+import { dayName, groupByDay } from "../src/features/inbox/days"
 
 const words = { today: "Today", yesterday: "Yesterday" }
 const now = new Date(2026, 11, 16, 15, 0)

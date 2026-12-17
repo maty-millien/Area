@@ -1,8 +1,8 @@
-import { describeService } from "../../../server/src/about/schema"
+import { describeService } from "../../../server/src/services/define"
 import { registry } from "../../../server/src/services/registry"
 import type { About } from "../../src/api/types"
-import { toCatalog } from "../../src/builder/catalog"
-import { type Draft, fromWorkflow } from "../../src/builder/graph"
+import { toCatalog } from "../../src/features/builder/catalog"
+import { type Draft, fromWorkflow } from "../../src/features/builder/graph"
 
 export const about: About = {
   schemaVersion: 1,

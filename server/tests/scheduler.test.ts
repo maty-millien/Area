@@ -17,7 +17,7 @@ import {
   isSchedulerHealthy,
   startScheduler,
   tick
-} from "../src/hooks/scheduler"
+} from "../src/runs/scheduler"
 import {
   action,
   reaction,

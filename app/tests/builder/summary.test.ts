@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test"
 
-import { findType } from "../../src/builder/catalog"
-import { fieldsOf } from "../../src/builder/schema-form"
+import { findType } from "../../src/features/builder/catalog"
+import { fieldsOf } from "../../src/features/builder/schema-form"
 import {
   readableText,
   singleReference,
   summaryItems,
   usedValues
-} from "../../src/builder/summary"
+} from "../../src/features/builder/summary"
 import { catalog } from "./fixture"
 
 const nameOf = (node: string, key: string) => `${key} of ${node}`

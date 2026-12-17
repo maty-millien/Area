@@ -5,14 +5,14 @@ import { StyleSheet, Text, View } from "react-native"
 
 import { createClients } from "../api/client"
 import { useServer } from "../api/server"
-import { Button } from "../components/button"
-import { Field } from "../components/field"
-import { PageHeader } from "../components/page-header"
-import { Screen } from "../components/screen"
-import { RequestFailure } from "../components/status"
-import { type RequestError, toRequestError } from "../lib/request-error"
-import { normalizeServerAddress } from "../lib/server-address"
+import { normalizeServerAddress } from "../api/server-address"
+import { type RequestError, toRequestError } from "../api/types"
 import { ui, useColors } from "../lib/theme"
+import { Button } from "../ui/button"
+import { Field } from "../ui/field"
+import { PageHeader } from "../ui/page-header"
+import { Screen } from "../ui/screen"
+import { RequestFailure } from "../ui/status"
 
 export default function Server() {
   const colors = useColors()

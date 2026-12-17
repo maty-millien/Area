@@ -5,7 +5,7 @@ import * as SecureStore from "expo-secure-store"
 import { Platform } from "react-native"
 import type { App } from "server"
 
-import { normalizeServerAddress, storagePrefixFor } from "../lib/server-address"
+import { normalizeServerAddress, storagePrefixFor } from "./server-address"
 
 const isWeb = Platform.OS === "web"
 const configured = process.env.EXPO_PUBLIC_API_URL

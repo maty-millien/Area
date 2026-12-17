@@ -17,7 +17,7 @@ import { app } from "../src/app"
 import { saveTokens } from "../src/connections/store"
 import { db } from "../src/db/client"
 import { connections, events, user, workflows } from "../src/db/schema"
-import { tick } from "../src/hooks/scheduler"
+import { tick } from "../src/runs/scheduler"
 import type { Graph } from "../src/workflows/schemas"
 import { ok, signIn, userIdOf } from "./request"
 

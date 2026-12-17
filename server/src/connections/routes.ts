@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia"
 
-import { ErrorBody } from "../errors"
+import { ErrorBody } from "../auth"
 import { decodeState, exchangeCode } from "./oauth"
 import { isProvider } from "./providers"
 import { saveTokens } from "./store"

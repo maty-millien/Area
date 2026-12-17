@@ -1,10 +1,9 @@
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 
+import { ErrorBody, signedIn } from "../auth"
 import { db, isUuid } from "../db/client"
 import { runs as table, workflows } from "../db/schema"
-import { ErrorBody } from "../errors"
-import { signedIn } from "../session"
 import { ownedWorkflow } from "../workflows/routes"
 import { Run } from "./schemas"
 

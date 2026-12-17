@@ -1,12 +1,16 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { useDescribeFailure } from "../api/auth-failures"
 import { appUrl } from "../api/client"
 import { useAuth } from "../api/server"
-import { Alert } from "../components/alert"
-import { AuthScreen, Credentials, useAuthForm } from "../components/auth-screen"
-import { Field } from "../components/field"
+import {
+  AuthScreen,
+  Credentials,
+  useAuthForm
+} from "../features/auth/auth-screen"
+import { useDescribeFailure } from "../features/auth/failures"
+import { Alert } from "../ui/alert"
+import { Field } from "../ui/field"
 
 export default function SignUp() {
   const { t } = useTranslation()
