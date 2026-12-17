@@ -26,7 +26,7 @@ It also fills the database with example data and prints the sign-in in a box onc
 | `bun run ci`                   | Format, lint, typecheck and test both workspaces, like the CI |
 | `bun audit --audit-level=high` | Dependency vulnerability scan, like the CI                    |
 
-Tests need `TEST_DATABASE_URL`, a PostgreSQL database they can write to.
+Tests need Docker: they start a temporary PostgreSQL, run each server test file at the same time in its own database, then remove it.
 
 ## Run with Docker Compose
 
@@ -55,7 +55,7 @@ The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on a
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google                                     |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                                                        |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                                                  |
-| `TEST_DATABASE_URL`, `EXPO_PUBLIC_API_URL`                        | Database for the server tests, and the API address built into the app                                            |
+| `EXPO_PUBLIC_API_URL`                                             | API address built into the app                                                                                   |
 | `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback; `http://localhost:8081` by default       |
 | `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default |
 

@@ -643,6 +643,7 @@ const packageName = (spec: string) =>
     .join("/")
 const isBuiltin = (spec: string) =>
   /^(node|bun):/.test(spec) ||
+  spec === "bun" ||
   /^(assert|buffer|child_process|cluster|crypto|dgram|dns|events|fs|http|http2|https|module|net|os|path|perf_hooks|process|querystring|readline|stream|string_decoder|timers|tls|tty|url|util|v8|vm|worker_threads|zlib|async_hooks|constants|punycode|sys|inspector|diagnostics_channel)(\/|$)/.test(
     spec
   )
