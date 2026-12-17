@@ -9,12 +9,12 @@ import {
 } from "react-native"
 import BranchIcon from "rn-remixicon/git-branch-line"
 
-import type { Graph, Reaction } from "../../api/types"
-import { serviceOf, serviceLook, tintFill } from "../../lib/services"
-import { font, ui, useColors } from "../../lib/theme"
-import { ServiceIcon } from "../../ui/service-icon"
-import { useNarrow } from "../nav/sections"
-import type { Segment, WorkflowText } from "./text"
+import type { Graph, Reaction } from "@/src/api/types"
+import { useNarrow } from "@/src/features/nav/sections"
+import type { Segment, WorkflowText } from "@/src/features/workflows/text"
+import { serviceOf, serviceLook, tintFill } from "@/src/lib/services"
+import { font, ui, useColors } from "@/src/lib/theme"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 type NodeKind = "action" | "reaction"
 

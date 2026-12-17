@@ -8,5 +8,5 @@ process.env.BETTER_AUTH_URL = "http://localhost"
 process.env.BETTER_AUTH_SECRET = "test-secret-that-is-at-least-32-characters"
 process.env.CONNECTIONS_KEY = Buffer.alloc(32, 7).toString("base64")
 
-const { migrateDatabase } = await import("../src/db/client")
+const { migrateDatabase } = await import("@/src/db/client")
 await migrateDatabase()

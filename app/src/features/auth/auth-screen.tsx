@@ -15,17 +15,17 @@ import {
   Pressable
 } from "react-native"
 
-import darkLogo from "../../../assets/logo-dark.webp"
-import lightLogo from "../../../assets/logo.webp"
-import { canChangeServer } from "../../api/client"
-import { useServer } from "../../api/server"
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { Field } from "../../ui/field"
-import { Heading } from "../../ui/heading"
-import type { Failure } from "./failures"
-import { GoogleSignIn } from "./google-sign-in"
-import { AuthShowcase } from "./showcase"
+import darkLogo from "@/assets/logo-dark.webp"
+import lightLogo from "@/assets/logo.webp"
+import { canChangeServer } from "@/src/api/client"
+import { useServer } from "@/src/api/server"
+import type { Failure } from "@/src/features/auth/failures"
+import { GoogleSignIn } from "@/src/features/auth/google-sign-in"
+import { AuthShowcase } from "@/src/features/auth/showcase"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { Field } from "@/src/ui/field"
+import { Heading } from "@/src/ui/heading"
 
 export function AuthScreen({
   title,

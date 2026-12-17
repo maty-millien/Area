@@ -13,11 +13,11 @@ import CheckIcon from "rn-remixicon/checkbox-circle-line"
 import WarningIcon from "rn-remixicon/error-warning-line"
 import PencilIcon from "rn-remixicon/pencil-line"
 
-import { font, ui, useColors } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { focusKeys, useBuilder } from "./context"
-import { issuesAt } from "./errors"
-import { setName } from "./graph"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import { issuesAt } from "@/src/features/builder/errors"
+import { setName } from "@/src/features/builder/graph"
+import { font, ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 export type SaveStatus =
   | { kind: "draft" | "unsaved" | "saved" | "saving" | "failed" }

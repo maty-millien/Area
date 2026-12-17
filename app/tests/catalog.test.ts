@@ -5,9 +5,9 @@ import {
   findType,
   humanize,
   publishedKeys
-} from "../src/features/builder/catalog"
-import { fromServer, issuesAt } from "../src/features/builder/errors"
-import { about, catalog } from "./fixture"
+} from "@/src/features/builder/catalog"
+import { fromServer, issuesAt } from "@/src/features/builder/errors"
+import { about, catalog } from "@/tests/fixture"
 
 const count = (pick: "actions" | "reactions") =>
   about.server.services.reduce(

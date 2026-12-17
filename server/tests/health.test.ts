@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { type Check, defaultChecks, healthRoutes } from "../src/health"
+import { type Check, defaultChecks, healthRoutes } from "@/src/health"
 
 const call = async (checks: Record<string, Check>) => {
   const started = performance.now()

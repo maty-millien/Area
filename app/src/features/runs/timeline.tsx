@@ -9,12 +9,16 @@ import BranchIcon from "rn-remixicon/git-branch-line"
 import SkipIcon from "rn-remixicon/skip-forward-line"
 import SubtractIcon from "rn-remixicon/subtract-line"
 
-import type { Graph, Run, RunStep } from "../../api/types"
-import { formatDuration, formatTime } from "../../lib/format"
-import { serviceOf } from "../../lib/services"
-import { ui, useColors } from "../../lib/theme"
-import { ServiceIcon } from "../../ui/service-icon"
-import { connectProvider, type RunNode, type RunText } from "./text"
+import type { Graph, Run, RunStep } from "@/src/api/types"
+import {
+  connectProvider,
+  type RunNode,
+  type RunText
+} from "@/src/features/runs/text"
+import { formatDuration, formatTime } from "@/src/lib/format"
+import { serviceOf } from "@/src/lib/services"
+import { ui, useColors } from "@/src/lib/theme"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 type State = "fired" | "succeeded" | "failed" | "skipped" | "notRun"
 

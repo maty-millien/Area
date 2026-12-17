@@ -5,13 +5,13 @@ import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import type { Api } from "../../api/client"
-import { useRequest } from "../../api/use-request"
-import { Loading, RequestFailure } from "../../ui/status"
-import { Announcer } from "./announcer"
-import { Builder } from "./builder"
-import { toCatalog } from "./catalog"
-import { emptyDraft, fromWorkflow } from "./graph"
+import type { Api } from "@/src/api/client"
+import { useRequest } from "@/src/api/use-request"
+import { Announcer } from "@/src/features/builder/announcer"
+import { Builder } from "@/src/features/builder/builder"
+import { toCatalog } from "@/src/features/builder/catalog"
+import { emptyDraft, fromWorkflow } from "@/src/features/builder/graph"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 export function BuilderScreen({
   workflowId,

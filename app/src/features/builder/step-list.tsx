@@ -2,11 +2,11 @@ import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 import BranchIcon from "rn-remixicon/git-branch-line"
 
-import { ui, useColors } from "../../lib/theme"
-import { InsertButton, Line, Pill } from "./connector"
-import { focusKeys, useBuilder } from "./context"
-import { type ListName, listOf } from "./graph"
-import { NodeCard } from "./node-card"
+import { InsertButton, Line, Pill } from "@/src/features/builder/connector"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import { type ListName, listOf } from "@/src/features/builder/graph"
+import { NodeCard } from "@/src/features/builder/node-card"
+import { ui, useColors } from "@/src/lib/theme"
 
 export function StepList({ list }: { list: ListName }) {
   const colors = useColors()

@@ -2,12 +2,12 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Image, StyleSheet, Text, View } from "react-native"
 
-import googleLogo from "../../../assets/google-g.webp"
-import { appUrl } from "../../api/client"
-import { useAuth } from "../../api/server"
-import { ui, useColors } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { type Failure, useDescribeFailure } from "./failures"
+import googleLogo from "@/assets/google-g.webp"
+import { appUrl } from "@/src/api/client"
+import { useAuth } from "@/src/api/server"
+import { type Failure, useDescribeFailure } from "@/src/features/auth/failures"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 export function GoogleSignIn({
   onFailure

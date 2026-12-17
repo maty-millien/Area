@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test"
 
-import { findType } from "../src/features/builder/catalog"
+import { findType } from "@/src/features/builder/catalog"
 import {
   type FieldSpec,
   fieldsOf,
   parseField
-} from "../src/features/builder/schema-form"
-import { catalog } from "./fixture"
+} from "@/src/features/builder/schema-form"
+import { catalog } from "@/tests/fixture"
 
 const fields = (kind: "action" | "reaction", id: string) =>
   fieldsOf(findType(catalog, kind, id)?.type.parameters)

@@ -8,7 +8,7 @@ import {
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native"
 import type { SvgProps } from "react-native-svg"
 
-import { ui, useColors, useKeyboardFocus } from "../lib/theme"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 
 export function Button({
   ref,

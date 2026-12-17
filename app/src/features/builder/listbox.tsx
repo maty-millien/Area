@@ -16,15 +16,15 @@ import {
 } from "react-native"
 import CheckIcon from "rn-remixicon/check-line"
 
-import { font, ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { ServiceIcon } from "../../ui/service-icon"
 import {
   type Focusable,
   type ListGroup,
   type ListOption,
   nextIndex,
   typeahead
-} from "./listbox-model"
+} from "@/src/features/builder/listbox-model"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 declare module "react-native" {
   interface ViewProps {

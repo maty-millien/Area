@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 
-import type { RequestError } from "../api/types"
-import { ui, useColors } from "../lib/theme"
-import { Alert } from "./alert"
+import type { RequestError } from "@/src/api/types"
+import { ui, useColors } from "@/src/lib/theme"
+import { Alert } from "@/src/ui/alert"
 
 export function Loading() {
   const colors = useColors()

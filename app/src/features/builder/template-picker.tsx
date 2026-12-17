@@ -13,15 +13,20 @@ import ArrowIcon from "rn-remixicon/arrow-right-s-line"
 import CheckIcon from "rn-remixicon/check-line"
 import PlugIcon from "rn-remixicon/plug-line"
 
-import { serviceOf } from "../../lib/services"
-import { font, ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { Field } from "../../ui/field"
-import { ServiceIcon } from "../../ui/service-icon"
-import type { Catalog } from "./catalog"
-import { focusKeys, useBuilder } from "./context"
-import type { Draft } from "./graph"
-import { eventTask, frostAlert, githubAlert, timerReminder } from "./templates"
+import type { Catalog } from "@/src/features/builder/catalog"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import type { Draft } from "@/src/features/builder/graph"
+import {
+  eventTask,
+  frostAlert,
+  githubAlert,
+  timerReminder
+} from "@/src/features/builder/templates"
+import { serviceOf } from "@/src/lib/services"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { Field } from "@/src/ui/field"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 type Input = {
   name: string

@@ -8,7 +8,7 @@ import {
   View
 } from "react-native"
 
-import { ui, useColors, useKeyboardFocus } from "../lib/theme"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 
 type Option<T extends string> = { value: T; label: string }
 type SegmentRef = ComponentRef<typeof Pressable>

@@ -26,20 +26,20 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import BackIcon from "rn-remixicon/arrow-left-line"
 
-import dark from "../../../assets/logo-dark.webp"
-import light from "../../../assets/logo.webp"
-import type { Api } from "../../api/client"
-import { useSession } from "../../api/server"
-import { useRequest } from "../../api/use-request"
-import { ui, useColors, useKeyboardFocus, font } from "../../lib/theme"
-import { Button } from "../../ui/button"
+import dark from "@/assets/logo-dark.webp"
+import light from "@/assets/logo.webp"
+import type { Api } from "@/src/api/client"
+import { useSession } from "@/src/api/server"
+import { useRequest } from "@/src/api/use-request"
 import {
   sections,
   useNarrow,
   useSection,
   useSectionLabels,
   countLabel
-} from "./sections"
+} from "@/src/features/nav/sections"
+import { ui, useColors, useKeyboardFocus, font } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 const idOf = (params: unknown) =>
   typeof params === "object" &&

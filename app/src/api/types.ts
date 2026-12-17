@@ -1,4 +1,4 @@
-import type { Api } from "./client"
+import type { Api } from "@/src/api/client"
 
 type Data<T extends (...args: never[]) => Promise<{ data: unknown }>> =
   NonNullable<Awaited<ReturnType<T>>["data"]>

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test"
 
-import { catalogLabels } from "../src/features/builder/catalog"
-import { setReactionType } from "../src/features/builder/graph"
-import { pickerGroups, typeGroups } from "../src/features/builder/picker"
-import { scopeOf } from "../src/features/builder/scope"
-import { catalog, demo } from "./fixture"
+import { catalogLabels } from "@/src/features/builder/catalog"
+import { setReactionType } from "@/src/features/builder/graph"
+import { pickerGroups, typeGroups } from "@/src/features/builder/picker"
+import { scopeOf } from "@/src/features/builder/scope"
+import { catalog, demo } from "@/tests/fixture"
 
 const labels = catalogLabels(() => {})
 const title = (entry: { nodeId: string }) => entry.nodeId

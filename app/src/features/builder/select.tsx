@@ -9,10 +9,10 @@ import {
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import ArrowDownIcon from "rn-remixicon/arrow-down-s-line"
 
-import { font, ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { FieldError } from "../../ui/field"
-import { Listbox } from "./listbox"
-import type { Focusable, ListGroup } from "./listbox-model"
+import { Listbox } from "@/src/features/builder/listbox"
+import type { Focusable, ListGroup } from "@/src/features/builder/listbox-model"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { FieldError } from "@/src/ui/field"
 
 export function Select({
   ref,

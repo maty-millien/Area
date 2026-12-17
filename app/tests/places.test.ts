@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test"
 
-import { removeCondition } from "../src/features/builder/graph"
+import { removeCondition } from "@/src/features/builder/graph"
 import {
   branchSize,
   neighbourAfterRemoval,
   placeOf
-} from "../src/features/builder/places"
-import { demo } from "./fixture"
+} from "@/src/features/builder/places"
+import { demo } from "@/tests/fixture"
 
 describe("placeOf", () => {
   test("numbers each list from 1", () => {

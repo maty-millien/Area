@@ -1,9 +1,9 @@
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { useApi } from "../../api/server"
-import { toRequestError } from "../../api/types"
-import { useRequestErrorMessage } from "../../ui/status"
+import { useApi } from "@/src/api/server"
+import { toRequestError } from "@/src/api/types"
+import { useRequestErrorMessage } from "@/src/ui/status"
 
 type Failure = { title: string; reason: string }
 

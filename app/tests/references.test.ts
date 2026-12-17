@@ -6,7 +6,7 @@ import {
   formatReference,
   insertReference,
   referencesNode
-} from "../src/features/builder/references"
+} from "@/src/features/builder/references"
 
 describe("findReferences", () => {
   test("reads back what the picker writes", () => {

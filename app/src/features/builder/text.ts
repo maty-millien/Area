@@ -6,14 +6,14 @@ import {
   humanize,
   type NodeKind,
   useCatalogLabels
-} from "./catalog"
-import type { Issue } from "./errors"
-import type { Draft, Params } from "./graph"
-import { pickerGroups } from "./picker"
-import { type NodePlace, placeOf } from "./places"
-import { fieldsOf } from "./schema-form"
-import type { ScopeEntry } from "./scope"
-import { readableText, summaryItems } from "./summary"
+} from "@/src/features/builder/catalog"
+import type { Issue } from "@/src/features/builder/errors"
+import type { Draft, Params } from "@/src/features/builder/graph"
+import { pickerGroups } from "@/src/features/builder/picker"
+import { type NodePlace, placeOf } from "@/src/features/builder/places"
+import { fieldsOf } from "@/src/features/builder/schema-form"
+import type { ScopeEntry } from "@/src/features/builder/scope"
+import { readableText, summaryItems } from "@/src/features/builder/summary"
 
 export const useBuilderText = (catalog: Catalog) => {
   const { t } = useTranslation()

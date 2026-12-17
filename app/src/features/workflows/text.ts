@@ -1,17 +1,17 @@
 import { useTranslation } from "react-i18next"
 import { findReferences } from "server/references"
 
-import type { Graph, Reaction } from "../../api/types"
-import { formatDateTime } from "../../lib/format"
-import { serviceOf } from "../../lib/services"
+import type { Graph, Reaction } from "@/src/api/types"
 import {
   type Catalog,
   type CatalogEntry,
   findType,
   humanize
-} from "../builder/catalog"
-import { fieldsOf } from "../builder/schema-form"
-import { useBuilderText } from "../builder/text"
+} from "@/src/features/builder/catalog"
+import { fieldsOf } from "@/src/features/builder/schema-form"
+import { useBuilderText } from "@/src/features/builder/text"
+import { formatDateTime } from "@/src/lib/format"
+import { serviceOf } from "@/src/lib/services"
 
 export type Segment =
   | { kind: "text"; text: string }

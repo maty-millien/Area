@@ -9,14 +9,14 @@ import {
   useState
 } from "react"
 
-import { readSetting, storageKeys, writeSetting } from "../lib/storage"
 import {
   canChangeServer,
   type Clients,
   createClients,
   defaultServerAddress
-} from "./client"
-import { normalizeServerAddress } from "./server-address"
+} from "@/src/api/client"
+import { normalizeServerAddress } from "@/src/api/server-address"
+import { readSetting, storageKeys, writeSetting } from "@/src/lib/storage"
 
 type Server = Clients & {
   address: string

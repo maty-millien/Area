@@ -3,8 +3,8 @@ import { StyleSheet, Text, View } from "react-native"
 import SuccessIcon from "rn-remixicon/checkbox-circle-line"
 import ErrorIcon from "rn-remixicon/error-warning-line"
 
-import { ui, useColors } from "../lib/theme"
-import { Button } from "./button"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 const icons = { error: ErrorIcon, success: SuccessIcon }
 

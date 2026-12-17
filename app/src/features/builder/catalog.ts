@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import type { About, NodeType, Service } from "../../api/types"
+import type { About, NodeType, Service } from "@/src/api/types"
 
 export type CatalogEntry = { service: Service; type: NodeType }
 

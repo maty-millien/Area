@@ -1,4 +1,4 @@
-import type { Graph, Operator, Reaction } from "../../api/types"
+import type { Graph, Operator, Reaction } from "@/src/api/types"
 
 const generated = /^node_(\d+)$/
 

@@ -2,8 +2,8 @@ import type { ComponentType, ReactNode } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import type { SvgProps } from "react-native-svg"
 
-import { ui, useColors } from "../lib/theme"
-import { Heading } from "./heading"
+import { ui, useColors } from "@/src/lib/theme"
+import { Heading } from "@/src/ui/heading"
 
 export function EmptyState({
   icon: Icon,

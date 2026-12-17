@@ -2,9 +2,9 @@ import { describe, expect, it } from "bun:test"
 
 import { eq } from "drizzle-orm"
 
-import { db } from "../src/db/client"
-import { user } from "../src/db/schema"
-import { api, ok, request, signIn, workflowInput } from "./request"
+import { db } from "@/src/db/client"
+import { user } from "@/src/db/schema"
+import { api, ok, request, signIn, workflowInput } from "@/tests/request"
 
 const json = (method: string, path: string, body: unknown) =>
   request(method, path, body, null)

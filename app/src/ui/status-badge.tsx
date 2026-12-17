@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 
-import type { RunStatus } from "../api/types"
-import { ui, useColors } from "../lib/theme"
+import type { RunStatus } from "@/src/api/types"
+import { ui, useColors } from "@/src/lib/theme"
 
 const tones = {
   running: "info",

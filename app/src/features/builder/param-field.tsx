@@ -3,17 +3,20 @@ import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, type TextInput, View, Pressable } from "react-native"
 import AddCircleIcon from "rn-remixicon/add-circle-line"
 
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Field } from "../../ui/field"
-import { ServiceIcon } from "../../ui/service-icon"
-import { focusKeys, useBuilder } from "./context"
-import { issuesAt } from "./errors"
-import { Listbox } from "./listbox"
-import type { ListGroup } from "./listbox-model"
-import { insertReference, type Selection } from "./references"
-import type { FieldKind } from "./schema-form"
-import { scopeOf, type Target } from "./scope"
-import { usedValues } from "./summary"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import { issuesAt } from "@/src/features/builder/errors"
+import { Listbox } from "@/src/features/builder/listbox"
+import type { ListGroup } from "@/src/features/builder/listbox-model"
+import {
+  insertReference,
+  type Selection
+} from "@/src/features/builder/references"
+import type { FieldKind } from "@/src/features/builder/schema-form"
+import { scopeOf, type Target } from "@/src/features/builder/scope"
+import { usedValues } from "@/src/features/builder/summary"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Field } from "@/src/ui/field"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 const inputModes: Record<FieldKind, "text" | "numeric" | "decimal"> = {
   text: "text",

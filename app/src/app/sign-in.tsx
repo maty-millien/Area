@@ -2,15 +2,15 @@ import { useLocalSearchParams } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { appUrl } from "../api/client"
-import { useAuth } from "../api/server"
+import { appUrl } from "@/src/api/client"
+import { useAuth } from "@/src/api/server"
 import {
   AuthScreen,
   Credentials,
   useAuthForm
-} from "../features/auth/auth-screen"
-import { useDescribeFailure } from "../features/auth/failures"
-import { Alert } from "../ui/alert"
+} from "@/src/features/auth/auth-screen"
+import { useDescribeFailure } from "@/src/features/auth/failures"
+import { Alert } from "@/src/ui/alert"
 
 export default function SignIn() {
   const { t } = useTranslation()

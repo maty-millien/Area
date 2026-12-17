@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { focusKeys, useBuilder } from "./context"
-import type { Issue } from "./errors"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import type { Issue } from "@/src/features/builder/errors"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 
 const targetOf = (issue: Issue) => {
   if (issue.nodeId === null) return focusKeys.name

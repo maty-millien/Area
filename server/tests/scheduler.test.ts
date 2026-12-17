@@ -10,23 +10,23 @@ import {
 import { Type as t } from "@sinclair/typebox"
 import { eq } from "drizzle-orm"
 
-import { db } from "../src/db/client"
-import { events, runs, user, workflows } from "../src/db/schema"
+import { db } from "@/src/db/client"
+import { events, runs, user, workflows } from "@/src/db/schema"
 import {
   failStaleRuns,
   isSchedulerHealthy,
   startScheduler,
   tick
-} from "../src/runs/scheduler"
+} from "@/src/runs/scheduler"
 import {
   action,
   reaction,
   type Service,
   type TriggerEvent
-} from "../src/services/define"
-import { createRegistry } from "../src/services/registry"
-import { lastDailyOccurrence, lastSlot, timer } from "../src/services/timer"
-import type { Graph } from "../src/workflows/schemas"
+} from "@/src/services/define"
+import { createRegistry } from "@/src/services/registry"
+import { lastDailyOccurrence, lastSlot, timer } from "@/src/services/timer"
+import type { Graph } from "@/src/workflows/schemas"
 
 let pending: TriggerEvent[] = []
 let polls = 0

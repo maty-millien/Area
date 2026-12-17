@@ -1,4 +1,4 @@
-import { fromWorkflow } from "./graph"
+import { fromWorkflow } from "@/src/features/builder/graph"
 
 export const timerReminder = (name: string, channelId: string) =>
   fromWorkflow({

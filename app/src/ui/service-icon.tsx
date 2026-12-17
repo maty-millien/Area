@@ -1,7 +1,7 @@
 import { StyleSheet, useColorScheme, View } from "react-native"
 
-import { serviceLook, tintFill } from "../lib/services"
-import { useColors } from "../lib/theme"
+import { serviceLook, tintFill } from "@/src/lib/services"
+import { useColors } from "@/src/lib/theme"
 
 export function ServiceIcon({
   service,

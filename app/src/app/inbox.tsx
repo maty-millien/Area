@@ -6,19 +6,23 @@ import InboxIcon from "rn-remixicon/inbox-2-line"
 import BellIcon from "rn-remixicon/notification-off-line"
 import RefreshIcon from "rn-remixicon/refresh-line"
 
-import type { Api } from "../api/client"
-import { useApi } from "../api/server"
-import { type EdenError, type RequestError, toRequestError } from "../api/types"
-import { useRequest } from "../api/use-request"
-import { dayName, groupByDay } from "../features/inbox/days"
-import { type InboxEntry, InboxItem } from "../features/inbox/item"
-import { ui, useColors } from "../lib/theme"
-import { Button } from "../ui/button"
-import { EmptyState } from "../ui/empty-state"
-import { PageHeader } from "../ui/page-header"
-import { Screen } from "../ui/screen"
-import { Segmented } from "../ui/segmented"
-import { Loading, RequestFailure } from "../ui/status"
+import type { Api } from "@/src/api/client"
+import { useApi } from "@/src/api/server"
+import {
+  type EdenError,
+  type RequestError,
+  toRequestError
+} from "@/src/api/types"
+import { useRequest } from "@/src/api/use-request"
+import { dayName, groupByDay } from "@/src/features/inbox/days"
+import { type InboxEntry, InboxItem } from "@/src/features/inbox/item"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { EmptyState } from "@/src/ui/empty-state"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Segmented } from "@/src/ui/segmented"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 type Filter = "tasks" | "notifications" | "all"
 

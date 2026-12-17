@@ -1,5 +1,14 @@
-import { type Catalog, type NodeKind, publishedKeys } from "./catalog"
-import { type Draft, type DraftNode, listOf, locate } from "./graph"
+import {
+  type Catalog,
+  type NodeKind,
+  publishedKeys
+} from "@/src/features/builder/catalog"
+import {
+  type Draft,
+  type DraftNode,
+  listOf,
+  locate
+} from "@/src/features/builder/graph"
 
 export type Target =
   | { kind: "trigger" }

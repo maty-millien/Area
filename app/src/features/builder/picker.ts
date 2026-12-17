@@ -1,7 +1,11 @@
-import { type Catalog, type CatalogLabels, findType } from "./catalog"
-import type { ListGroup } from "./listbox-model"
-import { formatReference } from "./references"
-import type { ScopeEntry } from "./scope"
+import {
+  type Catalog,
+  type CatalogLabels,
+  findType
+} from "@/src/features/builder/catalog"
+import type { ListGroup } from "@/src/features/builder/listbox-model"
+import { formatReference } from "@/src/features/builder/references"
+import type { ScopeEntry } from "@/src/features/builder/scope"
 
 export const pickerGroups = (
   scope: readonly ScopeEntry[],

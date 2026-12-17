@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from "react-native"
 
-import { font, ui, useColors } from "../lib/theme"
+import { font, ui, useColors } from "@/src/lib/theme"
 
 declare module "react-native" {
   interface TextProps {

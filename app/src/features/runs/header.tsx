@@ -2,14 +2,14 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
-import type { Run } from "../../api/types"
+import type { Run } from "@/src/api/types"
 import {
   formatDateTime,
   formatDuration,
   formatRelative
-} from "../../lib/format"
-import { ui, useColors } from "../../lib/theme"
-import { StatusBadge } from "../../ui/status-badge"
+} from "@/src/lib/format"
+import { ui, useColors } from "@/src/lib/theme"
+import { StatusBadge } from "@/src/ui/status-badge"
 
 function RunWhen({ iso }: { iso: string }) {
   const colors = useColors()

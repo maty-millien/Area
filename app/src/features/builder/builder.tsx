@@ -3,22 +3,24 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 
-import { useApi } from "../../api/server"
-import { type RequestError, toRequestError } from "../../api/types"
-import { Alert } from "../../ui/alert"
-import { RequestFailure } from "../../ui/status"
-import { ActionBar, NameInput, type SaveStatus } from "./action-bar"
-import { useAnnounce } from "./announcer"
-import type { Catalog } from "./catalog"
-import { checkDraft } from "./check"
-import { ConditionSection } from "./condition-section"
+import { useApi } from "@/src/api/server"
+import { type RequestError, toRequestError } from "@/src/api/types"
+import {
+  ActionBar,
+  NameInput,
+  type SaveStatus
+} from "@/src/features/builder/action-bar"
+import { useAnnounce } from "@/src/features/builder/announcer"
+import type { Catalog } from "@/src/features/builder/catalog"
+import { checkDraft } from "@/src/features/builder/check"
+import { ConditionSection } from "@/src/features/builder/condition-section"
 import {
   Builder as BuilderContext,
   type BuilderActions,
   focusKeys,
   nodeOfKey
-} from "./context"
-import { fromServer, type Issue } from "./errors"
+} from "@/src/features/builder/context"
+import { fromServer, type Issue } from "@/src/features/builder/errors"
 import {
   addCondition,
   addReaction,
@@ -29,13 +31,18 @@ import {
   moveReaction,
   removeCondition,
   removeReaction
-} from "./graph"
-import { IssueSummary, uniqueIssues } from "./issue-summary"
-import type { Focusable } from "./listbox-model"
-import { neighbourAfterRemoval, placeOf } from "./places"
-import { StepList } from "./step-list"
-import { Templates } from "./template-picker"
-import { useBuilderText } from "./text"
+} from "@/src/features/builder/graph"
+import {
+  IssueSummary,
+  uniqueIssues
+} from "@/src/features/builder/issue-summary"
+import type { Focusable } from "@/src/features/builder/listbox-model"
+import { neighbourAfterRemoval, placeOf } from "@/src/features/builder/places"
+import { StepList } from "@/src/features/builder/step-list"
+import { Templates } from "@/src/features/builder/template-picker"
+import { useBuilderText } from "@/src/features/builder/text"
+import { Alert } from "@/src/ui/alert"
+import { RequestFailure } from "@/src/ui/status"
 
 const wideBar = 768
 

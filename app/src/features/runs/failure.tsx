@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, Text, View } from "react-native"
 import ErrorIcon from "rn-remixicon/error-warning-line"
 
-import type { Run } from "../../api/types"
-import { ui, useColors } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { connectProvider, type RunText } from "./text"
+import type { Run } from "@/src/api/types"
+import { connectProvider, type RunText } from "@/src/features/runs/text"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 export function RunFailure({
   failure,

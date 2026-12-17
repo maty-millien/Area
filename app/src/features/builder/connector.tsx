@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import type { SvgProps } from "react-native-svg"
 import AddIcon from "rn-remixicon/add-line"
 
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 
 export function Line({ height = 20 }: { height?: number }) {
   const colors = useColors()

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Platform, Text, type TextStyle } from "react-native"
 
-import { formatDateTime, formatRelative } from "../../lib/format"
+import { formatDateTime, formatRelative } from "@/src/lib/format"
 
 export function RelativeTime({
   iso,

@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next"
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import { useNarrow, useTabBar } from "../features/nav/sections"
-import { useColors } from "../lib/theme"
+import { useNarrow, useTabBar } from "@/src/features/nav/sections"
+import { useColors } from "@/src/lib/theme"
 
 export function Screen({
   title,

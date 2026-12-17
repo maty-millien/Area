@@ -1,12 +1,21 @@
 import { findReferences, hasReference } from "server/references"
 
-import type { Graph } from "../../api/types"
-import { type Catalog, findType, type NodeKind } from "./catalog"
-import type { Issue, IssueCode } from "./errors"
-import { allNodes, type Draft, type DraftNode, type Params } from "./graph"
-import { referencesNode } from "./references"
-import { fieldsOf, parseField } from "./schema-form"
-import { type ScopeEntry, scopeOf } from "./scope"
+import type { Graph } from "@/src/api/types"
+import {
+  type Catalog,
+  findType,
+  type NodeKind
+} from "@/src/features/builder/catalog"
+import type { Issue, IssueCode } from "@/src/features/builder/errors"
+import {
+  allNodes,
+  type Draft,
+  type DraftNode,
+  type Params
+} from "@/src/features/builder/graph"
+import { referencesNode } from "@/src/features/builder/references"
+import { fieldsOf, parseField } from "@/src/features/builder/schema-form"
+import { type ScopeEntry, scopeOf } from "@/src/features/builder/scope"
 
 type Checked = { name: string; graph: Graph; issues: Issue[] }
 

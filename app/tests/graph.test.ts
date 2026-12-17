@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { checkDraft } from "../src/features/builder/check"
+import { checkDraft } from "@/src/features/builder/check"
 import {
   addCondition,
   addReaction,
@@ -19,8 +19,8 @@ import {
   setTrigger,
   setTriggerParam,
   nextNumberAfter
-} from "../src/features/builder/graph"
-import { catalog, demo } from "./fixture"
+} from "@/src/features/builder/graph"
+import { catalog, demo } from "@/tests/fixture"
 
 const add = (draft: Draft, list: "steps" | "ifTrue" | "ifFalse", at = 99) => {
   const added = addReaction(draft, { list, index: at }, "discord.post_message")

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test"
 
-import { weather } from "../src/services/weather"
+import { weather } from "@/src/services/weather"
 
 const context = { userId: "test", signal: new AbortController().signal }
 

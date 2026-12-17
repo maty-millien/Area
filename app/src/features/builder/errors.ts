@@ -1,5 +1,5 @@
-import type { ServerIssue } from "../../api/types"
-import type { FieldProblem } from "./schema-form"
+import type { ServerIssue } from "@/src/api/types"
+import type { FieldProblem } from "@/src/features/builder/schema-form"
 
 export type IssueCode =
   | FieldProblem["code"]

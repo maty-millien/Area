@@ -5,13 +5,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import ArrowIcon from "rn-remixicon/arrow-right-s-line"
 import BranchIcon from "rn-remixicon/git-branch-line"
 
-import type { Workflow, Graph } from "../../api/types"
-import { font, ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { ServiceIcon } from "../../ui/service-icon"
-import { StatusBadge } from "../../ui/status-badge"
-import { flowOf } from "./text"
-import { RelativeTime } from "./time"
-import { Toggle } from "./toggle"
+import type { Workflow, Graph } from "@/src/api/types"
+import { flowOf } from "@/src/features/workflows/text"
+import { RelativeTime } from "@/src/features/workflows/time"
+import { Toggle } from "@/src/features/workflows/toggle"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { ServiceIcon } from "@/src/ui/service-icon"
+import { StatusBadge } from "@/src/ui/status-badge"
 
 export function WorkflowCard({
   workflow,

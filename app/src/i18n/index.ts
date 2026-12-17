@@ -3,10 +3,10 @@ import { createInstance } from "i18next"
 import { initReactI18next } from "react-i18next"
 import { Platform } from "react-native"
 
-import { readSetting, storageKeys, writeSetting } from "../lib/storage"
-import { type Language, pickLanguage } from "./languages"
-import en from "./locales/en.json"
-import frJson from "./locales/fr.json"
+import { type Language, pickLanguage } from "@/src/i18n/languages"
+import en from "@/src/i18n/locales/en.json"
+import frJson from "@/src/i18n/locales/fr.json"
+import { readSetting, storageKeys, writeSetting } from "@/src/lib/storage"
 
 const fr: typeof en = frJson
 

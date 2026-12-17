@@ -8,14 +8,10 @@ import ArrowUpIcon from "rn-remixicon/arrow-up-line"
 import DeleteIcon from "rn-remixicon/delete-bin-line"
 import WarningIcon from "rn-remixicon/error-warning-line"
 
-import { serviceOf } from "../../lib/services"
-import { font, ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { ServiceIcon } from "../../ui/service-icon"
-import { findType, type NodeKind } from "./catalog"
-import { fieldsReferencing } from "./check"
-import { focusKeys, useBuilder } from "./context"
-import { issuesAt, issuesOfNode } from "./errors"
+import { findType, type NodeKind } from "@/src/features/builder/catalog"
+import { fieldsReferencing } from "@/src/features/builder/check"
+import { focusKeys, useBuilder } from "@/src/features/builder/context"
+import { issuesAt, issuesOfNode } from "@/src/features/builder/errors"
 import {
   canMove,
   type Params,
@@ -23,11 +19,15 @@ import {
   setReactionType,
   setTrigger,
   setTriggerParam
-} from "./graph"
-import { Listbox } from "./listbox"
-import { ParamField } from "./param-field"
-import { typeGroups } from "./picker"
-import { fieldsOf } from "./schema-form"
+} from "@/src/features/builder/graph"
+import { Listbox } from "@/src/features/builder/listbox"
+import { ParamField } from "@/src/features/builder/param-field"
+import { typeGroups } from "@/src/features/builder/picker"
+import { fieldsOf } from "@/src/features/builder/schema-form"
+import { serviceOf } from "@/src/lib/services"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 declare module "react-native" {
   interface ViewProps {

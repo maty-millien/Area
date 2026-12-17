@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 
-import { addReaction, setTrigger } from "../src/features/builder/graph"
-import { scopeOf } from "../src/features/builder/scope"
-import { catalog, demo } from "./fixture"
+import { addReaction, setTrigger } from "@/src/features/builder/graph"
+import { scopeOf } from "@/src/features/builder/scope"
+import { catalog, demo } from "@/tests/fixture"
 
 const nodesBefore = (target: Parameters<typeof scopeOf>[2]) =>
   scopeOf(demo(), catalog, target)?.map(entry => entry.nodeId) ?? null

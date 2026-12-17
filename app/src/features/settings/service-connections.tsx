@@ -5,26 +5,26 @@ import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, Text, View } from "react-native"
 import CheckIcon from "rn-remixicon/check-line"
 
-import { type Api, appUrl } from "../../api/client"
-import { useApi } from "../../api/server"
-import { type RequestError, toRequestError } from "../../api/types"
-import { useRequest } from "../../api/use-request"
-import { ui, useColors } from "../../lib/theme"
-import { Alert } from "../../ui/alert"
-import { Button } from "../../ui/button"
-import { ServiceIcon } from "../../ui/service-icon"
-import {
-  Loading,
-  RequestFailure,
-  useRequestErrorMessage
-} from "../../ui/status"
+import { type Api, appUrl } from "@/src/api/client"
+import { useApi } from "@/src/api/server"
+import { type RequestError, toRequestError } from "@/src/api/types"
+import { useRequest } from "@/src/api/use-request"
 import {
   type ConnectionOutcome,
   groupServices,
   readConnectionOutcomeFromUrl,
   type ServiceGroup
-} from "./connections"
-import { SettingsSection } from "./section"
+} from "@/src/features/settings/connections"
+import { SettingsSection } from "@/src/features/settings/section"
+import { ui, useColors } from "@/src/lib/theme"
+import { Alert } from "@/src/ui/alert"
+import { Button } from "@/src/ui/button"
+import { ServiceIcon } from "@/src/ui/service-icon"
+import {
+  Loading,
+  RequestFailure,
+  useRequestErrorMessage
+} from "@/src/ui/status"
 
 type ServiceConnection = NonNullable<
   Awaited<ReturnType<Api["api"]["services"]["get"]>>["data"]

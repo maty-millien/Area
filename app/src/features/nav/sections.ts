@@ -5,7 +5,7 @@ import FlowIcon from "rn-remixicon/flashlight-line"
 import InboxIcon from "rn-remixicon/inbox-2-line"
 import SettingsIcon from "rn-remixicon/settings-3-line"
 
-import { useSession } from "../../api/server"
+import { useSession } from "@/src/api/server"
 
 export const sections = [
   { section: "workflows", href: "/", icon: FlowIcon },

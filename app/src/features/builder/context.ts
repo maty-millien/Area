@@ -1,10 +1,10 @@
 import { createContext, useContext } from "react"
 
-import type { Catalog } from "./catalog"
-import type { Issue } from "./errors"
-import type { Draft, ListName } from "./graph"
-import type { Focusable } from "./listbox-model"
-import type { BuilderText } from "./text"
+import type { Catalog } from "@/src/features/builder/catalog"
+import type { Issue } from "@/src/features/builder/errors"
+import type { Draft, ListName } from "@/src/features/builder/graph"
+import type { Focusable } from "@/src/features/builder/listbox-model"
+import type { BuilderText } from "@/src/features/builder/text"
 
 export const focusKeys = {
   name: "name",

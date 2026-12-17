@@ -7,9 +7,9 @@ import CircleIcon from "rn-remixicon/checkbox-circle-line"
 import CloseIcon from "rn-remixicon/close-line"
 import BellIcon from "rn-remixicon/notification-3-line"
 
-import { formatDateTime, formatRelative } from "../../lib/format"
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Button } from "../../ui/button"
+import { formatDateTime, formatRelative } from "@/src/lib/format"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
 
 export type InboxEntry = {
   id: string

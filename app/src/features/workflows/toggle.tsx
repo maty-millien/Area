@@ -7,7 +7,7 @@ import {
   StyleSheet
 } from "react-native"
 
-import { useColors, useKeyboardFocus } from "../../lib/theme"
+import { useColors, useKeyboardFocus } from "@/src/lib/theme"
 
 const width = 46
 const height = 28

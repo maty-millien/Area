@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next"
 
-import type { Graph } from "../../api/types"
-import { serviceOf } from "../../lib/services"
+import type { Graph } from "@/src/api/types"
 import {
   type Catalog,
   findType,
   humanize,
   type NodeKind,
   useCatalogLabels
-} from "../builder/catalog"
+} from "@/src/features/builder/catalog"
+import { serviceOf } from "@/src/lib/services"
 
 export type RunNode = { id: string; kind: NodeKind; type: string }
 

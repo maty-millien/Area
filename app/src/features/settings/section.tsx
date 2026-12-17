@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { StyleSheet, Text, View } from "react-native"
 
-import { ui, useColors } from "../../lib/theme"
-import { Heading } from "../../ui/heading"
+import { ui, useColors } from "@/src/lib/theme"
+import { Heading } from "@/src/ui/heading"
 
 export function SettingsSection({
   title,

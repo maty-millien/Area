@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test"
 
-import { validateGraph } from "../../server/src/workflows/validate"
-import { checkDraft, fieldsReferencing } from "../src/features/builder/check"
+import { validateGraph } from "server/validate"
+
+import { checkDraft, fieldsReferencing } from "@/src/features/builder/check"
 import {
   addReaction,
   type Draft,
@@ -14,8 +15,8 @@ import {
   setReactionType,
   setTrigger,
   setTriggerParam
-} from "../src/features/builder/graph"
-import { catalog, demo, registry } from "./fixture"
+} from "@/src/features/builder/graph"
+import { catalog, demo, registry } from "@/tests/fixture"
 
 const trigger = (type: string, params: Record<string, string>): Draft =>
   setName(

@@ -5,14 +5,14 @@ import { StyleSheet, Text, View, Pressable, type ViewStyle } from "react-native"
 import ArrowIcon from "rn-remixicon/arrow-right-s-line"
 import HistoryIcon from "rn-remixicon/history-line"
 
-import type { Run } from "../../api/types"
-import { formatDuration } from "../../lib/format"
-import { ui, useColors, useKeyboardFocus } from "../../lib/theme"
-import { Button } from "../../ui/button"
-import { EmptyState } from "../../ui/empty-state"
-import { StatusBadge } from "../../ui/status-badge"
-import { useNarrow } from "../nav/sections"
-import { RelativeTime } from "./time"
+import type { Run } from "@/src/api/types"
+import { useNarrow } from "@/src/features/nav/sections"
+import { RelativeTime } from "@/src/features/workflows/time"
+import { formatDuration } from "@/src/lib/format"
+import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { EmptyState } from "@/src/ui/empty-state"
+import { StatusBadge } from "@/src/ui/status-badge"
 
 const page = 10
 

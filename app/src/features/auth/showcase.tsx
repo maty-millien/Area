@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 import ArrowIcon from "rn-remixicon/arrow-right-line"
 
-import { font, ui, useColors } from "../../lib/theme"
-import { ServiceIcon } from "../../ui/service-icon"
+import { font, ui, useColors } from "@/src/lib/theme"
+import { ServiceIcon } from "@/src/ui/service-icon"
 
 const examples = [
   { id: "ci", from: "github", to: "discord" },
