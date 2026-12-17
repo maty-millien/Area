@@ -32,7 +32,9 @@ Tests need `TEST_DATABASE_URL`, a PostgreSQL database they can write to.
 ## Run with Docker Compose
 
 ```sh
-sed -e "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" \
+sed -e "s|^POSTGRES_PASSWORD=|&$(openssl rand -hex 24)|" \
+  -e "s|^AREA_DB_PASSWORD=|&$(openssl rand -hex 24)|" \
+  -e "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" \
   -e "s|^CONNECTIONS_KEY=|&$(openssl rand -base64 32)|" .env.example > .env
 docker compose up --build -d
 ```
