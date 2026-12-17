@@ -33,6 +33,6 @@
   "devDependencies": {
     "@types/react": "~19.3.4",
     "server": "workspace:*",
-    "typescript": "~7.0.2"
+    "typescript": "~6.0.3"
   }
 }
