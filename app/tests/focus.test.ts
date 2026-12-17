@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 
-import { focusKeys, nodeOfKey } from "../../src/features/builder/context"
+import { focusKeys, nodeOfKey } from "../src/features/builder/context"
 
 test("a focus key inside a step names the card to open", () => {
   expect(nodeOfKey(focusKeys.type("trigger"))).toBe("trigger")

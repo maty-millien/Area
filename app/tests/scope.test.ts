@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
-import { addReaction, setTrigger } from "../../src/features/builder/graph"
-import { scopeOf } from "../../src/features/builder/scope"
+import { addReaction, setTrigger } from "../src/features/builder/graph"
+import { scopeOf } from "../src/features/builder/scope"
 import { catalog, demo } from "./fixture"
 
 const nodesBefore = (target: Parameters<typeof scopeOf>[2]) =>

@@ -5,8 +5,8 @@ import {
   findType,
   humanize,
   publishedKeys
-} from "../../src/features/builder/catalog"
-import { fromServer, issuesAt } from "../../src/features/builder/errors"
+} from "../src/features/builder/catalog"
+import { fromServer, issuesAt } from "../src/features/builder/errors"
 import { about, catalog } from "./fixture"
 
 const count = (pick: "actions" | "reactions") =>

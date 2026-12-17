@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test"
 
-import { removeCondition } from "../../src/features/builder/graph"
+import { removeCondition } from "../src/features/builder/graph"
 import {
   branchSize,
   neighbourAfterRemoval,
   placeOf
-} from "../../src/features/builder/places"
+} from "../src/features/builder/places"
 import { demo } from "./fixture"
 
 describe("placeOf", () => {

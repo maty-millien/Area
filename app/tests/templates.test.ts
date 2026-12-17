@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test"
 
-import { validateGraph } from "../../../server/src/workflows/validate"
-import { checkDraft } from "../../src/features/builder/check"
+import { validateGraph } from "../../server/src/workflows/validate"
+import { checkDraft } from "../src/features/builder/check"
 import {
   eventTask,
   frostAlert,
   githubAlert,
   timerReminder
-} from "../../src/features/builder/templates"
+} from "../src/features/builder/templates"
 import { catalog, registry } from "./fixture"
 
 const channel = "1234567890123456789"
