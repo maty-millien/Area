@@ -20,7 +20,6 @@
   "devDependencies": {
     "@elysiajs/eden": "^1.4.9",
     "@types/bun": "^1.4.5",
-    "drizzle-kit": "^0.31.11",
     "typescript": "~7.0.2"
   }
 }

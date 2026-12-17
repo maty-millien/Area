@@ -25,7 +25,6 @@ It also fills the database with example data and prints the sign-in in a box onc
 | ------------------------------ | ------------------------------------------------------------- |
 | `bun run ci`                   | Format, lint, typecheck and test both workspaces, like the CI |
 | `bun audit --audit-level=high` | Dependency vulnerability scan, like the CI                    |
-| `bun run db`                   | New migration after a change to `server/src/db/schema.ts`     |
 
 Tests need `TEST_DATABASE_URL`, a PostgreSQL database they can write to.
 
