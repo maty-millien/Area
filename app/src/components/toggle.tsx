@@ -18,13 +18,11 @@ const stretch = 6
 export function Toggle({
   label,
   value,
-  onChange,
-  disabled = false
+  onChange
 }: {
   label: string
   value: boolean
   onChange: (value: boolean) => void
-  disabled?: boolean
 }) {
   const colors = useColors()
   const { focused, ...focusEvents } = useKeyboardFocus()
@@ -61,9 +59,7 @@ export function Toggle({
     )
   )
 
-  const toggle = () => {
-    if (!disabled) onChange(!value)
-  }
+  const toggle = () => onChange(!value)
 
   const onKeyDown = (event: KeyDownEvent) => {
     const { key } = event.nativeEvent
@@ -77,8 +73,7 @@ export function Toggle({
       role="switch"
       aria-checked={value}
       aria-label={label}
-      accessibilityState={{ checked: value, disabled }}
-      disabled={disabled}
+      accessibilityState={{ checked: value, disabled: false }}
       hitSlop={8}
       onPress={toggle}
       onKeyDown={onKeyDown}
@@ -87,7 +82,6 @@ export function Toggle({
       {...focusEvents}
       style={[
         styles.target,
-        disabled && styles.disabled,
         focused && {
           outlineStyle: "solid",
           outlineWidth: 2,
@@ -115,7 +109,6 @@ export function Toggle({
 
 const styles = StyleSheet.create({
   target: { borderRadius: height / 2 },
-  disabled: { opacity: 0.45 },
   track: {
     width,
     height,

@@ -1,4 +1,4 @@
-import { hasReference } from "./references"
+import { hasReference } from "server/references"
 
 // Turns a node type's parameters, a JSON Schema object from about.json, into
 // the fields of its form, and the text typed in a field into the value the

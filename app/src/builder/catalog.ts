@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import type { About, NodeType, Service } from "../api/types"
 
 // Everything the builder offers comes from GET /about.json: nothing about a
@@ -41,7 +43,7 @@ export const publishedKeys = (
 ): readonly string[] | null =>
   findType(catalog, kind, id)?.type.publishes ?? null
 
-export type Translate = (key: string) => string | undefined
+type Translate = (key: string) => string | undefined
 
 // "channelId" and "run_url" become "Channel id" and "Run url".
 export const humanize = (name: string) => {
@@ -70,3 +72,13 @@ export const catalogLabels = (translate: Translate) => ({
 })
 
 export type CatalogLabels = ReturnType<typeof catalogLabels>
+
+export const useCatalogLabels = () => {
+  const { i18n } = useTranslation()
+  return catalogLabels(key => {
+    for (const language of [i18n.language, "en"]) {
+      const value: unknown = i18n.getResource(language, "translation", key)
+      if (typeof value === "string") return value
+    }
+  })
+}

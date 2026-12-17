@@ -1,6 +1,6 @@
 import type { Href } from "expo-router"
 import Head from "expo-router/head"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Image,
@@ -16,10 +16,14 @@ import {
 
 import darkLogo from "../../assets/logo-dark.webp"
 import lightLogo from "../../assets/logo.webp"
+import type { Failure } from "../api/auth-failures"
 import { canChangeServer } from "../api/client"
 import { useServer } from "../api/server"
 import { ui, useColors } from "../lib/theme"
 import { AuthShowcase } from "./auth-showcase"
+import { Button } from "./button"
+import { Field } from "./field"
+import { GoogleSignIn } from "./google-sign-in"
 import { Heading } from "./heading"
 import { TextLink } from "./text-link"
 
@@ -82,6 +86,72 @@ export function AuthScreen({
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+  )
+}
+
+type FieldName = NonNullable<Failure["field"]>
+
+export const useAuthForm = (initial: Failure | null = null) => {
+  const { t } = useTranslation()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState(initial)
+  return {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    busy,
+    setBusy,
+    failure,
+    setFailure,
+    fieldError: (field: FieldName) =>
+      failure?.field === field ? failure.title : undefined,
+    missing: (values: [FieldName, string][]) => {
+      const field = values.find(([, value]) => !value)?.[0]
+      if (field) setFailure({ field, title: t(`auth.missing.${field}`) })
+      return Boolean(field)
+    }
+  }
+}
+
+export function Credentials({
+  form,
+  newPassword = false,
+  submit,
+  onSubmit
+}: {
+  form: ReturnType<typeof useAuthForm>
+  newPassword?: boolean
+  submit: string
+  onSubmit: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Field
+        label={t("auth.email")}
+        value={form.email}
+        onChangeText={form.setEmail}
+        error={form.fieldError("email")}
+        autoCapitalize="none"
+        autoComplete="email"
+        inputMode="email"
+      />
+      <Field
+        label={t("auth.password")}
+        value={form.password}
+        onChangeText={form.setPassword}
+        error={form.fieldError("password")}
+        placeholder={newPassword ? t("auth.passwordHint") : undefined}
+        secureTextEntry
+        autoComplete={newPassword ? "new-password" : "current-password"}
+        onSubmitEditing={onSubmit}
+      />
+      <Button label={submit} onPress={onSubmit} busy={form.busy} />
+      <GoogleSignIn onFailure={form.setFailure} />
+    </>
   )
 }
 

@@ -43,10 +43,10 @@ export const countLabel = (count: number) =>
 export const useSectionLabels = () => {
   const { t } = useTranslation()
   return {
-    visible: (section: Section) => t(`nav.${section}`),
+    visible: (section: Section) => t(`${section}.title`),
     accessible: (section: Section, count: number) =>
       section === "inbox" && count > 0
         ? t("nav.inboxWithCount", { count })
-        : t(`nav.${section}`)
+        : t(`${section}.title`)
   }
 }

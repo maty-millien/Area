@@ -47,22 +47,11 @@ function StateChip({ state, label }: { state: State; label?: string }) {
   )
 }
 
-function ConditionIcon({ size }: { size: number }) {
+function ConditionIcon() {
   const colors = useColors()
   return (
-    <View
-      aria-hidden
-      style={[
-        styles.tile,
-        {
-          width: size,
-          height: size,
-          borderRadius: Math.round(size * 0.3),
-          backgroundColor: colors.subtle
-        }
-      ]}
-    >
-      <BranchIcon width={size * 0.56} height={size * 0.56} fill={colors.text} />
+    <View aria-hidden style={[styles.tile, { backgroundColor: colors.subtle }]}>
+      <BranchIcon width={20.16} height={20.16} fill={colors.text} />
     </View>
   )
 }
@@ -188,7 +177,7 @@ export function RunTimeline({
           return step.nodeId === "condition" ? (
             <Row
               key={step.nodeId}
-              icon={<ConditionIcon size={36} />}
+              icon={<ConditionIcon />}
               title={t("run.condition")}
               state={step.status}
               stateLabel={
@@ -202,7 +191,7 @@ export function RunTimeline({
               step,
               step.status,
               last,
-              t("run.unknownStep", { number: index + 1 })
+              t("workflows.detail.step", { number: index + 1 })
             )
           )
         })}
@@ -244,7 +233,7 @@ export function RunTimeline({
           {decided ? (
             <StateChip
               state={taken ? "succeeded" : "skipped"}
-              label={t(taken ? "run.branchTaken" : "run.branchSkipped")}
+              label={t(taken ? "run.branchTaken" : "run.state.skipped")}
             />
           ) : null}
         </View>
@@ -293,7 +282,7 @@ export function RunTimeline({
       )}
       {condition ? (
         <Row
-          icon={<ConditionIcon size={36} />}
+          icon={<ConditionIcon />}
           overline={t("run.condition")}
           title={text.conditionSentence() ?? t("run.condition")}
           state={conditionStep?.status ?? "notRun"}
@@ -342,6 +331,9 @@ const styles = StyleSheet.create({
   },
   number: { fontVariant: ["tabular-nums"] },
   tile: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
     borderCurve: "continuous"

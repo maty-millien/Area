@@ -4,6 +4,7 @@ import { Elysia, t } from "elysia"
 import { credentials, providers } from "../connections/providers"
 import { db } from "../db/client"
 import { isSchedulerHealthy } from "../hooks/scheduler"
+import { TimedOut, withTimeout } from "../runs/engine"
 
 export type Check = () => Promise<void> | void
 
@@ -20,23 +21,16 @@ const Health = t.Object({
 })
 
 const probe = async (check: Check) => {
-  let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    await Promise.race([
-      Promise.resolve().then(check),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error("timeout")), timeoutMs)
-      })
-    ])
+    await withTimeout(async () => {
+      await check()
+    }, timeoutMs)
     return { status: "up" as const }
   } catch (error) {
-    const timedOut = error instanceof Error && error.message === "timeout"
     return {
       status: "down" as const,
-      error: timedOut ? "Timed out" : "Unavailable"
+      error: error instanceof TimedOut ? "Timed out" : "Unavailable"
     }
-  } finally {
-    clearTimeout(timer)
   }
 }
 

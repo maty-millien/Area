@@ -93,7 +93,7 @@ export default function WorkflowDetail() {
                 {Platform.OS === "web" ? (
                   <Button
                     label={t("builder.edit")}
-                    accessibleLabel={t("builder.editNamed", {
+                    accessibleLabel={t("builder.editTitle", {
                       name: workflow.name
                     })}
                     leadingIcon={

@@ -345,7 +345,7 @@ export function Templates({ onBlank }: { onBlank: () => void }) {
           aria-level={2}
           style={[styles.heading, { color: colors.text }]}
         >
-          {t("builder.templates.title")}
+          {t("workflows.fromTemplate")}
         </Text>
         <Text style={[ui.body, { color: colors.muted }]}>
           {t("builder.templates.subtitle")}

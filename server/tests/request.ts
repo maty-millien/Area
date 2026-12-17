@@ -23,6 +23,15 @@ export const signIn = async (email: string) => {
   return cookie
 }
 
+export const userIdOf = async (email: string) => {
+  const [found] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email))
+  if (!found) throw new Error(`${email} is missing`)
+  return found.id
+}
+
 const cookie = await signIn("test@example.com")
 
 export const { api } = treaty(app, { headers: { cookie } })

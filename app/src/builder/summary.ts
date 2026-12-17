@@ -1,5 +1,7 @@
+import { findReferences } from "server/references"
+
 import type { Params } from "./graph"
-import { findReferences, replaceReferences } from "./references"
+import { replaceReferences } from "./references"
 import type { FieldSpec } from "./schema-form"
 
 type Describe = (node: string, key: string) => string

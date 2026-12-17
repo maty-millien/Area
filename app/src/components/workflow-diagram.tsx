@@ -210,7 +210,7 @@ export function WorkflowDiagram({
           <View style={[styles.branches, narrow && styles.branchesNarrow]}>
             <Branch
               graph={graph}
-              title={t("workflows.detail.ifTrue")}
+              title={t("builder.branches.ifTrue")}
               nodes={condition.ifTrue}
               tone="success"
               text={text}

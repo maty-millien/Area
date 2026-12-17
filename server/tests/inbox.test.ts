@@ -3,9 +3,9 @@ import { expect, it } from "bun:test"
 import { eq } from "drizzle-orm"
 
 import { db } from "../src/db/client"
-import { inbox, user, workflows } from "../src/db/schema"
+import { inbox, workflows } from "../src/db/schema"
 import { runWorkflow } from "../src/runs/engine"
-import { api, ok, request, signIn, workflowInput } from "./request"
+import { api, ok, request, signIn, userIdOf, workflowInput } from "./request"
 
 it("delivers a task and its receipt only to the workflow owner", async () => {
   const other = await signIn("inbox-other@example.com")
@@ -64,19 +64,12 @@ it("delivers a task and its receipt only to the workflow owner", async () => {
 
 it("dismisses every notification but keeps tasks", async () => {
   const other = await signIn("inbox-bulk-other@example.com")
-  const [owner] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, "test@example.com"))
-  const [stranger] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, "inbox-bulk-other@example.com"))
-  if (!owner || !stranger) throw new Error("Missing users")
+  const owner = await userIdOf("test@example.com")
+  const stranger = await userIdOf("inbox-bulk-other@example.com")
   await db.insert(inbox).values([
-    { userId: owner.id, message: "Read me", task: false },
-    { userId: owner.id, message: "Do me", task: true },
-    { userId: stranger.id, message: "Not yours", task: false }
+    { userId: owner, message: "Read me", task: false },
+    { userId: owner, message: "Do me", task: true },
+    { userId: stranger, message: "Not yours", task: false }
   ])
   try {
     const response = await request("DELETE", "/api/inbox")
@@ -88,7 +81,7 @@ it("dismisses every notification but keeps tasks", async () => {
       await (await request("GET", "/api/inbox", undefined, other)).json()
     ).toMatchObject([{ message: "Not yours" }])
   } finally {
-    await db.delete(inbox).where(eq(inbox.userId, owner.id))
-    await db.delete(inbox).where(eq(inbox.userId, stranger.id))
+    await db.delete(inbox).where(eq(inbox.userId, owner))
+    await db.delete(inbox).where(eq(inbox.userId, stranger))
   }
 })

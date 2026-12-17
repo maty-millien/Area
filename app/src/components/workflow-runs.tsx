@@ -44,7 +44,7 @@ function RunRow({ run, first }: { run: Run; first: boolean }) {
                 {t("runs.branch", {
                   branch: t(
                     branch === "true"
-                      ? "workflows.detail.ifTrue"
+                      ? "builder.branches.ifTrue"
                       : "workflows.detail.ifFalse"
                   )
                 })}

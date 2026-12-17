@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { findReferences } from "server/references"
 
 import type { Graph, Reaction } from "../api/types"
 import {
@@ -7,7 +8,6 @@ import {
   findType,
   humanize
 } from "../builder/catalog"
-import { findReferences } from "../builder/references"
 import { fieldsOf } from "../builder/schema-form"
 import { formatDateTime } from "../lib/format"
 import { serviceOf } from "../lib/services"

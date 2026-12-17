@@ -1,41 +1,14 @@
 import { describe, expect, test } from "bun:test"
 
-import { findReferences as serverFindReferences } from "../../../server/src/workflows/references"
+import { findReferences } from "server/references"
+
 import {
-  findReferences,
   formatReference,
   insertReference,
   referencesNode
 } from "../../src/builder/references"
 
-const samples = [
-  "",
-  "plain text",
-  "{{ trigger.subject }}",
-  "{{trigger.subject}}",
-  "Run {{ trigger.run_url }} on {{ node_2.file_id }}",
-  "{{ trigger }}",
-  "{{ Trigger.subject }}",
-  "{{ trigger.sub-ject }}",
-  "{{ trigger.subject.deep }}",
-  "{{ }}",
-  "{{{ trigger.subject }}}",
-  "{ { trigger.subject } }",
-  "{{ trigger.subject }",
-  "{{ a.b }}{{ c.d }}",
-  "{{ 2fa.code }}",
-  "  {{   node_1.message_id   }}  "
-]
-
 describe("findReferences", () => {
-  test("reads references exactly as the server does", () => {
-    for (const text of samples)
-      expect({ text, found: findReferences(text) }).toEqual({
-        text,
-        found: serverFindReferences(text)
-      })
-  })
-
   test("reads back what the picker writes", () => {
     expect(findReferences(formatReference("node_2", "issue_url"))).toEqual([
       { raw: "{{ node_2.issue_url }}", node: "node_2", key: "issue_url" }

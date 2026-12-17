@@ -67,7 +67,6 @@
       "title": "Create an account",
       "intro": "Connect the services you use and let AREA do the repetitive work.",
       "haveAccount": "Already have an account?",
-      "signIn": "Sign in",
       "submit": "Create account"
     },
     "name": "Name",
@@ -157,7 +156,6 @@
         "equals": "is",
         "contains": "contains"
       },
-      "ifTrue": "If yes",
       "ifFalse": "Otherwise",
       "emptyBranch": "Nothing happens, the workflow stops.",
       "on": "Active",
@@ -195,7 +193,6 @@
     "viewWorkflow": "View workflow",
     "deletedWorkflow": "This workflow was deleted.",
     "deletedStep": "Deleted step",
-    "unknownStep": "Step {{number}}",
     "notConnected": "{{name}} is not connected",
     "trigger": "Trigger",
     "condition": "Condition",
@@ -206,7 +203,6 @@
       "false": "If false"
     },
     "branchTaken": "Taken",
-    "branchSkipped": "Skipped",
     "emptyBranch": "Nothing to do",
     "result": {
       "true": "True",
@@ -226,7 +222,6 @@
     "account": "Account",
     "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out",
-    "server": "Server",
     "changeServer": "Change server address",
     "intro": "Your accounts, language and session.",
     "languageHint": "Used for the whole app on this device.",
@@ -262,7 +257,6 @@
   },
   "builder": {
     "templates": {
-      "title": "Start from a template",
       "subtitle": "Pick a starting point. You can change everything afterwards.",
       "timer": "Discord reminder",
       "timerBody": "Posts a message in a Discord channel every minute.",
@@ -287,16 +281,12 @@
     "valuesFor": "Values for {{field}}",
     "newTitle": "New workflow",
     "editTitle": "Edit {{name}}",
-    "newWorkflow": "New workflow",
     "edit": "Edit",
-    "editNamed": "Edit {{name}}",
     "steps": "Steps of the workflow",
-    "trigger": "Trigger",
     "triggerType": "Action that starts the workflow",
     "chooseAction": "Choose an Action",
     "chooseReaction": "Choose a REAction",
     "notChosen": "not chosen yet",
-    "stepName": "Step {{number}}",
     "branchStepName": "{{branch}} · step {{number}}",
     "stepTitle": "{{step}} · {{type}}",
     "noParameters": "This step has no settings.",
@@ -309,7 +299,6 @@
     "removeWarning_other": "{{count}} fields use values from {{step}} and will need another value.",
     "removeAnyway": "Remove anyway",
     "cancel": "Cancel",
-    "condition": "Condition",
     "addCondition": "Add a condition",
     "removeCondition": "Remove the condition",
     "removeConditionWarning_one": "The branches and their {{count}} step will be removed.",
@@ -334,7 +323,6 @@
     "inlineReference": "{{key}} ({{step}})",
     "summaryItem": "{{label}}: {{value}}",
     "notSetUp": "Not set up yet",
-    "change": "Change",
     "changeType": "Change what {{step}} does",
     "needsFix": "Needs a fix",
     "insertStep": "Insert a step after {{step}}",
@@ -350,9 +338,7 @@
     },
     "back": "Back",
     "create": "Create workflow",
-    "conditionIf": "If",
     "conditionSentence": "If {{left}} {{operator}} \"{{right}}\"",
-    "editing": "Edit workflow",
     "chooseValue": "Choose a value",
     "noValues": "No earlier step gives a value yet. Add a step or choose the trigger first.",
     "save": "Save",
@@ -636,11 +622,6 @@
   },
   "nav": {
     "label": "Main",
-    "workflows": "Workflows",
-    "inbox": "Inbox",
-    "settings": "Settings",
-    "back": "Back",
-    "inboxWithCount_one": "Inbox, {{count}} waiting",
-    "inboxWithCount_other": "Inbox, {{count}} waiting"
+    "inboxWithCount": "Inbox, {{count}} waiting"
   }
 }

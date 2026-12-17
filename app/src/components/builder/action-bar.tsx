@@ -48,7 +48,7 @@ export function NameInput({
         aria-level={1}
         style={[ui.hint, { color: colors.muted }]}
       >
-        {t(isNew ? "builder.newTitle" : "builder.editing")}
+        {t(isNew ? "builder.newTitle" : "run.editWorkflow")}
       </Text>
       <View style={styles.nameBox}>
         <TextInput

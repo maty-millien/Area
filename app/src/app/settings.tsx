@@ -62,7 +62,7 @@ export default function Settings() {
         </SettingsCard>
       </SettingsSection>
       {canChangeServer ? (
-        <SettingsSection title={t("settings.server")}>
+        <SettingsSection title={t("server.title")}>
           <SettingsCard>
             <View style={styles.row}>
               <View

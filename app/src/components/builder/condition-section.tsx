@@ -162,7 +162,7 @@ export function ConditionSection() {
                 aria-level={2}
                 style={[ui.hint, { color: colors.muted }]}
               >
-                {t("builder.condition")}
+                {t("run.condition")}
               </Text>
               <Text
                 style={[
@@ -216,7 +216,7 @@ export function ConditionSection() {
           <View style={[styles.sentence, !wide && styles.stacked]}>
             {wide ? (
               <Text aria-hidden style={[styles.word, { color: colors.text }]}>
-                {t("builder.conditionIf")}
+                {t("workflows.detail.if")}
               </Text>
             ) : null}
             <View style={[styles.cell, wide && styles.left]}>

@@ -264,7 +264,7 @@ export function NodeCard({
               <Button
                 ref={register(focusKeys.type(nodeId))}
                 variant="secondary"
-                label={t("builder.change")}
+                label={t("auth.changeServer")}
                 accessibleLabel={t("builder.changeType", { step: name })}
                 onPress={() => {
                   setPicking(true)

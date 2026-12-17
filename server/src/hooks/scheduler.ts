@@ -2,7 +2,7 @@ import { and, eq, lt, sql } from "drizzle-orm"
 
 import { db } from "../db/client"
 import { events, runs, workflows } from "../db/schema"
-import { runWorkflow } from "../runs/engine"
+import { runWorkflow, withTimeout } from "../runs/engine"
 import type { TriggerEvent } from "../services/define"
 import {
   registry as defaultRegistry,
@@ -58,25 +58,14 @@ const poll = async (
 ) => {
   const type = registry.actions.get(workflow.graph.trigger.type)
   if (!type) throw new Error(`Unknown Action "${workflow.graph.trigger.type}"`)
-  const controller = new AbortController()
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      controller.abort()
-      reject(new Error(`No answer after ${timeoutMs / 1000} s`))
-    }, timeoutMs)
-  })
-  try {
-    return await Promise.race([
+  return withTimeout(
+    signal =>
       type.poll(workflow.graph.trigger.params, {
         userId: workflow.userId,
-        signal: controller.signal
+        signal
       }),
-      timeout
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
+    timeoutMs
+  )
 }
 
 const recordBaseline = async (

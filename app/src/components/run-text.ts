@@ -3,11 +3,10 @@ import { useTranslation } from "react-i18next"
 import type { Graph } from "../api/types"
 import {
   type Catalog,
-  catalogLabels,
   findType,
   humanize,
   type NodeKind,
-  type Translate
+  useCatalogLabels
 } from "../builder/catalog"
 import { serviceOf } from "../lib/services"
 
@@ -35,15 +34,8 @@ const graphNodes = (graph: Graph | null): RunNode[] =>
     : []
 
 export const useRunText = (catalog: Catalog | null, graph: Graph | null) => {
-  const { t, i18n } = useTranslation()
-
-  const translate: Translate = key => {
-    for (const language of [i18n.language, "en"]) {
-      const value: unknown = i18n.getResource(language, "translation", key)
-      if (typeof value === "string") return value
-    }
-  }
-  const labels = catalogLabels(translate)
+  const { t } = useTranslation()
+  const labels = useCatalogLabels()
   const nodes = graphNodes(graph)
 
   const nodeOf = (id: string) => nodes.find(node => node.id === id)

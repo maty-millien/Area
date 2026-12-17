@@ -74,7 +74,7 @@ export default function Home() {
         actions={
           web && list && list.length > 0 ? (
             <Button
-              label={t("builder.newWorkflow")}
+              label={t("builder.newTitle")}
               leadingIcon={
                 <AddIcon
                   width={18}

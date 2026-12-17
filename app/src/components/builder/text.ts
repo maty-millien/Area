@@ -2,11 +2,10 @@ import { useTranslation } from "react-i18next"
 
 import {
   type Catalog,
-  catalogLabels,
   findType,
   humanize,
   type NodeKind,
-  type Translate
+  useCatalogLabels
 } from "../../builder/catalog"
 import type { Issue } from "../../builder/errors"
 import type { Draft, Params } from "../../builder/graph"
@@ -20,15 +19,8 @@ import { readableText, summaryItems } from "../../builder/summary"
 // follow the list, and issue messages. Catalog texts are looked up in the
 // current language, then in English, then taken from about.json.
 export const useBuilderText = (catalog: Catalog) => {
-  const { t, i18n } = useTranslation()
-
-  const translate: Translate = key => {
-    for (const language of [i18n.language, "en"]) {
-      const value: unknown = i18n.getResource(language, "translation", key)
-      if (typeof value === "string") return value
-    }
-  }
-  const labels = catalogLabels(translate)
+  const { t } = useTranslation()
+  const labels = useCatalogLabels()
 
   const typeLabel = (kind: NodeKind, id: string) => {
     const entry = findType(catalog, kind, id)
@@ -37,10 +29,10 @@ export const useBuilderText = (catalog: Catalog) => {
   }
 
   const placeName = (place: NodePlace) => {
-    if (place.kind === "trigger") return t("builder.trigger")
-    if (place.kind === "condition") return t("builder.condition")
+    if (place.kind === "trigger") return t("run.trigger")
+    if (place.kind === "condition") return t("run.condition")
     return place.list === "steps"
-      ? t("builder.stepName", { number: place.number })
+      ? t("workflows.detail.step", { number: place.number })
       : t("builder.branchStepName", {
           branch: t(`builder.branches.${place.list}`),
           number: place.number

@@ -112,7 +112,7 @@ export function NavBar({ back, navigation, route }: NativeStackHeaderProps) {
         <Button
           variant="ghost"
           icon={BackIcon}
-          label={t("nav.back")}
+          label={t("builder.back")}
           onPress={goBack}
         />
       ) : null}

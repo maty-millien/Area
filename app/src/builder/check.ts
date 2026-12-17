@@ -1,8 +1,10 @@
+import { findReferences, hasReference } from "server/references"
+
 import type { Graph } from "../api/types"
 import { type Catalog, findType, type NodeKind } from "./catalog"
 import type { Issue, IssueCode } from "./errors"
 import { allNodes, type Draft, type DraftNode, type Params } from "./graph"
-import { findReferences, hasReference, referencesNode } from "./references"
+import { referencesNode } from "./references"
 import { fieldsOf, parseField } from "./schema-form"
 import { type ScopeEntry, scopeOf } from "./scope"
 
