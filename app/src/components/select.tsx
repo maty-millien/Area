@@ -18,7 +18,6 @@ import { Listbox } from "./listbox"
 // inline listbox under it. The button is named by the visible label and the
 // current value together (aria-labelledby), so a screen reader says
 // "Service, Discord" without any extra text to translate.
-export type { Focusable }
 
 export function Select({
   ref,

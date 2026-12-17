@@ -1,4 +1,4 @@
-export type Day<T> = { key: string; date: Date; items: T[] }
+type Day<T> = { key: string; date: Date; items: T[] }
 
 const dayKey = (date: Date) =>
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`

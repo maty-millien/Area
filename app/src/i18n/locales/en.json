@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
   "inbox": {
@@ -161,15 +160,12 @@
       "ifTrue": "If yes",
       "ifFalse": "Otherwise",
       "emptyBranch": "Nothing happens, the workflow stops.",
-      "noParams": "No settings",
       "on": "Active",
       "off": "Paused"
     }
   },
   "runs": {
     "title": "Runs",
-    "started": "Started {{date}}",
-    "duration": "Took {{duration}}",
     "status": {
       "running": "Running",
       "succeeded": "Succeeded",
@@ -179,8 +175,7 @@
     "emptyEnabled": "Runs will show up here as soon as the trigger fires.",
     "emptyDisabled": "Turn the workflow on and it will run the next time its trigger fires.",
     "branch": "Took \"{{branch}}\"",
-    "showMore": "Show more",
-    "open": "Open the run from {{time}}"
+    "showMore": "Show more"
   },
   "run": {
     "title": "Run",
@@ -339,7 +334,6 @@
     "inlineReference": "{{key}} ({{step}})",
     "summaryItem": "{{label}}: {{value}}",
     "notSetUp": "Not set up yet",
-    "noType": "Choose what this step does",
     "change": "Change",
     "changeType": "Change what {{step}} does",
     "needsFix": "Needs a fix",
@@ -365,7 +359,6 @@
     "created": "Workflow created",
     "createdBody": "It stays inactive until you enable it in the workflow list.",
     "saved": "Changes saved",
-    "backToList": "Back to workflows",
     "issuesTitle_one": "{{count}} problem to fix before saving",
     "issuesTitle_other": "{{count}} problems to fix before saving",
     "issueAt": "{{place}}: {{message}}",

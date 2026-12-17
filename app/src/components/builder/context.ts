@@ -39,7 +39,7 @@ export type BuilderActions = {
   removeCondition: () => void
 }
 
-export type BuilderState = {
+type BuilderState = {
   draft: Draft
   catalog: Catalog
   text: BuilderText

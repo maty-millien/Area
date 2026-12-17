@@ -15,7 +15,7 @@ export type Params = Record<string, string>
 
 export type DraftNode = { id: string; type: string; params: Params }
 
-export type DraftCondition = {
+type DraftCondition = {
   left: string
   operator: Operator
   right: string
@@ -33,7 +33,7 @@ export type Draft = {
 
 export type ListName = "steps" | "ifTrue" | "ifFalse"
 
-export type Place = { list: ListName; index: number }
+type Place = { list: ListName; index: number }
 
 export const listNames: readonly ListName[] = ["steps", "ifTrue", "ifFalse"]
 

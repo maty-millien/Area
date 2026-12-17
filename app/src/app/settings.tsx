@@ -40,7 +40,7 @@ export default function Settings() {
   }, [returned])
 
   return (
-    <Screen title={t("settings.title")} scroll>
+    <Screen title={t("settings.title")}>
       <PageHeader title={t("settings.title")} subtitle={t("settings.intro")} />
       <ServiceConnections initialOutcome={outcome} />
       <SettingsSection title={t("settings.language")}>

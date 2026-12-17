@@ -13,7 +13,7 @@ import { type ScopeEntry, scopeOf } from "./scope"
 // as it comes (errors.ts), so a rule only the server knows still reaches the
 // user.
 
-export type Checked = { name: string; graph: Graph; issues: Issue[] }
+type Checked = { name: string; graph: Graph; issues: Issue[] }
 
 export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
   const issues: Issue[] = []

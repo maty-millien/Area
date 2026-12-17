@@ -19,8 +19,7 @@ export function Button({
   onPress,
   variant = "primary",
   busy = false,
-  disabled = false,
-  popup
+  disabled = false
 }: {
   ref?: Ref<ComponentRef<typeof Pressable>>
   label: string
@@ -33,8 +32,6 @@ export function Button({
   variant?: "primary" | "secondary" | "ghost"
   busy?: boolean
   disabled?: boolean
-  // For a button that opens a list: whether it is open, and the list's id.
-  popup?: { kind: "listbox"; expanded: boolean; controls: string }
 }) {
   const colors = useColors()
   const { focused, ...focusEvents } = useKeyboardFocus()
@@ -50,9 +47,6 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibleLabel ?? label}
       accessibilityState={{ busy, disabled }}
-      aria-haspopup={popup?.kind}
-      aria-expanded={popup?.expanded}
-      aria-controls={popup?.expanded ? popup.controls : undefined}
       disabled={busy || disabled}
       onPress={onPress}
       {...focusEvents}

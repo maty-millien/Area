@@ -12,7 +12,7 @@ import { MissingKey, substitute } from "../workflows/references"
 import type { Graph, ReactionNode } from "../workflows/schemas"
 import type { Failure, RunStatus, Step } from "./schemas"
 
-export type Execution = {
+type Execution = {
   status: Exclude<RunStatus, "running">
   steps: Step[]
   failure: Failure | null

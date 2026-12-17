@@ -26,7 +26,7 @@ const inputModes: Record<FieldKind, "text" | "numeric" | "decimal"> = {
   boolean: "text"
 }
 
-export function UsedValues({ value }: { value: string }) {
+function UsedValues({ value }: { value: string }) {
   const colors = useColors()
   const { t } = useTranslation()
   const { draft, text } = useBuilder()

@@ -59,7 +59,6 @@ export default function Home() {
   return (
     <Screen
       title={title}
-      scroll
       refresh={{ refreshing: workflows.loading, onRefresh: workflows.refetch }}
     >
       <PageHeader

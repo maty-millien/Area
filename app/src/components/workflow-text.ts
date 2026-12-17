@@ -17,9 +17,9 @@ export type Segment =
   | { kind: "text"; text: string }
   | { kind: "value"; label: string; service: string; key: string }
 
-export type ParamLine = { name: string; label: string; segments: Segment[] }
+type ParamLine = { name: string; label: string; segments: Segment[] }
 
-export type FlowItem =
+type FlowItem =
   | { kind: "service"; service: string; key: string }
   | { kind: "branch"; key: string }
 

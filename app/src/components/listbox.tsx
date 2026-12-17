@@ -8,7 +8,6 @@ import {
 } from "react"
 import {
   type KeyDownEvent,
-  Platform,
   Pressable,
   type Role,
   StyleSheet,
@@ -73,7 +72,7 @@ function Option({
       ref={ref}
       role="option"
       aria-selected={selected}
-      tabIndex={Platform.OS === "web" && !active ? -1 : 0}
+      tabIndex={active ? 0 : -1}
       onPress={onPress}
       onKeyDown={onKeyDown}
       {...focusEvents}

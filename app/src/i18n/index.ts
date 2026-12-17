@@ -10,7 +10,7 @@ import frJson from "./locales/fr.json"
 
 const fr: typeof en = frJson
 
-export const i18n = createInstance()
+const i18n = createInstance()
 
 i18n.on("languageChanged", language => {
   if (Platform.OS === "web") document.documentElement.lang = language

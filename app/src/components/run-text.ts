@@ -18,7 +18,7 @@ const referencePattern = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*\}\}/g
 export const connectProvider = (message: string) =>
   /^Connect (.+) first$/.exec(message)?.[1] ?? null
 
-export const graphNodes = (graph: Graph | null): RunNode[] =>
+const graphNodes = (graph: Graph | null): RunNode[] =>
   graph
     ? [
         { id: graph.trigger.id, kind: "action", type: graph.trigger.type },

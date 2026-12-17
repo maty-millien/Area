@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
   "inbox": {
@@ -161,15 +160,12 @@
       "ifTrue": "Si oui",
       "ifFalse": "Sinon",
       "emptyBranch": "Rien ne se passe, le workflow s'arrête.",
-      "noParams": "Aucun réglage",
       "on": "Actif",
       "off": "En pause"
     }
   },
   "runs": {
     "title": "Exécutions",
-    "started": "Démarrée le {{date}}",
-    "duration": "Durée : {{duration}}",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",
@@ -179,8 +175,7 @@
     "emptyEnabled": "Les exécutions apparaîtront ici dès que le déclencheur se produira.",
     "emptyDisabled": "Activez le workflow : il se lancera au prochain déclencheur.",
     "branch": "Branche « {{branch}} »",
-    "showMore": "Afficher plus",
-    "open": "Ouvrir l'exécution {{time}}"
+    "showMore": "Afficher plus"
   },
   "run": {
     "title": "Exécution",
@@ -339,7 +334,6 @@
     "inlineReference": "{{key}} ({{step}})",
     "summaryItem": "{{label}} : {{value}}",
     "notSetUp": "Pas encore configurée",
-    "noType": "Choisissez ce que fait cette étape",
     "change": "Changer",
     "changeType": "Changer ce que fait {{step}}",
     "needsFix": "À corriger",
@@ -365,7 +359,6 @@
     "created": "Workflow créé",
     "createdBody": "Il reste inactif jusqu'à ce que vous l'activiez dans la liste des workflows.",
     "saved": "Modifications enregistrées",
-    "backToList": "Retour aux workflows",
     "issuesTitle_one": "{{count}} problème à corriger avant d'enregistrer",
     "issuesTitle_other": "{{count}} problèmes à corriger avant d'enregistrer",
     "issueAt": "{{place}} : {{message}}",

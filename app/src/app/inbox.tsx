@@ -100,7 +100,6 @@ export default function Inbox() {
   return (
     <Screen
       title={title}
-      scroll
       refresh={{
         refreshing: items.loading && items.data !== null,
         onRefresh: refresh

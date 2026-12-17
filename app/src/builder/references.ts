@@ -5,7 +5,7 @@
 const referencePattern = /\{\{([^{}]*)\}\}/g
 const partsPattern = /^\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*$/
 
-export type Reference =
+type Reference =
   | { raw: string; node: string; key: string }
   | { raw: string; node: null; key: null }
 

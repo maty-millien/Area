@@ -55,7 +55,7 @@ export default function RunDetail() {
   const title = data?.workflow?.name ?? t("run.title")
 
   return (
-    <Screen title={title} scroll>
+    <Screen title={title}>
       {request.error ? (
         <RequestFailure error={request.error} onRetry={request.refetch} />
       ) : null}

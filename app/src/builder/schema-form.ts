@@ -32,7 +32,7 @@ export type FieldProblem =
   | { code: "format"; format: string }
   | { code: "referenceNotText" }
 
-export type Parsed =
+type Parsed =
   | { ok: true; value: unknown }
   | { ok: false; value: string; problem: FieldProblem }
 

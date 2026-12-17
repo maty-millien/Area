@@ -41,7 +41,7 @@ export default function Server() {
   }
 
   return (
-    <Screen title={t("server.title")} scroll>
+    <Screen title={t("server.title")}>
       <PageHeader title={t("server.title")} subtitle={t("server.intro")} />
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Field

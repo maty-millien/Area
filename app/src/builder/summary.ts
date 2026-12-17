@@ -2,9 +2,9 @@ import type { Params } from "./graph"
 import { findReferences, replaceReferences } from "./references"
 import type { FieldSpec } from "./schema-form"
 
-export type Describe = (node: string, key: string) => string
+type Describe = (node: string, key: string) => string
 
-export type SummaryItem = { field: string; value: string }
+type SummaryItem = { field: string; value: string }
 
 export const readableText = (text: string, describe: Describe) =>
   replaceReferences(text, reference =>

@@ -63,7 +63,6 @@ export default function WorkflowDetail() {
   return (
     <Screen
       title={workflow?.name ?? t("runs.title")}
-      scroll
       refresh={{ refreshing: request.loading, onRefresh: request.refetch }}
     >
       {request.error ? (

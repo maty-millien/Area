@@ -13,7 +13,7 @@ export const sections = [
   { section: "settings", href: "/settings", icon: SettingsIcon }
 ] as const
 
-export type Section = (typeof sections)[number]["section"]
+type Section = (typeof sections)[number]["section"]
 
 const sectionOf = (pathname: string): Section | null => {
   if (pathname.startsWith("/inbox")) return "inbox"

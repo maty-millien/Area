@@ -7,7 +7,7 @@ import { formatDateTime, formatDuration, formatRelative } from "../lib/format"
 import { ui, useColors } from "../lib/theme"
 import { StatusBadge } from "./status-badge"
 
-export function RunWhen({ iso }: { iso: string }) {
+function RunWhen({ iso }: { iso: string }) {
   const colors = useColors()
   const { i18n } = useTranslation()
   const [hovered, setHovered] = useState(false)

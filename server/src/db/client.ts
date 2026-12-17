@@ -1,8 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres-js"
 import { migrate } from "drizzle-orm/postgres-js/migrator"
 
-import { runs, workflows } from "./schema"
-
 const url = process.env.DATABASE_URL
 if (!url) throw new Error("Set DATABASE_URL to the PostgreSQL database to use")
 
@@ -11,7 +9,6 @@ export const db = drizzle({
     url,
     onnotice: () => {}
   },
-  schema: { workflows, runs },
   casing: "snake_case"
 })
 
