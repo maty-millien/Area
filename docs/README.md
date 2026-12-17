@@ -45,18 +45,18 @@ docker compose up --build -d
 
 The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on an emulator or USB phone, or build with `--build-arg ANDROID_API_URL=<address>`. Stop the stack with `docker compose down`.
 
-| Variable ([`.env.example`](../.env.example))                      | Description                                                                      |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password, used once to create the database                  |
-| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`) |
-| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`           | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS |
-| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                        |
-| `BETTER_AUTH_URL`                                                 | Public address of the web client and API, base of every OAuth callback           |
-| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google     |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                        |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                  |
-| `TEST_DATABASE_URL`, `EXPO_PUBLIC_API_URL`                        | Database for the server tests, and the API address built into the app            |
+| Variable ([`.env.example`](../.env.example))                      | Description                                                                                                      |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password                                                                                    |
+| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`)                                 |
+| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                                                        |
+| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32`                                 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google                                     |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                                                        |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                                                  |
+| `TEST_DATABASE_URL`, `EXPO_PUBLIC_API_URL`                        | Database for the server tests, and the API address built into the app                                            |
+| `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback; `http://localhost:8081` by default       |
+| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default |
 
 ## Connect services
 

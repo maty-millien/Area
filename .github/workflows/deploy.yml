@@ -41,6 +41,10 @@ jobs:
           : "${AREA_DB_PASSWORD:?Set the AREA_DB_PASSWORD repository secret}"
           : "${BETTER_AUTH_SECRET:?Set the BETTER_AUTH_SECRET repository secret}"
           : "${CONNECTIONS_KEY:?Set the CONNECTIONS_KEY repository secret}"
+          if [[ ! "$AREA_DB_PASSWORD" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "AREA_DB_PASSWORD may only contain letters, digits, - and _." >&2
+            exit 1
+          fi
           umask 077
           ssh_dir=$(mktemp -d)
           trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
@@ -124,7 +128,6 @@ jobs:
           POSTGRES_PASSWORD: ci
           AREA_DB_PASSWORD: ci
           BETTER_AUTH_SECRET: ci
-          BETTER_AUTH_URL: http://localhost:8080
           CONNECTIONS_KEY: ci
           DOCKER_BUILD_RECORD_UPLOAD: false
         with:
