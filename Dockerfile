@@ -26,6 +26,7 @@ COPY app/app.json app/tsconfig.json app/
 COPY app/assets app/assets
 COPY app/public app/public
 COPY app/src app/src
+COPY server/src server/src
 
 FROM app-source AS web-build
 ENV EXPO_PUBLIC_API_URL=same-origin
