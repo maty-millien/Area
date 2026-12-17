@@ -82,6 +82,7 @@ RUN bun x --no-install expo prebuild --platform android --no-install
 WORKDIR /workspace/app/android
 ENV CCACHE_DIR=/root/.ccache
 ENV CCACHE_MAXSIZE=2G
+ENV CCACHE_COMPILERCHECK=string:ndk-27.1.12297006
 ENV CMAKE_C_COMPILER_LAUNCHER=ccache
 ENV CMAKE_CXX_COMPILER_LAUNCHER=ccache
 RUN --mount=type=cache,id=gradle,target=/root/.gradle \
