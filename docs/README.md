@@ -72,7 +72,15 @@ Timer, Weather, iCal and the AREA inbox need no account. An iCal feed must be a 
 
 Each push to `main` runs [`deploy.yml`](../.github/workflows/deploy.yml): over SSH, it fast-forwards `~/area` on the Azure VM, rebuilds the stack and checks the public web and API over HTTPS. A second job builds the APK for the public address, downloadable as the `area-android` artifact. Why one VM: [ADR 0003](adr/0003-DEPLOYMENT.md).
 
-To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its public IP, ports 22, 80 and 443 open, a deployment user with Docker access and a read-only deploy key, and a clean checkout of `main` in `~/area`. Its `.env` follows `.env.example` with `AREA_WEB_PORT=80`, `AREA_WEB_HTTPS_PORT=443`, unique passwords, `BETTER_AUTH_URL=https://<host>` and the OAuth clients. Keep a copy of `CONNECTIONS_KEY` outside the VM: losing it drops every service connection. The repository needs the variables `AZURE_HOST` and `AZURE_SSH_USER` and the secrets `AZURE_SSH_PRIVATE_KEY` and `AZURE_SSH_KNOWN_HOSTS`.
+To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its public IP, ports 22, 80 and 443 open, a deployment user with Docker access and a read-only deploy key, and a clean checkout of `main` in `~/area`. The repository secrets are the source of truth: each deployment rewrites the VM `.env` from them, with `AREA_WEB_PORT=80`, `AREA_WEB_HTTPS_PORT=443` and `BETTER_AUTH_URL=https://<AZURE_HOST>`, then applies the database passwords to PostgreSQL. Changing a secret takes effect at the next deployment. Changing `CONNECTIONS_KEY` drops every service connection, and changing `BETTER_AUTH_SECRET` signs everyone out.
+
+| Repository setting                                                                                                                                                    | Kind             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `AZURE_HOST`, `AZURE_SSH_USER`                                                                                                                                        | Variable         |
+| `AZURE_SSH_PRIVATE_KEY`, `AZURE_SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`, `AREA_DB_PASSWORD`, `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY`                                    | Secret           |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Secret, optional |
+
+GitHub forbids secret names starting with `GITHUB_`, so `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` become `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the VM.
 
 ## Checks
 
