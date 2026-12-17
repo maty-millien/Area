@@ -11,7 +11,7 @@ import {
 import dns from "node:dns"
 import http from "node:http"
 
-import { fetchCalendar } from "../src/services/calendar-feed"
+import { fetchCalendar } from "@/src/services/calendar-feed"
 
 const signal = new AbortController().signal
 const publicAddress = "93.184.215.14"
@@ -217,39 +217,22 @@ describe("fetchCalendar download", () => {
     expect(hosts).toEqual(["calendar.example"])
   })
 
-  it("rejects redirects", async () => {
+  it.each([
+    ["redirects", "/redirect", "Calendar URL redirects, use the final address"],
+    ["error statuses", "/missing", "Calendar answered with status 404"],
+    ["oversized bodies", "/huge", "Calendar is too large"],
+    ["oversized declared lengths", "/declared", "Calendar is too large"],
+    [
+      "compressed answers",
+      "/gzip",
+      "Calendar answer uses an unsupported encoding"
+    ]
+  ])("rejects %s", async (_, path, message) => {
     resolveTo(publicAddress)
     routeToServer()
     expect(
-      await failure(fetchCalendar("http://calendar.example/redirect", signal))
-    ).toBe("Calendar URL redirects, use the final address")
-  })
-
-  it("rejects error statuses", async () => {
-    resolveTo(publicAddress)
-    routeToServer()
-    expect(
-      await failure(fetchCalendar("http://calendar.example/missing", signal))
-    ).toBe("Calendar answered with status 404")
-  })
-
-  it("caps the body size", async () => {
-    resolveTo(publicAddress)
-    routeToServer()
-    expect(
-      await failure(fetchCalendar("http://calendar.example/huge", signal))
-    ).toBe("Calendar is too large")
-    expect(
-      await failure(fetchCalendar("http://calendar.example/declared", signal))
-    ).toBe("Calendar is too large")
-  })
-
-  it("rejects compressed answers", async () => {
-    resolveTo(publicAddress)
-    routeToServer()
-    expect(
-      await failure(fetchCalendar("http://calendar.example/gzip", signal))
-    ).toBe("Calendar answer uses an unsupported encoding")
+      await failure(fetchCalendar(`http://calendar.example${path}`, signal))
+    ).toBe(message)
   })
 
   it("stops when the caller aborts", async () => {

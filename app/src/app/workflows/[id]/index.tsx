@@ -4,22 +4,22 @@ import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, Text, View } from "react-native"
 import EditIcon from "rn-remixicon/pencil-line"
 
-import type { Api } from "../../../api/client"
-import type { Run, Workflow } from "../../../api/types"
-import { useRequest } from "../../../api/use-request"
-import { type Catalog, toCatalog } from "../../../builder/catalog"
-import { Alert } from "../../../components/alert"
-import { Button } from "../../../components/button"
-import { Heading } from "../../../components/heading"
-import { PageHeader } from "../../../components/page-header"
-import { Screen } from "../../../components/screen"
-import { Loading, RequestFailure } from "../../../components/status"
-import { Toggle } from "../../../components/toggle"
-import { WorkflowDiagram } from "../../../components/workflow-diagram"
-import { WorkflowRuns } from "../../../components/workflow-runs"
-import { useWorkflowText } from "../../../components/workflow-text"
-import { useWorkflowToggle } from "../../../components/workflow-toggle"
-import { ui, useColors } from "../../../lib/theme"
+import type { Api } from "@/src/api/client"
+import type { Run, Workflow } from "@/src/api/types"
+import { useRequest } from "@/src/api/use-request"
+import { type Catalog, toCatalog } from "@/src/features/builder/catalog"
+import { WorkflowDiagram } from "@/src/features/workflows/diagram"
+import { WorkflowRuns } from "@/src/features/workflows/runs"
+import { useWorkflowText } from "@/src/features/workflows/text"
+import { Toggle } from "@/src/features/workflows/toggle"
+import { useWorkflowToggle } from "@/src/features/workflows/use-toggle"
+import { ui, useColors } from "@/src/lib/theme"
+import { Alert } from "@/src/ui/alert"
+import { Button } from "@/src/ui/button"
+import { Heading } from "@/src/ui/heading"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 type Detail = { workflow: Workflow; runs: Run[]; catalog: Catalog }
 
@@ -63,7 +63,6 @@ export default function WorkflowDetail() {
   return (
     <Screen
       title={workflow?.name ?? t("runs.title")}
-      scroll
       refresh={{ refreshing: request.loading, onRefresh: request.refetch }}
     >
       {request.error ? (
@@ -94,7 +93,7 @@ export default function WorkflowDetail() {
                 {Platform.OS === "web" ? (
                   <Button
                     label={t("builder.edit")}
-                    accessibleLabel={t("builder.editNamed", {
+                    accessibleLabel={t("builder.editTitle", {
                       name: workflow.name
                     })}
                     leadingIcon={

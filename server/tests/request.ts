@@ -1,10 +1,10 @@
 import { treaty } from "@elysiajs/eden"
 import { eq } from "drizzle-orm"
 
-import { app } from "../src/app"
-import { auth } from "../src/auth"
-import { db } from "../src/db/client"
-import { user } from "../src/db/schema"
+import { app } from "@/src/app"
+import { auth } from "@/src/auth"
+import { db } from "@/src/db/client"
+import { user } from "@/src/db/schema"
 
 export const signIn = async (email: string) => {
   const password = "test-password"
@@ -21,6 +21,15 @@ export const signIn = async (email: string) => {
   const cookie = response.headers.get("set-cookie")?.split(";")[0]
   if (!cookie) throw new Error(`${email} could not sign in`)
   return cookie
+}
+
+export const userIdOf = async (email: string) => {
+  const [found] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email))
+  if (!found) throw new Error(`${email} is missing`)
+  return found.id
 }
 
 const cookie = await signIn("test@example.com")

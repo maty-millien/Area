@@ -13,13 +13,13 @@ import {
 import { treaty } from "@elysiajs/eden"
 import { and, eq } from "drizzle-orm"
 
-import { app } from "../src/app"
-import { saveTokens } from "../src/connections/store"
-import { db } from "../src/db/client"
-import { connections, events, user, workflows } from "../src/db/schema"
-import { tick } from "../src/hooks/scheduler"
-import type { Graph } from "../src/workflows/schemas"
-import { ok, signIn } from "./request"
+import { app } from "@/src/app"
+import { saveTokens } from "@/src/connections/store"
+import { db } from "@/src/db/client"
+import { connections, events, user, workflows } from "@/src/db/schema"
+import { tick } from "@/src/runs/scheduler"
+import type { Graph } from "@/src/workflows/schemas"
+import { ok, signIn, userIdOf } from "@/tests/request"
 
 type Sent = {
   url: string
@@ -134,12 +134,7 @@ const scheduled = () => tick({ pollTimeoutMs: 2000 })
 beforeAll(async () => {
   process.env.DISCORD_BOT_TOKEN = "bot-token"
   session = await signIn(email)
-  const [found] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email))
-  if (!found) throw new Error("The test user is missing")
-  userId = found.id
+  userId = await userIdOf(email)
 })
 
 beforeEach(async () => {

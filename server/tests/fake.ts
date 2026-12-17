@@ -6,9 +6,9 @@ import {
   type Outputs,
   reaction,
   type Service
-} from "../src/services/define"
-import { createRegistry } from "../src/services/registry"
-import type { Graph } from "../src/workflows/schemas"
+} from "@/src/services/define"
+import { createRegistry } from "@/src/services/registry"
+import type { Graph } from "@/src/workflows/schemas"
 
 export const slowSignals: AbortSignal[] = []
 

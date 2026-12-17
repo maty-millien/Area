@@ -1,4 +1,4 @@
-const referencePattern = /\{\{([^{}]*)\}\}/g
+export const referencePattern = /\{\{([^{}]*)\}\}/g
 const partsPattern = /^\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*$/
 
 export type Reference =

@@ -2,46 +2,46 @@ import { useLocalSearchParams } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { type Failure, useDescribeFailure } from "../api/auth-failures"
-import { appUrl } from "../api/client"
-import { useAuth } from "../api/server"
-import { Alert } from "../components/alert"
-import { AuthScreen } from "../components/auth-screen"
-import { Button } from "../components/button"
-import { Field } from "../components/field"
-import { GoogleSignIn } from "../components/google-sign-in"
+import { appUrl } from "@/src/api/client"
+import { useAuth } from "@/src/api/server"
+import {
+  AuthScreen,
+  Credentials,
+  useAuthForm
+} from "@/src/features/auth/auth-screen"
+import { useDescribeFailure } from "@/src/features/auth/failures"
+import { Alert } from "@/src/ui/alert"
 
 export default function SignIn() {
   const { t } = useTranslation()
   const auth = useAuth()
   const describe = useDescribeFailure()
   const { error } = useLocalSearchParams<{ error?: string }>()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [resent, setResent] = useState(false)
-  const [failure, setFailure] = useState<Failure | null>(() =>
+  const form = useAuthForm(
     error ? describe({ code: error, message: t("auth.googleCancelled") }) : null
   )
+  const { email, password, failure } = form
+  const [resent, setResent] = useState(false)
 
   const signIn = async () => {
-    const missing = !email ? "email" : !password && "password"
-    if (missing)
-      return setFailure({ field: missing, title: t(`auth.missing.${missing}`) })
-    setBusy(true)
+    if (
+      form.missing([
+        ["email", email],
+        ["password", password]
+      ])
+    )
+      return
+    form.setBusy(true)
     setResent(false)
     const result = await auth.signIn.email({ email, password })
-    setBusy(false)
-    setFailure(result.error && describe(result.error))
+    form.setBusy(false)
+    form.setFailure(result.error && describe(result.error))
   }
 
   const resend = async () => {
     await auth.sendVerificationEmail({ email, callbackURL: appUrl("/") })
     setResent(true)
   }
-
-  const fieldError = (field: Failure["field"]) =>
-    failure && failure.field === field ? failure.title : undefined
 
   return (
     <AuthScreen
@@ -70,30 +70,11 @@ export default function SignIn() {
           {failure.body}
         </Alert>
       ) : null}
-      <Field
-        label={t("auth.email")}
-        value={email}
-        onChangeText={setEmail}
-        error={fieldError("email")}
-        autoCapitalize="none"
-        autoComplete="email"
-        inputMode="email"
+      <Credentials
+        form={form}
+        submit={t("auth.signIn.submit")}
+        onSubmit={() => void signIn()}
       />
-      <Field
-        label={t("auth.password")}
-        value={password}
-        onChangeText={setPassword}
-        error={fieldError("password")}
-        secureTextEntry
-        autoComplete="current-password"
-        onSubmitEditing={() => void signIn()}
-      />
-      <Button
-        label={t("auth.signIn.submit")}
-        onPress={() => void signIn()}
-        busy={busy}
-      />
-      <GoogleSignIn onFailure={setFailure} />
     </AuthScreen>
   )
 }

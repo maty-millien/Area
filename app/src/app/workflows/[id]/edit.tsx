@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router"
 
-import { BuilderScreen } from "../../../components/builder/builder-screen"
+import { BuilderScreen } from "@/src/features/builder/builder-screen"
 
 export default function EditWorkflow() {
   const { id, created } = useLocalSearchParams<{

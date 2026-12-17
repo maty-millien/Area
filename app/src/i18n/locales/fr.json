@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "AREA",
     "pageTitle": "{{title}} · AREA"
   },
   "inbox": {
@@ -68,7 +67,6 @@
       "title": "Créer un compte",
       "intro": "Connectez les services que vous utilisez et laissez AREA faire le travail répétitif.",
       "haveAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter",
       "submit": "Créer le compte"
     },
     "name": "Nom",
@@ -158,18 +156,14 @@
         "equals": "est",
         "contains": "contient"
       },
-      "ifTrue": "Si oui",
       "ifFalse": "Sinon",
       "emptyBranch": "Rien ne se passe, le workflow s'arrête.",
-      "noParams": "Aucun réglage",
       "on": "Actif",
       "off": "En pause"
     }
   },
   "runs": {
     "title": "Exécutions",
-    "started": "Démarrée le {{date}}",
-    "duration": "Durée : {{duration}}",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",
@@ -179,8 +173,7 @@
     "emptyEnabled": "Les exécutions apparaîtront ici dès que le déclencheur se produira.",
     "emptyDisabled": "Activez le workflow : il se lancera au prochain déclencheur.",
     "branch": "Branche « {{branch}} »",
-    "showMore": "Afficher plus",
-    "open": "Ouvrir l'exécution {{time}}"
+    "showMore": "Afficher plus"
   },
   "run": {
     "title": "Exécution",
@@ -200,7 +193,6 @@
     "viewWorkflow": "Voir le workflow",
     "deletedWorkflow": "Ce workflow a été supprimé.",
     "deletedStep": "Étape supprimée",
-    "unknownStep": "Étape {{number}}",
     "notConnected": "{{name}} n'est pas connecté",
     "trigger": "Déclencheur",
     "condition": "Condition",
@@ -211,8 +203,6 @@
       "false": "Si faux"
     },
     "branchTaken": "Suivie",
-    "branchSkipped": "Ignorée",
-    "emptyBranch": "Rien à faire",
     "result": {
       "true": "Vraie",
       "false": "Fausse"
@@ -231,7 +221,6 @@
     "account": "Compte",
     "signedInAs": "Connecté en tant que {{email}}",
     "signOut": "Se déconnecter",
-    "server": "Serveur",
     "changeServer": "Changer l'adresse du serveur",
     "intro": "Vos comptes, votre langue et votre session.",
     "languageHint": "Utilisée dans toute l'application sur cet appareil.",
@@ -267,7 +256,6 @@
   },
   "builder": {
     "templates": {
-      "title": "Partir d'un modèle",
       "subtitle": "Choisissez un point de départ. Vous pourrez tout modifier ensuite.",
       "timer": "Rappel Discord",
       "timerBody": "Publie un message dans un salon Discord toutes les minutes.",
@@ -292,16 +280,12 @@
     "valuesFor": "Valeurs pour {{field}}",
     "newTitle": "Nouveau workflow",
     "editTitle": "Modifier {{name}}",
-    "newWorkflow": "Nouveau workflow",
     "edit": "Modifier",
-    "editNamed": "Modifier {{name}}",
     "steps": "Étapes du workflow",
-    "trigger": "Déclencheur",
     "triggerType": "Action qui lance le workflow",
     "chooseAction": "Choisir une Action",
     "chooseReaction": "Choisir une REAction",
     "notChosen": "pas encore choisie",
-    "stepName": "Étape {{number}}",
     "branchStepName": "{{branch}} · étape {{number}}",
     "stepTitle": "{{step}} · {{type}}",
     "noParameters": "Cette étape n'a pas de réglage.",
@@ -314,7 +298,6 @@
     "removeWarning_other": "{{count}} champs utilisent des valeurs de {{step}} et devront en prendre une autre.",
     "removeAnyway": "Supprimer quand même",
     "cancel": "Annuler",
-    "condition": "Condition",
     "addCondition": "Ajouter une condition",
     "removeCondition": "Supprimer la condition",
     "removeConditionWarning_one": "Les branches et leur {{count}} étape seront supprimées.",
@@ -339,8 +322,6 @@
     "inlineReference": "{{key}} ({{step}})",
     "summaryItem": "{{label}} : {{value}}",
     "notSetUp": "Pas encore configurée",
-    "noType": "Choisissez ce que fait cette étape",
-    "change": "Changer",
     "changeType": "Changer ce que fait {{step}}",
     "needsFix": "À corriger",
     "insertStep": "Insérer une étape après {{step}}",
@@ -356,16 +337,13 @@
     },
     "back": "Retour",
     "create": "Créer le workflow",
-    "conditionIf": "Si",
     "conditionSentence": "Si {{left}} {{operator}} « {{right}} »",
-    "editing": "Modifier le workflow",
     "chooseValue": "Choisir une valeur",
     "noValues": "Aucune étape précédente ne donne de valeur. Ajoutez une étape ou choisissez d'abord le déclencheur.",
     "save": "Enregistrer",
     "created": "Workflow créé",
     "createdBody": "Il reste inactif jusqu'à ce que vous l'activiez dans la liste des workflows.",
     "saved": "Modifications enregistrées",
-    "backToList": "Retour aux workflows",
     "issuesTitle_one": "{{count}} problème à corriger avant d'enregistrer",
     "issuesTitle_other": "{{count}} problèmes à corriger avant d'enregistrer",
     "issueAt": "{{place}} : {{message}}",
@@ -643,11 +621,6 @@
   },
   "nav": {
     "label": "Principale",
-    "workflows": "Workflows",
-    "inbox": "Boîte de réception",
-    "settings": "Réglages",
-    "back": "Retour",
-    "inboxWithCount_one": "Boîte de réception, {{count}} en attente",
-    "inboxWithCount_other": "Boîte de réception, {{count}} en attente"
+    "inboxWithCount": "Boîte de réception, {{count}} en attente"
   }
 }

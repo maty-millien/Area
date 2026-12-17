@@ -1,4 +1,4 @@
-import { BuilderScreen } from "../../components/builder/builder-screen"
+import { BuilderScreen } from "@/src/features/builder/builder-screen"
 
 export default function NewWorkflow() {
   return <BuilderScreen />

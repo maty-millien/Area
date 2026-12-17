@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from "bun:test"
 
 import { eq } from "drizzle-orm"
 
-import { db } from "../src/db/client"
-import { runs, user, workflows } from "../src/db/schema"
-import { failInterruptedRuns, runWorkflow } from "../src/runs/engine"
-import { api, ok, request, workflowInput } from "./request"
+import { db } from "@/src/db/client"
+import { runs, user, workflows } from "@/src/db/schema"
+import { failInterruptedRuns, runWorkflow } from "@/src/runs/engine"
+import { api, ok, request, workflowInput } from "@/tests/request"
 
 const created: string[] = []
 

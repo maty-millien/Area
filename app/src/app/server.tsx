@@ -3,16 +3,16 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 
-import { createClients } from "../api/client"
-import { useServer } from "../api/server"
-import { Button } from "../components/button"
-import { Field } from "../components/field"
-import { PageHeader } from "../components/page-header"
-import { Screen } from "../components/screen"
-import { RequestFailure } from "../components/status"
-import { type RequestError, toRequestError } from "../lib/request-error"
-import { normalizeServerAddress } from "../lib/server-address"
-import { ui, useColors } from "../lib/theme"
+import { createClients } from "@/src/api/client"
+import { useServer } from "@/src/api/server"
+import { normalizeServerAddress } from "@/src/api/server-address"
+import { type RequestError, toRequestError } from "@/src/api/types"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { Field } from "@/src/ui/field"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { RequestFailure } from "@/src/ui/status"
 
 export default function Server() {
   const colors = useColors()
@@ -41,7 +41,7 @@ export default function Server() {
   }
 
   return (
-    <Screen title={t("server.title")} scroll>
+    <Screen title={t("server.title")}>
       <PageHeader title={t("server.title")} subtitle={t("server.intro")} />
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Field

@@ -1,4 +1,4 @@
-import type { Api } from "./client"
+import type { Api } from "@/src/api/client"
 
 type Data<T extends (...args: never[]) => Promise<{ data: unknown }>> =
   NonNullable<Awaited<ReturnType<T>>["data"]>
@@ -31,3 +31,14 @@ export type ServerIssue = Extract<
   SaveError,
   { status: 422 }
 >["value"]["errors"][number]
+
+export type RequestError =
+  | { kind: "unreachable" }
+  | { kind: "status"; status: number }
+
+export type EdenError = { status: unknown; value: unknown }
+
+export const toRequestError = (error: EdenError): RequestError =>
+  error.value instanceof Error || typeof error.status !== "number"
+    ? { kind: "unreachable" }
+    : { kind: "status", status: error.status }

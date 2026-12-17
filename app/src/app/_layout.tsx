@@ -17,15 +17,12 @@ import Head from "expo-router/head"
 import { useEffect, useState } from "react"
 import { Platform, StyleSheet, useColorScheme, View } from "react-native"
 
-import { canChangeServer } from "../api/client"
-import { ServerProvider, useServer } from "../api/server"
-import { useSession } from "../api/session"
-import { NavBar } from "../components/nav-bar"
-import { InboxCountProvider } from "../components/nav-inbox"
-import { useNarrow } from "../components/nav-sections"
-import { NavTabs } from "../components/nav-tabs"
-import { restoreLanguage } from "../i18n"
-import { useColors } from "../lib/theme"
+import { canChangeServer } from "@/src/api/client"
+import { ServerProvider, useServer, useSession } from "@/src/api/server"
+import { NavBar, InboxCountProvider, NavTabs } from "@/src/features/nav/nav"
+import { useNarrow } from "@/src/features/nav/sections"
+import { restoreLanguage } from "@/src/i18n"
+import { useColors } from "@/src/lib/theme"
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -80,8 +77,6 @@ function Navigation() {
               <Stack.Screen name="workflows/[id]/index" />
               <Stack.Screen name="runs/[id]" />
               <Stack.Screen name="settings" />
-              {/* The builder is web only, as the subject asks: on mobile these
-              routes don't exist and a link to them lands on the list. */}
               <Stack.Protected guard={Platform.OS === "web"} redirectTo="index">
                 <Stack.Screen name="workflows/new" />
                 <Stack.Screen name="workflows/[id]/edit" />

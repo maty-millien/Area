@@ -21,19 +21,53 @@ jobs:
           AZURE_SSH_USER: ${{ vars.AZURE_SSH_USER }}
           AZURE_SSH_PRIVATE_KEY: ${{ secrets.AZURE_SSH_PRIVATE_KEY }}
           AZURE_SSH_KNOWN_HOSTS: ${{ secrets.AZURE_SSH_KNOWN_HOSTS }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          AREA_DB_PASSWORD: ${{ secrets.AREA_DB_PASSWORD }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          CONNECTIONS_KEY: ${{ secrets.CONNECTIONS_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
+          OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           : "${AZURE_HOST:?Set the AZURE_HOST repository variable}"
           : "${AZURE_SSH_USER:?Set the AZURE_SSH_USER repository variable}"
           : "${AZURE_SSH_PRIVATE_KEY:?Set the AZURE_SSH_PRIVATE_KEY repository secret}"
           : "${AZURE_SSH_KNOWN_HOSTS:?Set the AZURE_SSH_KNOWN_HOSTS repository secret}"
+          : "${POSTGRES_PASSWORD:?Set the POSTGRES_PASSWORD repository secret}"
+          : "${AREA_DB_PASSWORD:?Set the AREA_DB_PASSWORD repository secret}"
+          : "${BETTER_AUTH_SECRET:?Set the BETTER_AUTH_SECRET repository secret}"
+          : "${CONNECTIONS_KEY:?Set the CONNECTIONS_KEY repository secret}"
+          if [[ ! "$AREA_DB_PASSWORD" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "AREA_DB_PASSWORD may only contain letters, digits, - and _." >&2
+            exit 1
+          fi
           umask 077
           ssh_dir=$(mktemp -d)
           trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
           printf '%s\n' "$AZURE_SSH_PRIVATE_KEY" > "$ssh_dir/key"
           printf '%s\n' "$AZURE_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          ssh -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" "AREA_DOMAIN='$AZURE_HOST' bash -se" <<'EOF'
+          env_file=$(printf '%s=%s\n' \
+            POSTGRES_PASSWORD "$POSTGRES_PASSWORD" \
+            AREA_DB_PASSWORD "$AREA_DB_PASSWORD" \
+            AREA_WEB_PORT 80 \
+            AREA_WEB_HTTPS_PORT 443 \
+            BETTER_AUTH_SECRET "$BETTER_AUTH_SECRET" \
+            BETTER_AUTH_URL "https://$AZURE_HOST" \
+            CONNECTIONS_KEY "$CONNECTIONS_KEY" \
+            GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID" \
+            GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" \
+            GITHUB_CLIENT_ID "$OAUTH_GITHUB_CLIENT_ID" \
+            GITHUB_CLIENT_SECRET "$OAUTH_GITHUB_CLIENT_SECRET" \
+            DISCORD_CLIENT_ID "$DISCORD_CLIENT_ID" \
+            DISCORD_CLIENT_SECRET "$DISCORD_CLIENT_SECRET" \
+            DISCORD_BOT_TOKEN "$DISCORD_BOT_TOKEN")
+          {
+            printf 'env_file=%q\n' "$env_file"
+            cat <<'EOF'
           set -euo pipefail
           cd "$HOME/area"
           if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain)" ]]; then
@@ -42,15 +76,23 @@ jobs:
           fi
           GIT_TERMINAL_PROMPT=0 git fetch origin main
           git merge --ff-only FETCH_HEAD
-          if ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?CONNECTIONS_KEY[[:space:]]*=' .env; then
-            umask 077
-            key=$(openssl rand -base64 32)
-            printf '\nCONNECTIONS_KEY=%s\n' "$key" >> .env
-          fi
+          umask 077
+          printf '%s\n' "$env_file" > .env.next
+          mv .env.next .env
+          docker compose --project-name area up --detach --wait --wait-timeout 90 db
+          docker compose --project-name area exec -T db psql -v ON_ERROR_STOP=1 -q -U postgres -d area <<'SQL'
+          \getenv admin_password POSTGRES_PASSWORD
+          \getenv area_password AREA_DB_PASSWORD
+          ALTER ROLE postgres PASSWORD :'admin_password';
+          ALTER ROLE area PASSWORD :'area_password';
+          SQL
           docker compose --project-name area up --detach --build --wait --wait-timeout 90 db server web
           docker image prune --force
           git log -1 --format='Deployed %h %s'
           EOF
+          } | ssh -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -i "$ssh_dir/key" -l "$AZURE_SSH_USER" -- "$AZURE_HOST" "AREA_DOMAIN='$AZURE_HOST' bash -se"
 
       - name: Verify the public web and API over HTTPS
         env:
@@ -86,7 +128,6 @@ jobs:
           POSTGRES_PASSWORD: ci
           AREA_DB_PASSWORD: ci
           BETTER_AUTH_SECRET: ci
-          BETTER_AUTH_URL: http://localhost:8080
           CONNECTIONS_KEY: ci
           DOCKER_BUILD_RECORD_UPLOAD: false
         with:

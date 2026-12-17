@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 
-import { pickLanguage } from "../src/i18n/languages"
-import en from "../src/i18n/locales/en.json"
-import fr from "../src/i18n/locales/fr.json"
+import { pickLanguage } from "@/src/i18n/languages"
+import en from "@/src/i18n/locales/en.json"
+import fr from "@/src/i18n/locales/fr.json"
 
 const entries = (value: unknown, prefix = ""): [string, unknown][] =>
   typeof value === "object" && value !== null

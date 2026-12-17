@@ -25,14 +25,15 @@ It also fills the database with example data and prints the sign-in in a box onc
 | ------------------------------ | ------------------------------------------------------------- |
 | `bun run ci`                   | Format, lint, typecheck and test both workspaces, like the CI |
 | `bun audit --audit-level=high` | Dependency vulnerability scan, like the CI                    |
-| `bun run db`                   | New migration after a change to `server/src/db/schema.ts`     |
 
-Tests need `TEST_DATABASE_URL`, a PostgreSQL database they can write to.
+Tests need Docker: they start a temporary PostgreSQL, run each server test file at the same time in its own database, then remove it.
 
 ## Run with Docker Compose
 
 ```sh
-sed -e "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" \
+sed -e "s|^POSTGRES_PASSWORD=|&$(openssl rand -hex 24)|" \
+  -e "s|^AREA_DB_PASSWORD=|&$(openssl rand -hex 24)|" \
+  -e "s|^BETTER_AUTH_SECRET=|&$(openssl rand -base64 32)|" \
   -e "s|^CONNECTIONS_KEY=|&$(openssl rand -base64 32)|" .env.example > .env
 docker compose up --build -d
 ```
@@ -45,18 +46,18 @@ docker compose up --build -d
 
 The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on an emulator or USB phone, or build with `--build-arg ANDROID_API_URL=<address>`. Stop the stack with `docker compose down`.
 
-| Variable ([`.env.example`](../.env.example))                      | Description                                                                      |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password, used once to create the database                  |
-| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`) |
-| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`           | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS |
-| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                        |
-| `BETTER_AUTH_URL`                                                 | Public address of the web client and API, base of every OAuth callback           |
-| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google     |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                        |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                  |
-| `TEST_DATABASE_URL`, `EXPO_PUBLIC_API_URL`                        | Database for the server tests, and the API address built into the app            |
+| Variable ([`.env.example`](../.env.example))                      | Description                                                                                                      |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password                                                                                    |
+| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`)                                 |
+| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                                                        |
+| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32`                                 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google                                     |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                                                        |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                                                  |
+| `EXPO_PUBLIC_API_URL`                                             | API address built into the app                                                                                   |
+| `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback; `http://localhost:8081` by default       |
+| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default |
 
 ## Connect services
 
@@ -72,7 +73,15 @@ Timer, Weather, iCal and the AREA inbox need no account. An iCal feed must be a 
 
 Each push to `main` runs [`deploy.yml`](../.github/workflows/deploy.yml): over SSH, it fast-forwards `~/area` on the Azure VM, rebuilds the stack and checks the public web and API over HTTPS. A second job builds the APK for the public address, downloadable as the `area-android` artifact. Why one VM: [ADR 0003](adr/0003-DEPLOYMENT.md).
 
-To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its public IP, ports 22, 80 and 443 open, a deployment user with Docker access and a read-only deploy key, and a clean checkout of `main` in `~/area`. Its `.env` follows `.env.example` with `AREA_WEB_PORT=80`, `AREA_WEB_HTTPS_PORT=443`, unique passwords, `BETTER_AUTH_URL=https://<host>` and the OAuth clients. Keep a copy of `CONNECTIONS_KEY` outside the VM: losing it drops every service connection. The repository needs the variables `AZURE_HOST` and `AZURE_SSH_USER` and the secrets `AZURE_SSH_PRIVATE_KEY` and `AZURE_SSH_KNOWN_HOSTS`.
+To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its public IP, ports 22, 80 and 443 open, a deployment user with Docker access and a read-only deploy key, and a clean checkout of `main` in `~/area`. The repository secrets are the source of truth: each deployment rewrites the VM `.env` from them, with `AREA_WEB_PORT=80`, `AREA_WEB_HTTPS_PORT=443` and `BETTER_AUTH_URL=https://<AZURE_HOST>`, then applies the database passwords to PostgreSQL. Changing a secret takes effect at the next deployment. Changing `CONNECTIONS_KEY` drops every service connection, and changing `BETTER_AUTH_SECRET` signs everyone out.
+
+| Repository setting                                                                                                                                                    | Kind             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `AZURE_HOST`, `AZURE_SSH_USER`                                                                                                                                        | Variable         |
+| `AZURE_SSH_PRIVATE_KEY`, `AZURE_SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`, `AREA_DB_PASSWORD`, `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY`                                    | Secret           |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Secret, optional |
+
+GitHub forbids secret names starting with `GITHUB_`, so `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` become `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the VM.
 
 ## Checks
 

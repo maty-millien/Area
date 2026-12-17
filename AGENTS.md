@@ -1,3 +1,3 @@
-- You can start a dev server but always stop it at the end of your turn, and also use a different port to avoid conflicts.
+- Never leave a dev server running after the end of your turn.
 - Run `bun run ci` at the end of your turn if you made changes.
-- Do not write comments in the code.
+- Never write comments in the code.

@@ -3,19 +3,19 @@ import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 
-import type { Api } from "../../api/client"
-import { useRequest } from "../../api/use-request"
-import { toCatalog } from "../../builder/catalog"
-import { Button } from "../../components/button"
-import { Heading } from "../../components/heading"
-import { PageHeader } from "../../components/page-header"
-import { RunFailure } from "../../components/run-failure"
-import { RunMeta } from "../../components/run-header"
-import { useRunText } from "../../components/run-text"
-import { RunTimeline } from "../../components/run-timeline"
-import { Screen } from "../../components/screen"
-import { Loading, RequestFailure } from "../../components/status"
-import { ui, useColors } from "../../lib/theme"
+import type { Api } from "@/src/api/client"
+import { useRequest } from "@/src/api/use-request"
+import { toCatalog } from "@/src/features/builder/catalog"
+import { RunFailure } from "@/src/features/runs/failure"
+import { RunMeta } from "@/src/features/runs/header"
+import { useRunText } from "@/src/features/runs/text"
+import { RunTimeline } from "@/src/features/runs/timeline"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { Heading } from "@/src/ui/heading"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 const settle = <T,>(request: Promise<{ data: T | null }>) =>
   request.then(
@@ -55,7 +55,7 @@ export default function RunDetail() {
   const title = data?.workflow?.name ?? t("run.title")
 
   return (
-    <Screen title={title} scroll>
+    <Screen title={title}>
       {request.error ? (
         <RequestFailure error={request.error} onRetry={request.refetch} />
       ) : null}

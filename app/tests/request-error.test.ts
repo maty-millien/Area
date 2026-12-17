@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { toRequestError } from "../src/lib/request-error"
+import { toRequestError } from "@/src/api/types"
 
 describe("toRequestError", () => {
   test("a failed fetch means the server is unreachable", () => {

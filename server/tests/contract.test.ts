@@ -4,11 +4,11 @@ import { type Static, Type as t } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
 import { eq } from "drizzle-orm"
 
-import { app } from "../src/app"
-import { db } from "../src/db/client"
-import { inbox, user, workflows } from "../src/db/schema"
-import { runWorkflow } from "../src/runs/engine"
-import { api, ok, request, workflowInput } from "./request"
+import { app } from "@/src/app"
+import { db } from "@/src/db/client"
+import { inbox, user, workflows } from "@/src/db/schema"
+import { runWorkflow } from "@/src/runs/engine"
+import { api, ok, request, workflowInput } from "@/tests/request"
 
 const Schema = t.Recursive(This =>
   t.Object({

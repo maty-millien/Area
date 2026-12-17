@@ -1,14 +1,20 @@
+import { SQL } from "bun"
+
 const root = `${import.meta.dir}/..`
 
 const run = async (command: string[], cwd: string, env = process.env) => {
   const child = Bun.spawn(command, {
     cwd,
     env,
-    stdin: "inherit",
-    stdout: "inherit",
-    stderr: "inherit"
+    stdout: "pipe",
+    stderr: "pipe"
   })
-  return await child.exited
+  const [out, err, code] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited
+  ])
+  return { code, output: `${out}${err}` }
 }
 
 const ready = async (container: string): Promise<boolean> => {
@@ -31,7 +37,7 @@ const ready = async (container: string): Promise<boolean> => {
     stderr: "ignore"
   })
   if (state.exitCode !== 0) return false
-  await Bun.sleep(300)
+  await Bun.sleep(100)
   return ready(container)
 }
 
@@ -43,14 +49,20 @@ const temporaryDatabase = async () => {
     "--rm",
     "--publish",
     "127.0.0.1::5432",
+    "--tmpfs",
+    "/var/lib/postgresql",
     "--env",
     "POSTGRES_PASSWORD=area",
-    "postgres:alpine"
+    "postgres:alpine",
+    "-c",
+    "fsync=off",
+    "-c",
+    "synchronous_commit=off",
+    "-c",
+    "full_page_writes=off"
   ])
   if (started.exitCode !== 0)
-    throw new Error(
-      "Set TEST_DATABASE_URL, or start Docker so the tests get a temporary PostgreSQL"
-    )
+    throw new Error("Start Docker: the tests run on a temporary PostgreSQL")
   const container = started.stdout.toString().trim()
   const remove = () =>
     Bun.spawnSync(["docker", "rm", "-f", container], {
@@ -77,16 +89,54 @@ const temporaryDatabase = async () => {
   }
 }
 
-const database = process.env.TEST_DATABASE_URL
-  ? { url: process.env.TEST_DATABASE_URL, remove: () => {} }
-  : await temporaryDatabase()
+const counts = (output: string) => ({
+  pass: Number(/^\s*(\d+) pass$/m.exec(output)?.[1] ?? 0),
+  fail: Number(/^\s*(\d+) fail$/m.exec(output)?.[1] ?? 0)
+})
 
-const env = { ...process.env, TEST_DATABASE_URL: database.url }
-const server = await run(
-  ["bun", "test", "--preload", "./tests/setup.ts"],
-  `${root}/server`,
-  env
+const report = (name: string, results: { code: number; output: string }[]) => {
+  for (const result of results)
+    if (result.code !== 0) process.stdout.write(result.output)
+  const pass = results.reduce(
+    (total, result) => total + counts(result.output).pass,
+    0
+  )
+  const fail = results.reduce(
+    (total, result) => total + counts(result.output).fail,
+    0
+  )
+  console.log(`${name}: ${pass} pass, ${fail} fail`)
+  return results.every(result => result.code === 0)
+}
+
+const app = run(["bun", "test", "--only-failures"], `${root}/app`)
+const database = await temporaryDatabase()
+
+const files = [...new Bun.Glob("tests/*.test.ts").scanSync(`${root}/server`)]
+files.sort((a, b) => a.localeCompare(b))
+const admin = new SQL(database.url)
+const urls = await Promise.all(
+  files.map(async (_, index) => {
+    await admin.unsafe(`create database file_${index}`)
+    const url = new URL(database.url)
+    url.pathname = `/file_${index}`
+    return url.toString()
+  })
 )
-const app = server === 0 ? await run(["bun", "test"], `${root}/app`) : 1
+await admin.close()
+
+const server = await Promise.all(
+  files.map((file, index) =>
+    run(
+      ["bun", "test", "--only-failures", "--preload", "./tests/setup.ts", file],
+      `${root}/server`,
+      { ...process.env, TEST_DATABASE_URL: urls[index] }
+    )
+  )
+)
+
 database.remove()
-process.exit(server || app)
+
+const serverOk = report("server", server)
+const appOk = report("app", [await app])
+process.exit(serverOk && appOk ? 0 : 1)

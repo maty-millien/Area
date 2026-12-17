@@ -12,7 +12,7 @@ import { MissingKey, substitute } from "../workflows/references"
 import type { Graph, ReactionNode } from "../workflows/schemas"
 import type { Failure, RunStatus, Step } from "./schemas"
 
-export type Execution = {
+type Execution = {
   status: Exclude<RunStatus, "running">
   steps: Step[]
   failure: Failure | null
@@ -31,7 +31,9 @@ class RunFailed extends Error {
   }
 }
 
-const withTimeout = async <T>(
+export class TimedOut extends Error {}
+
+export const withTimeout = async <T>(
   start: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number
 ) => {
@@ -40,7 +42,7 @@ const withTimeout = async <T>(
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort()
-      reject(new Error(`No answer after ${timeoutMs / 1000} s`))
+      reject(new TimedOut(`No answer after ${timeoutMs / 1000} s`))
     }, timeoutMs)
   })
   try {

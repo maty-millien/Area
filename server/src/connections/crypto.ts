@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
 
-export type Sealed = { ciphertext: Buffer; iv: Buffer; tag: Buffer }
+type Sealed = { ciphertext: Buffer; iv: Buffer; tag: Buffer }
 
 const algorithm = "aes-256-gcm"
 

@@ -4,7 +4,7 @@ import {
   formatDateTime,
   formatDuration,
   formatRelative
-} from "../src/lib/format"
+} from "@/src/lib/format"
 
 describe("formatDuration", () => {
   test("shows milliseconds under one second", () => {

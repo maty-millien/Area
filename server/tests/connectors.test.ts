@@ -1,24 +1,17 @@
 import { afterEach, beforeAll, describe, expect, it, spyOn } from "bun:test"
 
-import { eq } from "drizzle-orm"
-
-import { saveTokens } from "../src/connections/store"
-import { db } from "../src/db/client"
-import { connections, user } from "../src/db/schema"
-import { registry } from "../src/services/registry"
-import { signIn } from "./request"
+import { saveTokens } from "@/src/connections/store"
+import { db } from "@/src/db/client"
+import { connections } from "@/src/db/schema"
+import { registry } from "@/src/services/registry"
+import { signIn, userIdOf } from "@/tests/request"
 
 let userId = ""
 
 beforeAll(async () => {
   process.env.DISCORD_BOT_TOKEN = "bot-token"
   await signIn("connectors@example.com")
-  const [found] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, "connectors@example.com"))
-  if (!found) throw new Error("The test user is missing")
-  userId = found.id
+  userId = await userIdOf("connectors@example.com")
 })
 
 afterEach(async () => {

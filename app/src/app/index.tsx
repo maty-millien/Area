@@ -4,21 +4,21 @@ import { Platform, StyleSheet, View } from "react-native"
 import AddIcon from "rn-remixicon/add-line"
 import FlowIcon from "rn-remixicon/flashlight-line"
 
-import type { Api } from "../api/client"
-import type { Workflow } from "../api/types"
-import { useRequest } from "../api/use-request"
-import { toCatalog } from "../builder/catalog"
-import { Alert } from "../components/alert"
-import { Button } from "../components/button"
-import { EmptyState } from "../components/empty-state"
-import { useNarrow } from "../components/nav-sections"
-import { PageHeader } from "../components/page-header"
-import { Screen } from "../components/screen"
-import { Loading, RequestFailure } from "../components/status"
-import { WorkflowCard } from "../components/workflow-card"
-import { useWorkflowText } from "../components/workflow-text"
-import { useWorkflowToggle } from "../components/workflow-toggle"
-import { useColors } from "../lib/theme"
+import type { Api } from "@/src/api/client"
+import type { Workflow } from "@/src/api/types"
+import { useRequest } from "@/src/api/use-request"
+import { toCatalog } from "@/src/features/builder/catalog"
+import { useNarrow } from "@/src/features/nav/sections"
+import { WorkflowCard } from "@/src/features/workflows/card"
+import { useWorkflowText } from "@/src/features/workflows/text"
+import { useWorkflowToggle } from "@/src/features/workflows/use-toggle"
+import { useColors } from "@/src/lib/theme"
+import { Alert } from "@/src/ui/alert"
+import { Button } from "@/src/ui/button"
+import { EmptyState } from "@/src/ui/empty-state"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 const loadWorkflows = (client: Api) => client.api.workflows.get()
 const loadAbout = (client: Api) => client["about.json"].get()
@@ -59,7 +59,6 @@ export default function Home() {
   return (
     <Screen
       title={title}
-      scroll
       refresh={{ refreshing: workflows.loading, onRefresh: workflows.refetch }}
     >
       <PageHeader
@@ -75,7 +74,7 @@ export default function Home() {
         actions={
           web && list && list.length > 0 ? (
             <Button
-              label={t("builder.newWorkflow")}
+              label={t("builder.newTitle")}
               leadingIcon={
                 <AddIcon
                   width={18}

@@ -6,24 +6,23 @@ import InboxIcon from "rn-remixicon/inbox-2-line"
 import BellIcon from "rn-remixicon/notification-off-line"
 import RefreshIcon from "rn-remixicon/refresh-line"
 
-import type { Api } from "../api/client"
-import { useApi } from "../api/server"
-import { useRequest } from "../api/use-request"
-import { Button } from "../components/button"
-import { Divider } from "../components/divider"
-import { EmptyState } from "../components/empty-state"
-import { dayName, groupByDay } from "../components/inbox-days"
-import { type InboxEntry, InboxItem } from "../components/inbox-item"
-import { PageHeader } from "../components/page-header"
-import { Screen } from "../components/screen"
-import { Segmented } from "../components/segmented"
-import { Loading, RequestFailure } from "../components/status"
+import type { Api } from "@/src/api/client"
+import { useApi } from "@/src/api/server"
 import {
   type EdenError,
   type RequestError,
   toRequestError
-} from "../lib/request-error"
-import { ui, useColors } from "../lib/theme"
+} from "@/src/api/types"
+import { useRequest } from "@/src/api/use-request"
+import { dayName, groupByDay } from "@/src/features/inbox/days"
+import { type InboxEntry, InboxItem } from "@/src/features/inbox/item"
+import { ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { EmptyState } from "@/src/ui/empty-state"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Segmented } from "@/src/ui/segmented"
+import { Loading, RequestFailure } from "@/src/ui/status"
 
 type Filter = "tasks" | "notifications" | "all"
 
@@ -100,7 +99,6 @@ export default function Inbox() {
   return (
     <Screen
       title={title}
-      scroll
       refresh={{
         refreshing: items.loading && items.data !== null,
         onRefresh: refresh
@@ -187,6 +185,11 @@ export default function Inbox() {
   )
 }
 
+function Divider() {
+  const colors = useColors()
+  return <View style={[styles.divider, { backgroundColor: colors.border }]} />
+}
+
 const styles = StyleSheet.create({
   toolbar: {
     flexDirection: "row",
@@ -197,5 +200,6 @@ const styles = StyleSheet.create({
   },
   day: { gap: 8, marginTop: 6 },
   dayName: { textTransform: "uppercase", letterSpacing: 0.6, paddingLeft: 4 },
-  card: { borderRadius: 18, paddingHorizontal: 10, paddingVertical: 4 }
+  card: { borderRadius: 18, paddingHorizontal: 10, paddingVertical: 4 },
+  divider: { height: 1, marginVertical: 4 }
 })

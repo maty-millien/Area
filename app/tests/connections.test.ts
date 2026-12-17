@@ -4,7 +4,7 @@ import {
   groupServices,
   readConnectionOutcome,
   readConnectionOutcomeFromUrl
-} from "../src/lib/connections"
+} from "@/src/features/settings/connections"
 
 describe("readConnectionOutcome", () => {
   test("no query means no outcome", () => {

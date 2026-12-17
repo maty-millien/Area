@@ -2,10 +2,10 @@ import { describe, expect, it } from "bun:test"
 
 import { Type as t } from "@sinclair/typebox"
 
-import { reaction } from "../src/services/define"
-import { createRegistry } from "../src/services/registry"
-import { validateGraph } from "../src/workflows/validate"
-import { echo, graph, registry, trigger } from "./fake"
+import { reaction } from "@/src/services/define"
+import { createRegistry } from "@/src/services/registry"
+import { validateGraph } from "@/src/workflows/validate"
+import { echo, graph, registry, trigger } from "@/tests/fake"
 
 const errorsOf = (overrides: Parameters<typeof graph>[0]) =>
   validateGraph(graph(overrides), registry).map(

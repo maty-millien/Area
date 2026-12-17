@@ -5,19 +5,18 @@ import { Platform, StyleSheet, Text, View } from "react-native"
 import LogoutIcon from "rn-remixicon/logout-box-r-line"
 import ServerIcon from "rn-remixicon/server-line"
 
-import { canChangeServer } from "../api/client"
-import { useAuth, useServer } from "../api/server"
-import { useSession } from "../api/session"
-import { Button } from "../components/button"
-import { PageHeader } from "../components/page-header"
-import { Screen } from "../components/screen"
-import { Segmented } from "../components/segmented"
-import { ServiceConnections } from "../components/service-connections"
-import { SettingsCard, SettingsSection } from "../components/settings-section"
-import { changeLanguage } from "../i18n"
-import { isLanguage, languages } from "../i18n/languages"
-import { readConnectionOutcome } from "../lib/connections"
-import { font, ui, useColors } from "../lib/theme"
+import { canChangeServer } from "@/src/api/client"
+import { useAuth, useServer, useSession } from "@/src/api/server"
+import { readConnectionOutcome } from "@/src/features/settings/connections"
+import { SettingsCard, SettingsSection } from "@/src/features/settings/section"
+import { ServiceConnections } from "@/src/features/settings/service-connections"
+import { changeLanguage } from "@/src/i18n"
+import { isLanguage, languages } from "@/src/i18n/languages"
+import { font, ui, useColors } from "@/src/lib/theme"
+import { Button } from "@/src/ui/button"
+import { PageHeader } from "@/src/ui/page-header"
+import { Screen } from "@/src/ui/screen"
+import { Segmented } from "@/src/ui/segmented"
 
 export default function Settings() {
   const colors = useColors()
@@ -40,7 +39,7 @@ export default function Settings() {
   }, [returned])
 
   return (
-    <Screen title={t("settings.title")} scroll>
+    <Screen title={t("settings.title")}>
       <PageHeader title={t("settings.title")} subtitle={t("settings.intro")} />
       <ServiceConnections initialOutcome={outcome} />
       <SettingsSection title={t("settings.language")}>
@@ -62,7 +61,7 @@ export default function Settings() {
         </SettingsCard>
       </SettingsSection>
       {canChangeServer ? (
-        <SettingsSection title={t("settings.server")}>
+        <SettingsSection title={t("server.title")}>
           <SettingsCard>
             <View style={styles.row}>
               <View

@@ -2,12 +2,11 @@ import { afterEach, beforeAll, describe, expect, it, spyOn } from "bun:test"
 
 import { Type as t } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
-import { eq } from "drizzle-orm"
 
-import { readTokens, saveTokens } from "../src/connections/store"
-import { db } from "../src/db/client"
-import { connections, user } from "../src/db/schema"
-import { request, signIn } from "./request"
+import { readTokens, saveTokens } from "@/src/connections/store"
+import { db } from "@/src/db/client"
+import { connections } from "@/src/db/schema"
+import { request, signIn, userIdOf } from "@/tests/request"
 
 const callbackURL = "area://settings"
 
@@ -18,12 +17,7 @@ beforeAll(async () => {
   process.env.GITHUB_CLIENT_SECRET = "github-secret"
   process.env.GOOGLE_CLIENT_ID = "google-client"
   process.env.GOOGLE_CLIENT_SECRET = "google-secret"
-  const [found] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, "test@example.com"))
-  if (!found) throw new Error("The test user is missing")
-  userId = found.id
+  userId = await userIdOf("test@example.com")
 })
 
 afterEach(async () => {
