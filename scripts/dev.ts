@@ -141,7 +141,11 @@ if (!databaseReady) {
 }
 
 const server = start(["bun", "--watch", "src/index.ts"], `${root}/server`)
-const expo = start(["node_modules/.bin/expo", "start"], `${root}/app`, true)
+const expo = start(
+  [`${root}/node_modules/.bin/expo`, "start"],
+  `${root}/app`,
+  true
+)
 
 const apiReady = await ready(
   () =>
