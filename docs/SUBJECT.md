@@ -1,7 +1,7 @@
 # AREA
 
 > [!CAUTION]
-> Never modify this file. It is not project documentation: it is the official subject (the project instructions) from my.epitech, converted to markdown. Write our own documentation in other files.
+> Never modify this file, its the official subject from Epitech, converted to markdown.
 
 > Area of a circle
 

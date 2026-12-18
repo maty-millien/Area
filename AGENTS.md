@@ -1,3 +1,4 @@
+- Always read `docs/SUBJECT.md` before doing anything else.
 - Never leave a dev server running after the end of your turn.
 - Run `bun run ci` at the end of your turn if you made changes.
 - Never write comments in the code.
