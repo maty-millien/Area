@@ -1,15 +1,14 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { appUrl } from "@/src/api/client"
 import { useAuth } from "@/src/api/server"
 import {
   AuthScreen,
   Credentials,
   useAuthForm
 } from "@/src/features/auth/auth-screen"
+import { useEmailConfirmation } from "@/src/features/auth/confirm-email"
 import { useDescribeFailure } from "@/src/features/auth/failures"
-import { Alert } from "@/src/ui/alert"
 import { Field } from "@/src/ui/field"
 
 export default function SignUp() {
@@ -19,7 +18,7 @@ export default function SignUp() {
   const form = useAuthForm()
   const { email, password, failure } = form
   const [name, setName] = useState("")
-  const [sent, setSent] = useState(false)
+  const confirmation = useEmailConfirmation()
 
   const signUp = async () => {
     if (
@@ -34,57 +33,35 @@ export default function SignUp() {
     const { error } = await auth.signUp.email({
       name,
       email,
-      password,
-      callbackURL: appUrl("/")
+      password
     })
     form.setBusy(false)
     form.setFailure(error && describe(error))
-    setSent(!error)
+    if (!error) confirmation.confirm(email)
   }
 
-  const resend = () =>
-    auth.sendVerificationEmail({ email, callbackURL: appUrl("/") })
+  if (confirmation.screen) return confirmation.screen
 
   return (
     <AuthScreen
       title={t("auth.signUp.title")}
       intro={t("auth.signUp.intro")}
-      footer={{
-        prompt: t("auth.signUp.haveAccount"),
-        href: "/sign-in",
-        label: t("auth.signIn.submit")
-      }}
+      failure={failure}
+      mode="signUp"
     >
-      {sent ? (
-        <Alert
-          tone="success"
-          title={t("auth.checkEmail")}
-          action={{ label: t("auth.resend"), onPress: () => void resend() }}
-        >
-          {t("auth.checkEmailBody", { email })}
-        </Alert>
-      ) : (
-        <>
-          {failure && !failure.field ? (
-            <Alert tone="error" title={failure.title}>
-              {failure.body}
-            </Alert>
-          ) : null}
-          <Field
-            label={t("auth.name")}
-            value={name}
-            onChangeText={setName}
-            error={form.fieldError("name")}
-            autoComplete="name"
-          />
-          <Credentials
-            form={form}
-            newPassword
-            submit={t("auth.signUp.submit")}
-            onSubmit={() => void signUp()}
-          />
-        </>
-      )}
+      <Field
+        label={t("auth.name")}
+        value={name}
+        onChangeText={setName}
+        error={form.fieldError("name")}
+        autoComplete="name"
+      />
+      <Credentials
+        form={form}
+        newPassword
+        submit={t("auth.signUp.submit")}
+        onSubmit={() => void signUp()}
+      />
     </AuthScreen>
   )
 }

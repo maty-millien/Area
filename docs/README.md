@@ -59,6 +59,17 @@ The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on a
 | `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback; `http://localhost:8081` by default       |
 | `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default |
 
+## Confirmation emails
+
+AREA sends a 6-digit code at registration and when an unconfirmed user signs in with the right password. The code expires after 5 minutes or 3 failed attempts. Requesting another code replaces it. Entering it confirms the account and starts a session.
+
+If either setting below is missing, the server prints the code in its logs. Restrict log access and configure email before inviting users.
+
+1. Create an Email Communication Services resource in Azure and provision an Azure-managed domain. Azure supplies a sender address, so the project needs no custom domain.
+2. Create a Communication Services resource in the same geography and [connect the email domain](https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/connect-email-communication-resource).
+3. Set `AZURE_EMAIL_CONNECTION_STRING` to the connection string under **Keys** in Communication Services. Set `AZURE_EMAIL_SENDER` to the domain's **MailFrom** address. Use GitHub repository secrets for deployment or `.env` locally.
+4. After deployment, register with an inbox you control and enter the code in AREA. The server waits for Azure to queue the message.
+
 ## Connect services
 
 Each OAuth provider sends the user back to `<BETTER_AUTH_URL>/api/oauth/<provider>/callback`. Register that address on the provider's app (`http://localhost:8080` with `bun run dev`).
@@ -78,6 +89,7 @@ To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its publi
 | Repository setting                                                                                                                                                    | Kind             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `AZURE_HOST`, `AZURE_SSH_USER`                                                                                                                                        | Variable         |
+| `AZURE_EMAIL_CONNECTION_STRING`, `AZURE_EMAIL_SENDER`                                                                                                                 | Secret, optional |
 | `AZURE_SSH_PRIVATE_KEY`, `AZURE_SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`, `AREA_DB_PASSWORD`, `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY`                                    | Secret           |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Secret, optional |
 

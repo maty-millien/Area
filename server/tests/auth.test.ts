@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, spyOn } from "bun:test"
 
 import { eq } from "drizzle-orm"
 
@@ -22,11 +22,15 @@ describe("accounts", () => {
   })
 
   it("refuses to sign in before the email is confirmed", async () => {
+    using log = spyOn(console, "log")
     const email = "unconfirmed@example.com"
     await db.delete(user).where(eq(user.email, email))
     const body = { name: "Test", email, password: "test-password" }
     expect((await json("POST", "/api/auth/sign-up/email", body)).status).toBe(
       200
+    )
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(/^Confirm unconfirmed@example\.com: \d{6}$/)
     )
     const response = await json("POST", "/api/auth/sign-in/email", body)
     expect(response.status).toBe(403)

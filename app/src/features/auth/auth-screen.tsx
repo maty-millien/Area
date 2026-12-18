@@ -23,6 +23,7 @@ import type { Failure } from "@/src/features/auth/failures"
 import { GoogleSignIn } from "@/src/features/auth/google-sign-in"
 import { AuthShowcase } from "@/src/features/auth/showcase"
 import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
+import { Alert } from "@/src/ui/alert"
 import { Button } from "@/src/ui/button"
 import { Field } from "@/src/ui/field"
 import { Heading } from "@/src/ui/heading"
@@ -30,17 +31,33 @@ import { Heading } from "@/src/ui/heading"
 export function AuthScreen({
   title,
   intro,
-  footer,
+  failure,
+  mode,
   children
 }: {
   title: string
   intro: string
-  footer: { prompt: string; href: Href; label: string }
+  failure?: Failure | null
+  mode?: "signIn" | "signUp"
   children: ReactNode
 }) {
   const colors = useColors()
   const { t } = useTranslation()
   const { address } = useServer()
+  const footer =
+    mode === "signIn"
+      ? {
+          prompt: t("auth.signIn.noAccount"),
+          href: "/sign-up" as const,
+          label: t("auth.signIn.createOne")
+        }
+      : mode === "signUp"
+        ? {
+            prompt: t("auth.signUp.haveAccount"),
+            href: "/sign-in" as const,
+            label: t("auth.signIn.submit")
+          }
+        : null
   const wide = useWindowDimensions().width >= 960
   const logo = useColorScheme() === "dark" ? darkLogo : lightLogo
   return (
@@ -66,14 +83,21 @@ export function AuthScreen({
                   {intro}
                 </Text>
               </View>
+              {failure && !failure.field ? (
+                <Alert tone="error" title={failure.title}>
+                  {failure.body}
+                </Alert>
+              ) : null}
               {children}
             </View>
-            <View style={styles.footer}>
-              <Text style={[ui.body, { color: colors.muted }]}>
-                {footer.prompt}
-              </Text>
-              <TextLink href={footer.href} label={footer.label} />
-            </View>
+            {footer ? (
+              <View style={styles.footer}>
+                <Text style={[ui.body, { color: colors.muted }]}>
+                  {footer.prompt}
+                </Text>
+                <TextLink href={footer.href} label={footer.label} />
+              </View>
+            ) : null}
             {canChangeServer ? (
               <View style={styles.footer}>
                 <Text style={[ui.body, { color: colors.muted }]}>

@@ -10,6 +10,7 @@
     "./validate": "./src/workflows/validate.ts"
   },
   "dependencies": {
+    "@azure/communication-email": "^1.1.0",
     "@better-auth/expo": "^1.7.30",
     "@elysiajs/cors": "^1.4.3",
     "@elysiajs/openapi": "^1.4.17",
