@@ -24,6 +24,7 @@ It also fills the database with example data and prints the sign-in in a box onc
 | Command                        | Effect                                                        |
 | ------------------------------ | ------------------------------------------------------------- |
 | `bun run ci`                   | Format, lint, typecheck and test both workspaces, like the CI |
+| `bun run e2e`                  | Playwright accessibility tests on the web build               |
 | `bun audit --audit-level=high` | Dependency vulnerability scan, like the CI                    |
 
 Tests need Docker: they start a temporary PostgreSQL, run each server test file at the same time in its own database, then remove it.
@@ -85,7 +86,7 @@ GitHub forbids secret names starting with `GITHUB_`, so `OAUTH_GITHUB_CLIENT_ID`
 
 ## Checks
 
-On every pull request, [`ci.yml`](../.github/workflows/ci.yml) runs `bun run ci` against a fresh PostgreSQL, bundles the app with `expo export` and builds the server and web images. [`dependencies.yml`](../.github/workflows/dependencies.yml) fails on any `high` or `critical` advisory, on every pull request and daily ([SEC-DEPS evidence](PROJECT.md#sec-deps-evidence)).
+On every pull request, [`ci.yml`](../.github/workflows/ci.yml) runs `bun run ci` against a fresh PostgreSQL, scans every screen with axe ([accessibility audit](ACCESSIBILITY.md)), bundles the app with `expo export` and builds the server and web images. [`dependencies.yml`](../.github/workflows/dependencies.yml) fails on any `high` or `critical` advisory, on every pull request and daily ([SEC-DEPS evidence](PROJECT.md#sec-deps-evidence)).
 
 ## API
 
@@ -105,6 +106,7 @@ The OpenAPI description is generated from each route's schema: browsable at `/op
 
 - [PROJECT.md](PROJECT.md): plan, services, additional features and where to check them, architecture, changes and team.
 - [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md): how to add a Service, Action or REAction.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md): the WCAG AA audit of both clients.
 - [adr/](adr/): decision records for the [workflow engine](adr/0001-WORKFLOW-ENGINE.md), [hooks](adr/0002-HOOKS.md) and [deployment](adr/0003-DEPLOYMENT.md).
 - [stack/](stack/): technology selections for the [server](stack/SERVER.md), [persistence](stack/PERSISTENCE.md) and [front-end](stack/FRONTEND.md).
 - [SUBJECT.md](SUBJECT.md): the official subject, read-only.

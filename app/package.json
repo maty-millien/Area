@@ -31,6 +31,8 @@
     "rn-remixicon": "^1.5.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "~19.3.4",
     "server": "workspace:*",
     "typescript": "~6.0.3"
