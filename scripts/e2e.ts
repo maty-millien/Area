@@ -52,8 +52,6 @@ const main = async (server: Bun.Subprocess) => {
     [
       `${root}/node_modules/.bin/expo`,
       "export",
-      "--platform",
-      "web",
       "--clear",
       "--output-dir",
       dist
