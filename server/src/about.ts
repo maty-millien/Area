@@ -1,7 +1,6 @@
+import { describeService, ServiceType } from "@server/src/services/define"
+import { registry } from "@server/src/services/registry"
 import { Elysia, t } from "elysia"
-
-import { describeService, ServiceType } from "./services/define"
-import { registry } from "./services/registry"
 
 const About = t.Object({
   schemaVersion: t.Literal(1),

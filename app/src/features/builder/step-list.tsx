@@ -1,10 +1,11 @@
+import type { ListName } from "@shared/graph"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 import BranchIcon from "rn-remixicon/git-branch-line"
 
 import { InsertButton, Line, Pill } from "@/src/features/builder/connector"
 import { focusKeys, useBuilder } from "@/src/features/builder/context"
-import { type ListName, listOf } from "@/src/features/builder/graph"
+import { listOf } from "@/src/features/builder/graph"
 import { NodeCard } from "@/src/features/builder/node-card"
 import { ui, useColors } from "@/src/lib/theme"
 

@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, spyOn } from "bun:test"
 
-import { saveTokens } from "@/src/connections/store"
-import { db } from "@/src/db/client"
-import { connections } from "@/src/db/schema"
-import { registry } from "@/src/services/registry"
-import { signIn, userIdOf } from "@/tests/request"
+import { saveTokens } from "@server/src/connections/store"
+import { db } from "@server/src/db/client"
+import { connections } from "@server/src/db/schema"
+import { registry } from "@server/src/services/registry"
+import { signIn, userIdOf } from "@server/tests/request"
 
 let userId = ""
 

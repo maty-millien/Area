@@ -1,12 +1,11 @@
 import { afterEach, beforeAll, describe, expect, it, spyOn } from "bun:test"
 
+import { readTokens, saveTokens } from "@server/src/connections/store"
+import { db } from "@server/src/db/client"
+import { connections } from "@server/src/db/schema"
+import { request, signIn, userIdOf } from "@server/tests/request"
 import { Type as t } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
-
-import { readTokens, saveTokens } from "@/src/connections/store"
-import { db } from "@/src/db/client"
-import { connections } from "@/src/db/schema"
-import { request, signIn, userIdOf } from "@/tests/request"
 
 const callbackURL = "area://settings"
 

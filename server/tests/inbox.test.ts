@@ -1,10 +1,8 @@
 import { expect, it } from "bun:test"
 
-import { eq } from "drizzle-orm"
-
-import { db } from "@/src/db/client"
-import { inbox, workflows } from "@/src/db/schema"
-import { runWorkflow } from "@/src/runs/engine"
+import { db } from "@server/src/db/client"
+import { inbox, workflows } from "@server/src/db/schema"
+import { runWorkflow } from "@server/src/runs/engine"
 import {
   api,
   ok,
@@ -12,7 +10,8 @@ import {
   signIn,
   userIdOf,
   workflowInput
-} from "@/tests/request"
+} from "@server/tests/request"
+import { eq } from "drizzle-orm"
 
 it("delivers a task and its receipt only to the workflow owner", async () => {
   const other = await signIn("inbox-other@example.com")

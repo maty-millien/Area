@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test"
 
-import { execute } from "@/src/runs/engine"
-import type { Graph } from "@/src/workflows/schemas"
-import { echo, graph, registry, slowSignals } from "@/tests/fake"
+import { execute } from "@server/src/runs/engine"
+import type { Graph } from "@server/src/workflows/schemas"
+import { echo, graph, registry, slowSignals } from "@server/tests/fake"
 
 const run = (
   workflow: Graph,

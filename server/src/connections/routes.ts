@@ -1,9 +1,8 @@
+import { ErrorBody } from "@server/src/auth"
+import { decodeState, exchangeCode } from "@server/src/connections/oauth"
+import { isProvider } from "@server/src/connections/providers"
+import { saveTokens } from "@server/src/connections/store"
 import { Elysia, t } from "elysia"
-
-import { ErrorBody } from "../auth"
-import { decodeState, exchangeCode } from "./oauth"
-import { isProvider } from "./providers"
-import { saveTokens } from "./store"
 
 const back = (callbackURL: string, query: Record<string, string>) => {
   const url = new URL(callbackURL)

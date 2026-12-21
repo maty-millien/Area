@@ -11,7 +11,7 @@ import {
 import dns from "node:dns"
 import http from "node:http"
 
-import { fetchCalendar } from "@/src/services/calendar-feed"
+import { fetchCalendar } from "@server/src/services/calendar-feed"
 
 const signal = new AbortController().signal
 const publicAddress = "93.184.215.14"

@@ -1,10 +1,9 @@
 import { treaty } from "@elysiajs/eden"
+import { app } from "@server/src/app"
+import { auth } from "@server/src/auth"
+import { db } from "@server/src/db/client"
+import { user } from "@server/src/db/schema"
 import { eq } from "drizzle-orm"
-
-import { app } from "@/src/app"
-import { auth } from "@/src/auth"
-import { db } from "@/src/db/client"
-import { user } from "@/src/db/schema"
 
 export const signIn = async (email: string) => {
   const password = "test-password"

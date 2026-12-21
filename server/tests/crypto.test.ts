@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { open, seal } from "@/src/connections/crypto"
+import { open, seal } from "@server/src/connections/crypto"
 
 describe("connection token encryption", () => {
   it("gives back the token it sealed", () => {

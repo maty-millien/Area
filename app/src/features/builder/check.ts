@@ -1,11 +1,14 @@
-import { findReferences, hasReference } from "server/references"
+import {
+  checkCondition,
+  checkReferences,
+  type GraphProblem,
+  nodeIdsOf,
+  type NodeKind,
+  type ScopeEntry
+} from "@shared/graph"
 
 import type { Graph } from "@/src/api/types"
-import {
-  type Catalog,
-  findType,
-  type NodeKind
-} from "@/src/features/builder/catalog"
+import { type Catalog, findType } from "@/src/features/builder/catalog"
 import type { Issue, IssueCode } from "@/src/features/builder/errors"
 import {
   allNodes,
@@ -15,9 +18,15 @@ import {
 } from "@/src/features/builder/graph"
 import { referencesNode } from "@/src/features/builder/references"
 import { fieldsOf, parseField } from "@/src/features/builder/schema-form"
-import { type ScopeEntry, scopeOf } from "@/src/features/builder/scope"
+import { scopeOf } from "@/src/features/builder/scope"
 
 type Checked = { name: string; graph: Graph; issues: Issue[] }
+
+const valuesOf = (problem: GraphProblem): Issue["values"] => ({
+  ...("reference" in problem ? { reference: problem.reference } : {}),
+  ...("node" in problem ? { node: problem.node } : {}),
+  ...("keys" in problem ? { keys: problem.keys.join(", ") } : {})
+})
 
 export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
   const issues: Issue[] = []
@@ -27,38 +36,16 @@ export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
     code: IssueCode,
     values: Issue["values"] = {}
   ) => issues.push({ nodeId, field, code, values })
+  const reportProblem = (
+    nodeId: string,
+    field: string,
+    problem: GraphProblem
+  ) => report(nodeId, field, problem.code, valuesOf(problem))
 
   const name = draft.name.trim()
   if (name === "") report(null, "name", "required")
 
-  const allIds = new Set(["trigger", ...allNodes(draft).map(node => node.id)])
-
-  const checkText = (
-    nodeId: string,
-    field: string,
-    text: string,
-    scope: readonly ScopeEntry[]
-  ) => {
-    const byNode = new Map(scope.map(entry => [entry.nodeId, entry]))
-    for (const { raw, node, key } of findReferences(text)) {
-      if (!node) {
-        report(nodeId, field, "malformedReference", { reference: raw })
-        continue
-      }
-      const entry = byNode.get(node)
-      if (!entry)
-        report(nodeId, field, allIds.has(node) ? "notBefore" : "unknownNode", {
-          reference: raw,
-          node
-        })
-      else if (entry.keys && !entry.keys.includes(key))
-        report(nodeId, field, entry.keys.length > 0 ? "unknownKey" : "noKeys", {
-          reference: raw,
-          node,
-          keys: entry.keys.join(", ")
-        })
-    }
-  }
+  const nodeIds = nodeIdsOf(draft)
 
   const convertParams = (
     nodeId: string,
@@ -84,7 +71,8 @@ export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
       if (parsed.value === undefined) continue
       converted[spec.name] = parsed.value
       if (spec.acceptsReferences && typeof parsed.value === "string")
-        checkText(nodeId, spec.name, parsed.value, scope)
+        for (const problem of checkReferences(parsed.value, scope, nodeIds))
+          reportProblem(nodeId, spec.name, problem)
     }
     return converted
   }
@@ -118,16 +106,9 @@ export const checkDraft = (draft: Draft, catalog: Catalog): Checked => {
   const { condition } = draft
   if (!condition) return { name, graph: { trigger, steps }, issues }
 
-  if (!hasReference(condition.left))
-    report("condition", "left", "leftNeedsReference")
-  checkText(
-    "condition",
-    "left",
-    condition.left,
-    scopeOf(draft, catalog, { kind: "condition" }) ?? []
-  )
-  if (hasReference(condition.right))
-    report("condition", "right", "rightHasReference")
+  const scope = scopeOf(draft, catalog, { kind: "condition" }) ?? []
+  for (const { field, problem } of checkCondition(condition, scope, nodeIds))
+    reportProblem("condition", field, problem)
 
   return {
     name,

@@ -1,7 +1,6 @@
+import { action, type Service } from "@server/src/services/define"
+import { localTime } from "@server/src/services/local-time"
 import { Type as t } from "@sinclair/typebox"
-
-import { action, type Service } from "./define"
-import { localTime } from "./local-time"
 
 const pad = (value: number) => String(value).padStart(2, "0")
 

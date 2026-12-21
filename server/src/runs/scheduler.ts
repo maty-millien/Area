@@ -1,14 +1,13 @@
-import { and, eq, lt, sql } from "drizzle-orm"
-
-import { db } from "../db/client"
-import { events, runs, workflows } from "../db/schema"
-import type { TriggerEvent } from "../services/define"
+import { db } from "@server/src/db/client"
+import { events, runs, workflows } from "@server/src/db/schema"
+import { runWorkflow, withTimeout } from "@server/src/runs/engine"
+import type { TriggerEvent } from "@server/src/services/define"
 import {
   type Registry,
   registry as defaultRegistry
-} from "../services/registry"
-import type { Graph } from "../workflows/schemas"
-import { runWorkflow, withTimeout } from "./engine"
+} from "@server/src/services/registry"
+import type { Graph } from "@server/src/workflows/schemas"
+import { and, eq, lt, sql } from "drizzle-orm"
 
 type Options = {
   registry?: Registry

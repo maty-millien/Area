@@ -1,6 +1,10 @@
+import {
+  action,
+  notImplemented,
+  reaction,
+  type Service
+} from "@server/src/services/define"
 import { Type as t } from "@sinclair/typebox"
-
-import { action, notImplemented, reaction, type Service } from "./define"
 
 export const gmail: Service = {
   id: "gmail",

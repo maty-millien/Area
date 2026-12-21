@@ -1,15 +1,14 @@
 import { cors } from "@elysiajs/cors"
 import { openapi } from "@elysiajs/openapi"
+import { about } from "@server/src/about"
+import { auth } from "@server/src/auth"
+import { oauth } from "@server/src/connections/routes"
+import { health } from "@server/src/health"
+import { inboxRoutes } from "@server/src/inbox"
+import { runs } from "@server/src/runs/routes"
+import { services } from "@server/src/services/routes"
+import { workflows } from "@server/src/workflows/routes"
 import { Elysia } from "elysia"
-
-import { about } from "./about"
-import { auth } from "./auth"
-import { oauth } from "./connections/routes"
-import { health } from "./health"
-import { inboxRoutes } from "./inbox"
-import { runs } from "./runs/routes"
-import { services } from "./services/routes"
-import { workflows } from "./workflows/routes"
 
 export const app = new Elysia({ normalize: false })
   .use(cors({ credentials: process.env.NODE_ENV !== "production" }))

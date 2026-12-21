@@ -9,7 +9,8 @@
     "skipLibCheck": true,
     "moduleDetection": "force",
     "paths": {
-      "@/*": ["./*"]
+      "@server/*": ["./*"],
+      "@shared/*": ["../shared/*"]
     }
   },
   "include": ["src", "tests", "../scripts"]

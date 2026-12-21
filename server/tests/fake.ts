@@ -1,14 +1,13 @@
-import { Type as t } from "@sinclair/typebox"
-
 import {
   action,
   notImplemented,
   type Outputs,
   reaction,
   type Service
-} from "@/src/services/define"
-import { createRegistry } from "@/src/services/registry"
-import type { Graph } from "@/src/workflows/schemas"
+} from "@server/src/services/define"
+import { createRegistry } from "@server/src/services/registry"
+import type { Graph } from "@server/src/workflows/schemas"
+import { Type as t } from "@sinclair/typebox"
 
 export const slowSignals: AbortSignal[] = []
 

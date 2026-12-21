@@ -1,3 +1,5 @@
+import type { ListName, Place } from "@shared/graph"
+
 import type { Graph, Operator, Reaction } from "@/src/api/types"
 
 const generated = /^node_(\d+)$/
@@ -32,10 +34,6 @@ export type Draft = {
   condition: DraftCondition | null
   nextNumber: number
 }
-
-export type ListName = "steps" | "ifTrue" | "ifFalse"
-
-type Place = { list: ListName; index: number }
 
 export const listNames: readonly ListName[] = ["steps", "ifTrue", "ifFalse"]
 

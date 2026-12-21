@@ -1,3 +1,4 @@
+import type { ListName } from "@shared/graph"
 import { useRouter } from "expo-router"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -26,7 +27,6 @@ import {
   addReaction,
   canMove,
   type Draft,
-  type ListName,
   locate,
   moveReaction,
   removeCondition,

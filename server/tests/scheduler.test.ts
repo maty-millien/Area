@@ -7,26 +7,29 @@ import {
   setSystemTime
 } from "bun:test"
 
-import { Type as t } from "@sinclair/typebox"
-import { eq } from "drizzle-orm"
-
-import { db } from "@/src/db/client"
-import { events, runs, user, workflows } from "@/src/db/schema"
+import { db } from "@server/src/db/client"
+import { events, runs, user, workflows } from "@server/src/db/schema"
 import {
   failStaleRuns,
   isSchedulerHealthy,
   startScheduler,
   tick
-} from "@/src/runs/scheduler"
+} from "@server/src/runs/scheduler"
 import {
   action,
   reaction,
   type Service,
   type TriggerEvent
-} from "@/src/services/define"
-import { createRegistry } from "@/src/services/registry"
-import { lastDailyOccurrence, lastSlot, timer } from "@/src/services/timer"
-import type { Graph } from "@/src/workflows/schemas"
+} from "@server/src/services/define"
+import { createRegistry } from "@server/src/services/registry"
+import {
+  lastDailyOccurrence,
+  lastSlot,
+  timer
+} from "@server/src/services/timer"
+import type { Graph } from "@server/src/workflows/schemas"
+import { Type as t } from "@sinclair/typebox"
+import { eq } from "drizzle-orm"
 
 let pending: TriggerEvent[] = []
 let polls = 0

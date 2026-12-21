@@ -4,8 +4,10 @@ COPY package.json bun.lock bunfig.toml ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
 RUN bun install --frozen-lockfile --production --filter server
+COPY server/tsconfig.json server/tsconfig.json
 COPY server/src server/src
 COPY server/drizzle server/drizzle
+COPY shared shared
 ENV NODE_ENV=production
 EXPOSE 8080
 USER bun
@@ -27,6 +29,7 @@ COPY app/assets app/assets
 COPY app/public app/public
 COPY app/src app/src
 COPY server/src server/src
+COPY shared shared
 
 FROM app-source AS web-build
 ENV EXPO_PUBLIC_API_URL=same-origin

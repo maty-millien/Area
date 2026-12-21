@@ -1,12 +1,16 @@
-import type { ActionType, ReactionType, Service } from "./define"
-import { discord } from "./discord"
-import { gcalendar } from "./gcalendar"
-import { github } from "./github"
-import { gmail } from "./gmail"
-import { ical } from "./ical"
-import { inboxService } from "./inbox"
-import { timer } from "./timer"
-import { weather } from "./weather"
+import type {
+  ActionType,
+  ReactionType,
+  Service
+} from "@server/src/services/define"
+import { discord } from "@server/src/services/discord"
+import { gcalendar } from "@server/src/services/gcalendar"
+import { github } from "@server/src/services/github"
+import { gmail } from "@server/src/services/gmail"
+import { ical } from "@server/src/services/ical"
+import { inboxService } from "@server/src/services/inbox"
+import { timer } from "@server/src/services/timer"
+import { weather } from "@server/src/services/weather"
 
 export type Registry = {
   services: Service[]

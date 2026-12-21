@@ -1,10 +1,9 @@
+import { open, seal } from "@server/src/connections/crypto"
+import { parseTokens, type Tokens } from "@server/src/connections/oauth"
+import type { ProviderId } from "@server/src/connections/providers"
+import { db } from "@server/src/db/client"
+import { connections } from "@server/src/db/schema"
 import { and, eq } from "drizzle-orm"
-
-import { db } from "../db/client"
-import { connections } from "../db/schema"
-import { open, seal } from "./crypto"
-import { parseTokens, type Tokens } from "./oauth"
-import type { ProviderId } from "./providers"
 
 const context = (userId: string, provider: ProviderId) =>
   `${userId}:${provider}`

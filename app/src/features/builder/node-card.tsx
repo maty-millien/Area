@@ -1,3 +1,4 @@
+import type { NodeKind } from "@shared/graph"
 import { type ComponentRef, useEffect, useId, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
@@ -8,7 +9,7 @@ import ArrowUpIcon from "rn-remixicon/arrow-up-line"
 import DeleteIcon from "rn-remixicon/delete-bin-line"
 import WarningIcon from "rn-remixicon/error-warning-line"
 
-import { findType, type NodeKind } from "@/src/features/builder/catalog"
+import { findType } from "@/src/features/builder/catalog"
 import { fieldsReferencing } from "@/src/features/builder/check"
 import { focusKeys, useBuilder } from "@/src/features/builder/context"
 import { issuesAt, issuesOfNode } from "@/src/features/builder/errors"

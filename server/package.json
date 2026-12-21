@@ -4,7 +4,6 @@
   "type": "module",
   "exports": {
     ".": "./src/app.ts",
-    "./references": "./src/workflows/references.ts",
     "./define": "./src/services/define.ts",
     "./registry": "./src/services/registry.ts",
     "./validate": "./src/workflows/validate.ts"
