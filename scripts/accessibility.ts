@@ -10,7 +10,7 @@ const api = "http://localhost:8090"
 const webPort = 8091
 
 const database = await temporaryDatabase()
-const dist = await mkdtemp(join(tmpdir(), "area-e2e-"))
+const dist = await mkdtemp(join(tmpdir(), "area-accessibility-"))
 const secret = Buffer.alloc(32, 7).toString("base64")
 Object.assign(process.env, {
   DATABASE_URL: database.url,
@@ -19,9 +19,9 @@ Object.assign(process.env, {
   BETTER_AUTH_SECRET: secret,
   CONNECTIONS_KEY: secret,
   EXPO_PUBLIC_API_URL: api,
-  E2E_WEB_URL: `http://localhost:${webPort}`,
-  E2E_EMAIL: demo.email,
-  E2E_PASSWORD: demo.password
+  ACCESSIBILITY_WEB_URL: `http://localhost:${webPort}`,
+  ACCESSIBILITY_EMAIL: demo.email,
+  ACCESSIBILITY_PASSWORD: demo.password
 })
 
 const start = (command: string[], cwd: string) =>
@@ -52,8 +52,6 @@ const main = async (server: Bun.Subprocess) => {
     [
       `${root}/node_modules/.bin/expo`,
       "export",
-      "--platform",
-      "web",
       "--clear",
       "--output-dir",
       dist
@@ -73,7 +71,7 @@ const main = async (server: Bun.Subprocess) => {
   })
   const code = await start(
     [`${root}/node_modules/.bin/playwright`, "test", ...Bun.argv.slice(2)],
-    `${root}/app/tests/e2e`
+    `${root}/app/tests/accessibility`
   ).exited
   await web.stop(true)
   return code

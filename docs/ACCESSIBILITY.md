@@ -18,10 +18,10 @@ Both clients share the same screens, so a fix found on the web usually fixes And
 
 ```sh
 cd app && bunx playwright install --only-shell chromium && cd ..
-bun run e2e
+bun run accessibility
 ```
 
-It needs Docker for a temporary PostgreSQL. It starts the real server, fills it with the demo data of `bun run dev`, builds the web client and scans it. The rules are WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices, because react-native-web gives no landmark or heading by itself. Any violation fails the pull request.
+It needs Docker for a temporary PostgreSQL. It starts the real server, fills it with the demo data of `bun run dev`, bundles the app for every platform and scans the web build. The rules are WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices, because react-native-web gives no landmark or heading by itself. Any violation fails the pull request.
 
 ## Screens
 
@@ -39,7 +39,7 @@ Each one is scanned at desktop and mobile widths, in light and dark: 40 scans.
 | Edit workflow                | Every step closed                     | No violation            |
 | Server address, Android only | Not scanned, checked by hand in #60   |                         |
 
-One result is set aside in [`axe.ts`](../app/tests/e2e/axe.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
+One result is set aside in [`screens.ts`](../app/tests/accessibility/screens.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
 
 ## Found, not fixed yet
 

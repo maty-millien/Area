@@ -1,0 +1,119 @@
+import { AxeBuilder } from "@axe-core/playwright"
+import { expect, type Page, test } from "@playwright/test"
+
+const tags = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22a",
+  "wcag22aa",
+  "best-practice"
+]
+
+const falsePositive = (rule: string, html: string) =>
+  rule === "label-content-name-mismatch" && html.startsWith('<a href="/inbox"')
+
+const scan = async (page: Page, title: string) => {
+  await expect(
+    page.getByRole("heading", { level: 1, name: title })
+  ).toBeVisible()
+  await expect(page.getByText("Loading", { exact: false })).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
+  const found = violations.flatMap(({ id, impact, help, nodes }) =>
+    nodes
+      .filter(node => !falsePositive(id, node.html))
+      .map(
+        node =>
+          `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
+      )
+  )
+  expect(found, title).toEqual([])
+}
+
+const openWorkflow = async (page: Page, name: string) => {
+  await page.goto("/")
+  await page.getByRole("link", { name, exact: true }).click()
+}
+
+const openRun = async (page: Page, name: string, status: string) => {
+  await openWorkflow(page, name)
+  await page.getByRole("link", { name: status }).first().click()
+  await page.waitForURL("**/runs/*")
+}
+
+const weather = "Météo de Montpellier"
+const github = "CI cassée sur main"
+
+const signedOut = [
+  { screen: "sign in", title: "Welcome back", path: "/sign-in" },
+  { screen: "sign up", title: "Create an account", path: "/sign-up" }
+]
+
+const signedIn: {
+  screen: string
+  title: string
+  open: (page: Page) => Promise<unknown>
+}[] = [
+  { screen: "workflows", title: "Workflows", open: page => page.goto("/") },
+  {
+    screen: "workflow",
+    title: github,
+    open: page => openWorkflow(page, github)
+  },
+  {
+    screen: "run succeeded",
+    title: weather,
+    open: page => openRun(page, weather, "Succeeded")
+  },
+  {
+    screen: "run failed",
+    title: github,
+    open: page => openRun(page, github, "Failed")
+  },
+  { screen: "inbox", title: "Inbox", open: page => page.goto("/inbox") },
+  {
+    screen: "settings",
+    title: "Settings",
+    open: page => page.goto("/settings")
+  },
+  {
+    screen: "new workflow",
+    title: "New workflow",
+    open: page => page.goto("/workflows/new")
+  },
+  {
+    screen: "edit workflow",
+    title: "Edit workflow",
+    open: async page => {
+      await openWorkflow(page, github)
+      await page.getByRole("button", { name: "Edit" }).click()
+    }
+  }
+]
+
+for (const { screen, title, path } of signedOut)
+  test(screen, async ({ page }) => {
+    await page.goto(path)
+    await scan(page, title)
+  })
+
+test.describe("signed in", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/sign-in")
+    await page.getByLabel("Email").fill(process.env.ACCESSIBILITY_EMAIL ?? "")
+    await page
+      .getByLabel("Password")
+      .fill(process.env.ACCESSIBILITY_PASSWORD ?? "")
+    await page.getByRole("button", { name: "Sign in", exact: true }).click()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Workflows" })
+    ).toBeVisible()
+  })
+
+  for (const { screen, title, open } of signedIn)
+    test(screen, async ({ page }) => {
+      await open(page)
+      await scan(page, title)
+    })
+})
