@@ -225,7 +225,6 @@
     "title": "Réglages",
     "language": "Langue",
     "account": "Compte",
-    "signedInAs": "Connecté en tant que {{email}}",
     "signOut": "Se déconnecter",
     "changeServer": "Changer l'adresse du serveur",
     "intro": "Vos comptes, votre langue et votre session.",

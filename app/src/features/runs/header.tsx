@@ -23,7 +23,7 @@ function RunWhen({ iso }: { iso: string }) {
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
     >
-      <Text aria-label={full} style={[ui.body, { color: colors.muted }]}>
+      <Text style={[ui.body, { color: colors.muted }]}>
         {formatRelative(iso, i18n.language)}
       </Text>
       {hovered ? (

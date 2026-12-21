@@ -13,7 +13,7 @@ import CircleIcon from "rn-remixicon/checkbox-circle-line"
 import CloseIcon from "rn-remixicon/close-line"
 import BellIcon from "rn-remixicon/notification-3-line"
 
-import { formatDateTime, formatRelative } from "@/src/lib/format"
+import { formatRelative } from "@/src/lib/format"
 import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
 
@@ -111,10 +111,7 @@ export function InboxItem({
         <Text style={[ui.body, styles.message, { color: colors.text }]}>
           {item.message}
         </Text>
-        <Text
-          aria-label={formatDateTime(item.createdAt, i18n.language)}
-          style={[ui.hint, { color: colors.muted }]}
-        >
+        <Text style={[ui.hint, { color: colors.muted }]}>
           {t(item.task ? "inbox.taskMeta" : "inbox.notificationMeta", {
             time: formatRelative(item.createdAt, i18n.language)
           })}

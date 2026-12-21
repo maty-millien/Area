@@ -225,7 +225,6 @@
     "title": "Settings",
     "language": "Language",
     "account": "Account",
-    "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out",
     "changeServer": "Change server address",
     "intro": "Your accounts, language and session.",

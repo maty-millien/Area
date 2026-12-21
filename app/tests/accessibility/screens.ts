@@ -19,14 +19,20 @@ const scan = async (page: Page, title: string) => {
     page.getByRole("heading", { level: 1, name: title })
   ).toBeVisible()
   await expect(page.getByText("Loading", { exact: false })).toHaveCount(0)
-  const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
-  const found = violations.flatMap(({ id, impact, help, nodes }) =>
-    nodes
-      .filter(node => !falsePositive(id, node.html))
-      .map(
-        node =>
-          `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
-      )
+  const { violations, incomplete } = await new AxeBuilder({ page })
+    .withTags(tags)
+    .analyze()
+  const prohibited = incomplete.filter(
+    ({ id }) => id === "aria-prohibited-attr"
+  )
+  const found = [...violations, ...prohibited].flatMap(
+    ({ id, impact, help, nodes }) =>
+      nodes
+        .filter(node => !falsePositive(id, node.html))
+        .map(
+          node =>
+            `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
+        )
   )
   expect(found, title).toEqual([])
 }
