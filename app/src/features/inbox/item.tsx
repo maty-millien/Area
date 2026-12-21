@@ -1,6 +1,12 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import {
+  type KeyDownEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from "react-native"
 import EmptyCircleIcon from "rn-remixicon/checkbox-blank-circle-line"
 import CheckedCircleIcon from "rn-remixicon/checkbox-circle-fill"
 import CircleIcon from "rn-remixicon/checkbox-circle-line"
@@ -31,16 +37,24 @@ function TaskCheck({
   const [done, setDone] = useState(false)
   const { focused, ...focusEvents } = useKeyboardFocus()
   const Icon = done ? CheckedCircleIcon : hovered ? CircleIcon : EmptyCircleIcon
+  const complete = () => {
+    setDone(true)
+    onPress()
+  }
+  const onKeyDown = (event: KeyDownEvent) => {
+    const { key } = event.nativeEvent
+    if (done || (key !== " " && key !== "Spacebar")) return
+    event.preventDefault()
+    complete()
+  }
   return (
     <Pressable
       role="checkbox"
       aria-checked={done}
       aria-label={t("inbox.completeNamed", { message })}
       disabled={done}
-      onPress={() => {
-        setDone(true)
-        onPress()
-      }}
+      onPress={complete}
+      onKeyDown={onKeyDown}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       {...focusEvents}

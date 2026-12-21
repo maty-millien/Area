@@ -116,4 +116,26 @@ test.describe("signed in", () => {
       await open(page)
       await scan(page, title)
     })
+
+  test.describe("inbox", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.route("**/api/inbox**", route =>
+        route.request().method() === "DELETE"
+          ? route.fulfill({ status: 204 })
+          : route.fallback()
+      )
+      await page.goto("/inbox")
+      await expect(page.getByRole("checkbox").first()).toBeVisible()
+    })
+
+    test("Space completes a task", async ({ page }) => {
+      const task = page.getByRole("checkbox").first()
+      const name = await task.getAttribute("aria-label")
+      await task.focus()
+      await page.keyboard.press("Space")
+      await expect(
+        page.getByRole("checkbox", { name: name ?? "" })
+      ).toHaveCount(0)
+    })
+  })
 })
