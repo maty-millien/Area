@@ -10,11 +10,6 @@
     "test": "bun scripts/test.ts",
     "e2e": "bun scripts/e2e.ts",
     "unused": "bun scripts/unused.ts",
-    "ci": "oxfmt && oxlint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
-  },
-  "devDependencies": {
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2009"
+    "ci": "bun fmt && bun lint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
   }
 }

@@ -97,7 +97,7 @@ export default function Home() {
         <RequestFailure error={workflows.error} onRetry={workflows.refetch} />
       ) : null}
       {workflows.loading && !list ? <Loading /> : null}
-      {list && list.length === 0 ? (
+      {list?.length === 0 ? (
         <EmptyState
           icon={FlowIcon}
           title={t("workflows.emptyTitle")}

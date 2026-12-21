@@ -11,9 +11,7 @@ import {
 } from "@/src/features/builder/graph"
 
 export type Target =
-  | { kind: "trigger" }
-  | { kind: "condition" }
-  | { kind: "node"; id: string }
+  { kind: "trigger" } | { kind: "condition" } | { kind: "node"; id: string }
 
 export type ScopeEntry = {
   nodeId: string

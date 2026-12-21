@@ -1,5 +1,5 @@
 import { Stack, useRouter } from "expo-router"
-import Head from "expo-router/head"
+import { Head } from "expo-router/head"
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, View } from "react-native"

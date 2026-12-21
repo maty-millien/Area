@@ -40,7 +40,7 @@ const fake: Service = {
         prefix: t.Optional(t.String({ maxLength: 3 }))
       }),
       publishes: ["echo"],
-      run: async ({ text }) => ({ echo: text })
+      run: ({ text }) => Promise.resolve({ echo: text })
     }),
     reaction({
       id: "fake.date",
@@ -51,7 +51,7 @@ const fake: Service = {
         hour: t.Optional(t.String({ pattern: "^\\d\\d$" }))
       }),
       publishes: [],
-      run: async () => ({})
+      run: () => Promise.resolve({})
     }),
     reaction({
       id: "fake.fail",

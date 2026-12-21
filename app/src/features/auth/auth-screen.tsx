@@ -1,18 +1,18 @@
 import { type Href, Link } from "expo-router"
-import Head from "expo-router/head"
+import { Head } from "expo-router/head"
 import { type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   useColorScheme,
   useWindowDimensions,
-  View,
-  Pressable
+  View
 } from "react-native"
 
 import darkLogo from "@/assets/logo-dark.webp"

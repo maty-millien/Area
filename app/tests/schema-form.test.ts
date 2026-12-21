@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 
 import { findType } from "@/src/features/builder/catalog"
 import {
-  type FieldSpec,
   fieldsOf,
+  type FieldSpec,
   parseField
 } from "@/src/features/builder/schema-form"
 import { catalog } from "@/tests/fixture"

@@ -33,8 +33,7 @@ export type ServerIssue = Extract<
 >["value"]["errors"][number]
 
 export type RequestError =
-  | { kind: "unreachable" }
-  | { kind: "status"; status: number }
+  { kind: "unreachable" } | { kind: "status"; status: number }
 
 export type EdenError = { status: unknown; value: unknown }
 

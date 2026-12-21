@@ -81,10 +81,15 @@ const isPublicAddress = (address: string) => {
   return false
 }
 
+const abortReason = (signal: AbortSignal) =>
+  signal.reason instanceof Error
+    ? signal.reason
+    : new Error("Calendar request was cancelled")
+
 const abortable = <Value>(promise: Promise<Value>, signal: AbortSignal) =>
   new Promise<Value>((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason)
-    const onAbort = () => reject(signal.reason)
+    if (signal.aborted) return reject(abortReason(signal))
+    const onAbort = () => reject(abortReason(signal))
     signal.addEventListener("abort", onAbort, { once: true })
     promise.then(resolve, reject).finally(() => {
       signal.removeEventListener("abort", onAbort)
@@ -195,7 +200,7 @@ const download = (
     })
     const stop = () => {
       request.destroy()
-      reject(signal.reason)
+      reject(abortReason(signal))
     }
     signal.addEventListener("abort", stop, { once: true })
     request.on("close", () => signal.removeEventListener("abort", stop))

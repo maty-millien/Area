@@ -34,9 +34,9 @@ export const timer: Service = {
         time: t.String({ pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" })
       }),
       publishes: ["date"],
-      poll: async ({ time }) => {
+      poll: ({ time }) => {
         const date = localDate(lastDailyOccurrence(time))
-        return [{ id: `${date} ${time}`, outputs: { date } }]
+        return Promise.resolve([{ id: `${date} ${time}`, outputs: { date } }])
       }
     }),
     action({
@@ -45,9 +45,9 @@ export const timer: Service = {
       description: "Triggers every N minutes.",
       parameters: t.Object({ minutes: t.Integer({ minimum: 1 }) }),
       publishes: ["time"],
-      poll: async ({ minutes }) => {
+      poll: ({ minutes }) => {
         const slot = lastSlot(minutes).toISOString()
-        return [{ id: slot, outputs: { time: slot } }]
+        return Promise.resolve([{ id: slot, outputs: { time: slot } }])
       }
     })
   ],

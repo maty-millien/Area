@@ -1,2 +1,65 @@
 [install]
 linker = "hoisted"
+
+[fmt]
+semi = false
+arrowParens = "avoid"
+trailingComma = "none"
+sortImports = true
+ignorePatterns = ["**/drizzle/**", "**/.expo/**"]
+
+[lint]
+typeAware = true
+reportUnusedDisableDirectives = "error"
+ignorePatterns = ["**/drizzle/**", "**/.expo/**"]
+
+[lint.categories]
+correctness = "error"
+perf = "error"
+suspicious = "error"
+
+[lint.rules]
+"n/*" = "off"
+"promise/*" = "off"
+"react-perf/*" = "off"
+"import/no-cycle" = "error"
+"import/no-duplicates" = "error"
+"react/react-in-jsx-scope" = "off"
+"react/rules-of-hooks" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+"@typescript-eslint/no-misused-promises" = "error"
+"@typescript-eslint/only-throw-error" = "error"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-non-null-assertion" = "error"
+"@typescript-eslint/ban-ts-comment" = "error"
+"@typescript-eslint/no-unsafe-argument" = "error"
+"@typescript-eslint/no-unsafe-assignment" = "error"
+"@typescript-eslint/no-unsafe-call" = "error"
+"@typescript-eslint/no-unsafe-member-access" = "error"
+"@typescript-eslint/no-unsafe-return" = "error"
+"@typescript-eslint/consistent-return" = "off"
+"@typescript-eslint/prefer-optional-chain" = "error"
+"@typescript-eslint/dot-notation" = "error"
+"@typescript-eslint/prefer-includes" = "error"
+"@typescript-eslint/prefer-find" = "error"
+"@typescript-eslint/no-inferrable-types" = "error"
+"no-else-return" = "error"
+"no-lonely-if" = "error"
+"no-useless-return" = "error"
+"object-shorthand" = "error"
+"prefer-template" = "error"
+"arrow-body-style" = "error"
+"logical-assignment-operators" = "error"
+"no-useless-computed-key" = "error"
+"operator-assignment" = "error"
+"react/jsx-no-useless-fragment" = "error"
+"react/jsx-boolean-value" = "error"
+"react/jsx-curly-brace-presence" = "error"
+"react/self-closing-comp" = "error"
+"jsx-a11y/prefer-tag-over-role" = "off"
+"no-empty" = "off"
+"unicorn/no-useless-undefined" = ["error", { checkArguments = false }]
+"unicorn/prefer-at" = "error"
+"unicorn/prefer-logical-operator-over-ternary" = "error"
+"unicorn/prefer-math-min-max" = "error"
+"unicorn/prefer-array-some" = "error"

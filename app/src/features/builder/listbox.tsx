@@ -8,6 +8,7 @@ import {
 } from "react"
 import {
   type KeyDownEvent,
+  Platform,
   Pressable,
   type Role,
   StyleSheet,
@@ -35,8 +36,11 @@ declare module "react-native" {
 
 type OptionRef = ComponentRef<typeof Pressable>
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-const listboxRole = "listbox" as unknown as Role
+const webRoles = new Set(["listbox"])
+const isWebRole = (role: string): role is Role =>
+  Platform.OS === "web" && webRoles.has(role)
+const roleFor = (web: string, native: Role) => (isWebRole(web) ? web : native)
+const listboxRole = roleFor("listbox", "list")
 
 function Option({
   ref,

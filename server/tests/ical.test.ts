@@ -23,7 +23,7 @@ const find = <Type extends { id: string }>(list: Type[], id: string) => {
 }
 
 const service = (source: string) => {
-  const fetchFeed = mock(async () => source)
+  const fetchFeed = mock(() => Promise.resolve(source))
   const ical = createIcal(fetchFeed)
   return {
     fetchFeed,

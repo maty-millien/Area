@@ -72,8 +72,9 @@ describe("execute", () => {
       {
         registry,
         userId: "test",
-        onStep: async steps => {
+        onStep: steps => {
           reported.push(steps.map(step => `${step.nodeId} ${step.status}`))
+          return Promise.resolve()
         }
       }
     )

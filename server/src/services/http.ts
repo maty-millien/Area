@@ -1,7 +1,7 @@
 import type { TSchema } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
 
-import { providers, type ProviderId } from "../connections/providers"
+import { type ProviderId, providers } from "../connections/providers"
 
 export const connectedTokens = async (userId: string, provider: ProviderId) => {
   const { readTokens } = await import("../connections/store")

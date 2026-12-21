@@ -1,6 +1,6 @@
-import { type ComponentRef, useId, useRef, useState, type Ref } from "react"
+import { type ComponentRef, type Ref, useId, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, type TextInput, View, Pressable } from "react-native"
+import { Pressable, StyleSheet, Text, type TextInput, View } from "react-native"
 import AddCircleIcon from "rn-remixicon/add-circle-line"
 
 import { focusKeys, useBuilder } from "@/src/features/builder/context"

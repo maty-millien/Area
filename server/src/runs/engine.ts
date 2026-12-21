@@ -5,8 +5,8 @@ import { db } from "../db/client"
 import { runs } from "../db/schema"
 import type { Outputs, ReactionType } from "../services/define"
 import {
-  registry as defaultRegistry,
-  type Registry
+  type Registry,
+  registry as defaultRegistry
 } from "../services/registry"
 import { MissingKey, substitute } from "../workflows/references"
 import type { Graph, ReactionNode } from "../workflows/schemas"
@@ -81,7 +81,7 @@ export const execute = async (
 
   const step = async (
     nodeId: string,
-    work: () => Promise<Pick<Step, "branch">>
+    work: () => Pick<Step, "branch"> | Promise<Pick<Step, "branch">>
   ) => {
     const startedAt = new Date().toISOString()
     let extra: Pick<Step, "branch"> = {}
@@ -111,28 +111,31 @@ export const execute = async (
     if (failure) throw new RunFailed(failure)
   }
 
-  const runReactions = async (nodes: ReactionNode[]) => {
-    for (const node of nodes)
-      // oxlint-disable-next-line eslint/no-await-in-loop
-      await step(node.id, async () => {
-        const type = registry.reactions.get(node.type)
-        if (!type) throw new Error(`Unknown REAction "${node.type}"`)
-        const params = resolveParams(type, node.params, scope)
-        const outputs = await withTimeout(
-          signal => type.run(params, { userId, signal }),
-          timeoutMs
-        )
-        scope.set(node.id, outputs)
-        return {}
-      })
-  }
+  const runReactions = (nodes: ReactionNode[]) =>
+    nodes.reduce(
+      (previous, node) =>
+        previous.then(() =>
+          step(node.id, async () => {
+            const type = registry.reactions.get(node.type)
+            if (!type) throw new Error(`Unknown REAction "${node.type}"`)
+            const params = resolveParams(type, node.params, scope)
+            const outputs = await withTimeout(
+              signal => type.run(params, { userId, signal }),
+              timeoutMs
+            )
+            scope.set(node.id, outputs)
+            return {}
+          })
+        ),
+      Promise.resolve()
+    )
 
   try {
     await runReactions(graph.steps)
     const { condition } = graph
     if (condition) {
       let matches = false
-      await step("condition", async () => {
+      await step("condition", () => {
         const left = substitute(condition.left, scope)
         matches =
           condition.operator === "equals"
