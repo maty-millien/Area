@@ -1,4 +1,3 @@
-import { EmailClient } from "@azure/communication-email"
 import { expo } from "@better-auth/expo"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
@@ -9,11 +8,7 @@ import * as authSchema from "./db/auth-schema"
 import { db } from "./db/client"
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV } = process.env
-const { AZURE_EMAIL_CONNECTION_STRING, AZURE_EMAIL_SENDER } = process.env
-const emailClient =
-  AZURE_EMAIL_CONNECTION_STRING && AZURE_EMAIL_SENDER
-    ? new EmailClient(AZURE_EMAIL_CONNECTION_STRING)
-    : null
+const { BREVO_API_KEY, BREVO_EMAIL_SENDER } = process.env
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
@@ -37,21 +32,29 @@ export const auth = betterAuth({
       allowedAttempts: 3,
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {
-        if (!emailClient || !AZURE_EMAIL_SENDER) {
+        if (!BREVO_API_KEY && !BREVO_EMAIL_SENDER) {
           console.log(`Confirm ${email}: ${otp}`)
           return
         }
-        await emailClient.beginSend(
-          {
-            senderAddress: AZURE_EMAIL_SENDER,
-            recipients: { to: [{ address: email }] },
-            content: {
-              subject: "AREA | Code de confirmation / Verification code",
-              plainText: `${otp}\n\nSaisis ce code dans AREA pour confirmer ton compte. Il expire dans 5 minutes.\n\nEnter this code in AREA to confirm your account. It expires in 5 minutes.`
-            }
+        if (!BREVO_API_KEY || !BREVO_EMAIL_SENDER) {
+          throw new Error("Email delivery is incompletely configured")
+        }
+        const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: {
+            "api-key": BREVO_API_KEY,
+            "content-type": "application/json"
           },
-          { abortSignal: AbortSignal.timeout(10000) }
-        )
+          body: JSON.stringify({
+            sender: { name: "AREA", email: BREVO_EMAIL_SENDER },
+            to: [{ email }],
+            subject: "AREA | Code de confirmation / Verification code",
+            textContent: `${otp}\n\nSaisis ce code dans AREA pour confirmer ton compte. Il expire dans 5 minutes.\n\nEnter this code in AREA to confirm your account. It expires in 5 minutes.`
+          }),
+          redirect: "error",
+          signal: AbortSignal.timeout(10000)
+        })
+        if (!response.ok) throw new Error("Email delivery failed")
       }
     })
   ],

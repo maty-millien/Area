@@ -63,12 +63,12 @@ The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on a
 
 AREA sends a 6-digit code at registration and when an unconfirmed user signs in with the right password. The code expires after 5 minutes or 3 failed attempts. Requesting another code replaces it. Entering it confirms the account and starts a session.
 
-If either setting below is missing, the server prints the code in its logs. Restrict log access and configure email before inviting users.
+If both settings below are missing, the server prints the code in its logs. Restrict log access and configure email before inviting users. If only one setting is supplied, sending fails.
 
-1. Create an Email Communication Services resource in Azure and provision an Azure-managed domain. Azure supplies a sender address, so the project needs no custom domain.
-2. Create a Communication Services resource in the same geography and [connect the email domain](https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/connect-email-communication-resource).
-3. Set `AZURE_EMAIL_CONNECTION_STRING` to the connection string under **Keys** in Communication Services. Set `AZURE_EMAIL_SENDER` to the domain's **MailFrom** address. Use GitHub repository secrets for deployment or `.env` locally.
-4. After deployment, register with an inbox you control and enter the code in AREA. The server waits for Azure to queue the message.
+1. Create a [Brevo account](https://www.brevo.com/), then register and verify a sender address in the Senders settings. Authenticate a domain you control if available. Brevo can temporarily rewrite unverified sending domains to its own domain.
+2. Create an API key in the SMTP & API settings, and enable transactional email sending if required by the account.
+3. Set `BREVO_API_KEY` to that API key and `BREVO_EMAIL_SENDER` to the verified sender email address. Use GitHub repository secrets for deployment or `.env` locally.
+4. After deployment, register with an inbox you control and enter the code in AREA. The server waits for the [Brevo email API](https://developers.brevo.com/reference/send-transac-email) to accept the message.
 
 ## Connect services
 
@@ -89,7 +89,7 @@ To prepare the VM once: Docker Compose 2.23.1 or newer, a DNS label on its publi
 | Repository setting                                                                                                                                                    | Kind             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `AZURE_HOST`, `AZURE_SSH_USER`                                                                                                                                        | Variable         |
-| `AZURE_EMAIL_CONNECTION_STRING`, `AZURE_EMAIL_SENDER`                                                                                                                 | Secret, optional |
+| `BREVO_API_KEY`, `BREVO_EMAIL_SENDER`                                                                                                                                 | Secret, optional |
 | `AZURE_SSH_PRIVATE_KEY`, `AZURE_SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`, `AREA_DB_PASSWORD`, `BETTER_AUTH_SECRET`, `CONNECTIONS_KEY`                                    | Secret           |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Secret, optional |
 
