@@ -7,7 +7,6 @@ import { SafeAreaView } from "react-native-safe-area-context"
 
 import type { Api } from "@/src/api/client"
 import { useRequest } from "@/src/api/use-request"
-import { Announcer } from "@/src/features/builder/announcer"
 import { Builder } from "@/src/features/builder/builder"
 import { toCatalog } from "@/src/features/builder/catalog"
 import { emptyDraft, fromWorkflow } from "@/src/features/builder/graph"
@@ -50,25 +49,23 @@ export function BuilderScreen({
       </Head>
       {request.data ? (
         <View role="main" style={styles.screen}>
-          <Announcer>
-            <Builder
-              key={workflowId ?? "new"}
-              catalog={toCatalog(request.data.about)}
-              initial={
-                request.data.workflow
-                  ? fromWorkflow(request.data.workflow)
-                  : emptyDraft()
-              }
-              workflowId={workflowId}
-              created={created}
-              onCreated={id =>
-                router.replace({
-                  pathname: "/workflows/[id]/edit",
-                  params: { id, created: "1" }
-                })
-              }
-            />
-          </Announcer>
+          <Builder
+            key={workflowId ?? "new"}
+            catalog={toCatalog(request.data.about)}
+            initial={
+              request.data.workflow
+                ? fromWorkflow(request.data.workflow)
+                : emptyDraft()
+            }
+            workflowId={workflowId}
+            created={created}
+            onCreated={id =>
+              router.replace({
+                pathname: "/workflows/[id]/edit",
+                params: { id, created: "1" }
+              })
+            }
+          />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>

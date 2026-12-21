@@ -23,6 +23,7 @@ import { InboxCountProvider, NavBar, NavTabs } from "@/src/features/nav/nav"
 import { useNarrow } from "@/src/features/nav/sections"
 import { restoreLanguage } from "@/src/i18n"
 import { useColors } from "@/src/lib/theme"
+import { Announcer } from "@/src/ui/announcer"
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -64,34 +65,39 @@ function Navigation() {
       }}
     >
       <InboxCountProvider signedIn={!!session}>
-        <View style={styles.app}>
-          <Stack
-            screenOptions={{
-              header: renderNavbar,
-              contentStyle: { backgroundColor: colors.page }
-            }}
-          >
-            <Stack.Protected guard={!!session} redirectTo="sign-in">
-              <Stack.Screen name="index" />
-              <Stack.Screen name="inbox" />
-              <Stack.Screen name="workflows/[id]/index" />
-              <Stack.Screen name="runs/[id]" />
-              <Stack.Screen name="settings" />
-              <Stack.Protected guard={Platform.OS === "web"} redirectTo="index">
-                <Stack.Screen name="workflows/new" />
-                <Stack.Screen name="workflows/[id]/edit" />
+        <Announcer>
+          <View style={styles.app}>
+            <Stack
+              screenOptions={{
+                header: renderNavbar,
+                contentStyle: { backgroundColor: colors.page }
+              }}
+            >
+              <Stack.Protected guard={!!session} redirectTo="sign-in">
+                <Stack.Screen name="index" />
+                <Stack.Screen name="inbox" />
+                <Stack.Screen name="workflows/[id]/index" />
+                <Stack.Screen name="runs/[id]" />
+                <Stack.Screen name="settings" />
+                <Stack.Protected
+                  guard={Platform.OS === "web"}
+                  redirectTo="index"
+                >
+                  <Stack.Screen name="workflows/new" />
+                  <Stack.Screen name="workflows/[id]/edit" />
+                </Stack.Protected>
               </Stack.Protected>
-            </Stack.Protected>
-            <Stack.Protected guard={!session} redirectTo="index">
-              <Stack.Screen name="sign-in" />
-              <Stack.Screen name="sign-up" />
-            </Stack.Protected>
-            <Stack.Protected guard={canChangeServer}>
-              <Stack.Screen name="server" />
-            </Stack.Protected>
-          </Stack>
-          {session && narrow ? <NavTabs /> : null}
-        </View>
+              <Stack.Protected guard={!session} redirectTo="index">
+                <Stack.Screen name="sign-in" />
+                <Stack.Screen name="sign-up" />
+              </Stack.Protected>
+              <Stack.Protected guard={canChangeServer}>
+                <Stack.Screen name="server" />
+              </Stack.Protected>
+            </Stack>
+            {session && narrow ? <NavTabs /> : null}
+          </View>
+        </Announcer>
       </InboxCountProvider>
     </ThemeProvider>
   )
