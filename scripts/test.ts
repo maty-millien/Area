@@ -206,7 +206,7 @@ const scan = async (server: Bun.Subprocess, dist: string) => {
   })
   const code = await start(
     [`${root}/node_modules/.bin/playwright`, "test", ...Bun.argv.slice(3)],
-    `${root}/app/tests/e2e`
+    `${root}/app/tests/accessibility`
   ).exited
   await web.stop(true)
   return code === 0
@@ -214,7 +214,7 @@ const scan = async (server: Bun.Subprocess, dist: string) => {
 
 const accessibility = async () => {
   const database = await temporaryDatabase()
-  const dist = await mkdtemp(join(tmpdir(), "area-e2e-"))
+  const dist = await mkdtemp(join(tmpdir(), "area-accessibility-"))
   const secret = Buffer.alloc(32, 7).toString("base64")
   Object.assign(process.env, {
     DATABASE_URL: database.url,
@@ -223,9 +223,9 @@ const accessibility = async () => {
     BETTER_AUTH_SECRET: secret,
     CONNECTIONS_KEY: secret,
     EXPO_PUBLIC_API_URL: api,
-    E2E_WEB_URL: `http://localhost:${webPort}`,
-    E2E_EMAIL: demo.email,
-    E2E_PASSWORD: demo.password
+    ACCESSIBILITY_WEB_URL: `http://localhost:${webPort}`,
+    ACCESSIBILITY_EMAIL: demo.email,
+    ACCESSIBILITY_PASSWORD: demo.password
   })
   const server = start(["bun", "src/index.ts"], `${root}/server`)
   const ok = await scan(server, dist).catch((error: unknown) => {
@@ -239,5 +239,6 @@ const accessibility = async () => {
   return ok
 }
 
-const ok = Bun.argv[2] === "e2e" ? await accessibility() : await unitTests()
+const ok =
+  Bun.argv[2] === "accessibility" ? await accessibility() : await unitTests()
 process.exit(ok ? 0 : 1)

@@ -101,8 +101,10 @@ for (const { screen, title, path } of signedOut)
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/sign-in")
-    await page.getByLabel("Email").fill(process.env.E2E_EMAIL ?? "")
-    await page.getByLabel("Password").fill(process.env.E2E_PASSWORD ?? "")
+    await page.getByLabel("Email").fill(process.env.ACCESSIBILITY_EMAIL ?? "")
+    await page
+      .getByLabel("Password")
+      .fill(process.env.ACCESSIBILITY_PASSWORD ?? "")
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     await expect(
       page.getByRole("heading", { level: 1, name: "Workflows" })
