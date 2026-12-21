@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { type ComponentRef, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { TextInput } from "react-native"
 
 import { useAuth } from "@/src/api/server"
 import { AuthScreen } from "@/src/features/auth/auth-screen"
@@ -30,6 +31,7 @@ function ConfirmEmail({
   const [busy, setBusy] = useState<"verify" | "resend" | null>(null)
   const [error, setError] = useState("")
   const [resent, setResent] = useState(false)
+  const field = useRef<ComponentRef<typeof TextInput>>(null)
 
   const submit = async (action: "verify" | "resend") => {
     if (busy || (action === "verify" && otp.length !== 6)) return
@@ -51,6 +53,7 @@ function ConfirmEmail({
         )
           setError(t("auth.invalidCode"))
         else setError(t("auth.failure.unknownBody"))
+        field.current?.focus()
       } else if (action === "resend") {
         setOtp("")
         setResent(true)
@@ -70,6 +73,7 @@ function ConfirmEmail({
       {resent ? <Alert tone="success" title={t("auth.emailSent")} /> : null}
       {error ? <Alert tone="error" title={error} /> : null}
       <Field
+        ref={field}
         label={t("auth.code")}
         inputMode="numeric"
         autoComplete="one-time-code"

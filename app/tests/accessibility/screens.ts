@@ -159,6 +159,12 @@ test("confirm email", async ({ page }) => {
   await scan(page, "Confirm your email")
 })
 
+test("a wrong confirmation code focuses the code field", async ({ page }) => {
+  await signUpNewAccount(page)
+  await enterWrongCode(page)
+  await expect(page.getByLabel("6-digit code")).toBeFocused()
+})
+
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/sign-in")
