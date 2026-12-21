@@ -1,5 +1,6 @@
 import { expoClient } from "@better-auth/expo/client"
 import { treaty } from "@elysiajs/eden"
+import { emailOTPClient } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 import * as SecureStore from "expo-secure-store"
 import { Platform } from "react-native"
@@ -24,6 +25,7 @@ export const createClients = (address: string) => {
   const auth = createAuthClient({
     baseURL: address,
     plugins: [
+      emailOTPClient(),
       expoClient({
         storage: SecureStore,
         storagePrefix: storagePrefixFor(address)

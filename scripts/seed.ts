@@ -279,6 +279,8 @@ const seedHistory = async (
 }
 
 export const seed = async () => {
+  process.env.BREVO_API_KEY = ""
+  process.env.BREVO_EMAIL_SENDER = ""
   const { app } = await import("../server/src/app")
   const { auth } = await import("../server/src/auth")
   const { db } = await import("../server/src/db/client")
