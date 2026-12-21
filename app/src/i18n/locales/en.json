@@ -26,6 +26,10 @@
     "dismissAll": "Dismiss all",
     "dismissAllNamed_one": "Dismiss all, {{count}} notification",
     "dismissAllNamed_other": "Dismiss all, {{count}} notifications",
+    "completed": "Done: {{message}}",
+    "dismissed": "Dismissed: {{message}}",
+    "dismissedAll_one": "{{count}} notification dismissed",
+    "dismissedAll_other": "{{count}} notifications dismissed",
     "empty": {
       "tasks": {
         "title": "Nothing to do",

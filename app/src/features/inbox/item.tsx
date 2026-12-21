@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { type ComponentRef, type Ref, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   type KeyDownEvent,
@@ -24,10 +24,14 @@ export type InboxEntry = {
   createdAt: string
 }
 
+type Control = Ref<ComponentRef<typeof Pressable>>
+
 function TaskCheck({
+  ref,
   message,
   onPress
 }: {
+  ref?: Control
   message: string
   onPress: () => void
 }) {
@@ -49,6 +53,7 @@ function TaskCheck({
   }
   return (
     <Pressable
+      ref={ref}
       role="checkbox"
       aria-checked={done}
       aria-label={t("inbox.completeNamed", { message })}
@@ -78,9 +83,11 @@ function TaskCheck({
 }
 
 export function InboxItem({
+  ref,
   item,
   onRemove
 }: {
+  ref?: Control
   item: InboxEntry
   onRemove: () => void
 }) {
@@ -89,7 +96,7 @@ export function InboxItem({
   return (
     <View role="listitem" style={styles.row}>
       {item.task ? (
-        <TaskCheck message={item.message} onPress={onRemove} />
+        <TaskCheck ref={ref} message={item.message} onPress={onRemove} />
       ) : (
         <View style={styles.target}>
           <View
@@ -115,6 +122,7 @@ export function InboxItem({
       </View>
       {item.task ? null : (
         <Button
+          ref={ref}
           variant="ghost"
           icon={CloseIcon}
           label={t("inbox.dismiss")}

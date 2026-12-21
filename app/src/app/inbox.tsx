@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { type ComponentRef, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { type Pressable, StyleSheet, Text, View } from "react-native"
 import TasksIcon from "rn-remixicon/checkbox-circle-line"
 import InboxIcon from "rn-remixicon/inbox-2-line"
 import BellIcon from "rn-remixicon/notification-off-line"
@@ -17,6 +17,7 @@ import { useRequest } from "@/src/api/use-request"
 import { dayName, groupByDay } from "@/src/features/inbox/days"
 import { type InboxEntry, InboxItem } from "@/src/features/inbox/item"
 import { ui, useColors } from "@/src/lib/theme"
+import { useAnnounce } from "@/src/ui/announcer"
 import { Button } from "@/src/ui/button"
 import { EmptyState } from "@/src/ui/empty-state"
 import { PageHeader } from "@/src/ui/page-header"
@@ -31,6 +32,8 @@ const load = (client: Api) => client.api.inbox.get()
 const newestFirst = (a: InboxEntry, b: InboxEntry) =>
   b.createdAt.localeCompare(a.createdAt)
 
+type Control = ComponentRef<typeof Pressable>
+
 const empties = {
   tasks: TasksIcon,
   notifications: BellIcon,
@@ -44,6 +47,9 @@ export default function Inbox() {
   const items = useRequest(load)
   const [filter, setFilter] = useState<Filter>("all")
   const [failure, setFailure] = useState<RequestError | null>(null)
+  const announce = useAnnounce()
+  const refreshButton = useRef<Control>(null)
+  const controls = useRef(new Map<string, Control>())
 
   const restore = (removed: InboxEntry[]) =>
     items.setData(list =>
@@ -52,11 +58,21 @@ export default function Inbox() {
       )
     )
 
+  const moveFocus = (removed: InboxEntry[]) => {
+    const index = shown.findIndex(item => removed.includes(item))
+    const rest = shown.filter(item => !removed.includes(item))
+    const next = rest[Math.min(index, rest.length - 1)]
+    ;(next ? controls.current.get(next.id) : refreshButton.current)?.focus()
+  }
+
   const settle = async (
     removed: InboxEntry[],
+    done: string,
     request: () => Promise<{ error: EdenError | null }>
   ) => {
     setFailure(null)
+    moveFocus(removed)
+    announce(done)
     items.setData(list => list.filter(item => !removed.includes(item)))
     try {
       const { error } = await request()
@@ -71,14 +87,24 @@ export default function Inbox() {
   }
 
   const remove = (item: InboxEntry) =>
-    void settle([item], () => api.api.inbox({ id: item.id }).delete())
+    void settle(
+      [item],
+      t(item.task ? "inbox.completed" : "inbox.dismissed", {
+        message: item.message
+      }),
+      () => api.api.inbox({ id: item.id }).delete()
+    )
 
   const list = items.data ?? []
   const tasks = list.filter(item => item.task)
   const notifications = list.filter(item => !item.task)
 
   const dismissAll = () =>
-    void settle(notifications, () => api.api.inbox.delete())
+    void settle(
+      notifications,
+      t("inbox.dismissedAll", { count: notifications.length }),
+      () => api.api.inbox.delete()
+    )
 
   const refresh = () => {
     setFailure(null)
@@ -120,6 +146,7 @@ export default function Inbox() {
         }
         actions={
           <Button
+            ref={refreshButton}
             variant="ghost"
             icon={RefreshIcon}
             label={t("common.refresh")}
@@ -175,7 +202,14 @@ export default function Inbox() {
             {day.items.map((item, index) => (
               <View key={item.id}>
                 {index > 0 ? <Divider /> : null}
-                <InboxItem item={item} onRemove={() => remove(item)} />
+                <InboxItem
+                  ref={control => {
+                    if (control) controls.current.set(item.id, control)
+                    else controls.current.delete(item.id)
+                  }}
+                  item={item}
+                  onRemove={() => remove(item)}
+                />
               </View>
             ))}
           </View>

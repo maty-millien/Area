@@ -137,5 +137,36 @@ test.describe("signed in", () => {
         page.getByRole("checkbox", { name: name ?? "" })
       ).toHaveCount(0)
     })
+
+    test("completing a task focuses the next one and says so", async ({
+      page
+    }) => {
+      await page.getByRole("radio", { name: "To do" }).click()
+      const [first, second] = await page.getByRole("checkbox").all()
+      const message = (await first.getAttribute("aria-label"))?.replace(
+        "Mark done: ",
+        ""
+      )
+      const next = await second.getAttribute("aria-label")
+      await first.focus()
+      await page.keyboard.press("Space")
+      await expect(
+        page.getByRole("checkbox", { name: next ?? "" })
+      ).toBeFocused()
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        `Done: ${message}`
+      )
+    })
+
+    test("dismissing every notification keeps the focus on the page", async ({
+      page
+    }) => {
+      await page.getByRole("radio", { name: "Notifications" }).click()
+      await page.getByRole("button", { name: /^Dismiss all/ }).click()
+      await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused()
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        /notifications dismissed$/
+      )
+    })
   })
 })
