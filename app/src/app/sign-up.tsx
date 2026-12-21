@@ -50,6 +50,7 @@ export default function SignUp() {
       mode="signUp"
     >
       <Field
+        ref={form.field("name")}
         label={t("auth.name")}
         value={name}
         onChangeText={setName}

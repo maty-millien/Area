@@ -98,6 +98,24 @@ for (const { screen, title, path } of signedOut)
     await scan(page, title)
   })
 
+test("sign in focuses the missing field", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByLabel("Email").fill("demo@area.example")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  const password = page.getByLabel("Password")
+  await expect(password).toBeFocused()
+  await expect(password).toHaveAttribute("aria-invalid", "true")
+})
+
+test("sign up focuses the field the server refused", async ({ page }) => {
+  await page.goto("/sign-up")
+  await page.getByLabel("Name").fill("Ada")
+  await page.getByLabel("Email").fill("ada@area.example")
+  await page.getByLabel("Password").fill("short")
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page.getByLabel("Password")).toBeFocused()
+})
+
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/sign-in")
