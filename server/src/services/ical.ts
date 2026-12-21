@@ -1,8 +1,11 @@
+import { fetchCalendar } from "@server/src/services/calendar-feed"
+import { action, type Service } from "@server/src/services/define"
+import {
+  type CalendarEvent,
+  listEvents,
+  listOccurrences
+} from "@server/src/services/ical-parser"
 import { Type as t } from "@sinclair/typebox"
-
-import { fetchCalendar } from "./calendar-feed"
-import { action, type Service } from "./define"
-import { type CalendarEvent, listEvents, listOccurrences } from "./ical-parser"
 
 const toTrigger = ({ uid, title, location, start }: CalendarEvent) => ({
   id: `${uid}|${start}`,

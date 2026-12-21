@@ -1,10 +1,12 @@
+import { ErrorBody, signedIn } from "@server/src/auth"
+import { authorizeUrl, encodeState } from "@server/src/connections/oauth"
+import { providers } from "@server/src/connections/providers"
+import {
+  connectedProviders,
+  removeConnection
+} from "@server/src/connections/store"
+import { registry } from "@server/src/services/registry"
 import { Elysia, t } from "elysia"
-
-import { ErrorBody, signedIn } from "../auth"
-import { authorizeUrl, encodeState } from "../connections/oauth"
-import { providers } from "../connections/providers"
-import { connectedProviders, removeConnection } from "../connections/store"
-import { registry } from "./registry"
 
 const Service = t.Object({
   id: t.String(),

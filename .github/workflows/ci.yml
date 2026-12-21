@@ -35,7 +35,7 @@ jobs:
       - name: Run lint, type checks and tests
         run: |
           bun run ci
-          git diff --exit-code -- app/src server/src server/tests
+          git diff --exit-code -- app/src server/src server/tests shared
 
   accessibility:
     name: Accessibility

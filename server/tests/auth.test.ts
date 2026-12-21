@@ -1,10 +1,9 @@
 import { describe, expect, it, spyOn } from "bun:test"
 
+import { db } from "@server/src/db/client"
+import { user } from "@server/src/db/schema"
+import { api, ok, request, signIn, workflowInput } from "@server/tests/request"
 import { eq } from "drizzle-orm"
-
-import { db } from "@/src/db/client"
-import { user } from "@/src/db/schema"
-import { api, ok, request, signIn, workflowInput } from "@/tests/request"
 
 const json = (method: string, path: string, body: unknown) =>
   request(method, path, body, null)

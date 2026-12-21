@@ -1,10 +1,9 @@
+import { type ProviderId, providers } from "@server/src/connections/providers"
 import type { TSchema } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
 
-import { type ProviderId, providers } from "../connections/providers"
-
 export const connectedTokens = async (userId: string, provider: ProviderId) => {
-  const { readTokens } = await import("../connections/store")
+  const { readTokens } = await import("@server/src/connections/store")
   const tokens = await readTokens(userId, provider)
   if (!tokens) throw new Error(`Connect ${providers[provider].name} first`)
   return tokens

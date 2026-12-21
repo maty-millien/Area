@@ -1,4 +1,4 @@
-import { findReferences } from "server/references"
+import { findReferences } from "@shared/references"
 
 import type { Params } from "@/src/features/builder/graph"
 import { replaceReferences } from "@/src/features/builder/references"

@@ -1,9 +1,6 @@
-import {
-  type Draft,
-  type ListName,
-  listOf,
-  locate
-} from "@/src/features/builder/graph"
+import type { ListName } from "@shared/graph"
+
+import { type Draft, listOf, locate } from "@/src/features/builder/graph"
 
 export type NodePlace =
   | { kind: "trigger" }

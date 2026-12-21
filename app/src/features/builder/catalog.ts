@@ -1,3 +1,4 @@
+import type { NodeKind } from "@shared/graph"
 import { useTranslation } from "react-i18next"
 
 import type { About, NodeType, Service } from "@/src/api/types"
@@ -9,8 +10,6 @@ export type Catalog = {
   actions: ReadonlyMap<string, CatalogEntry>
   reactions: ReadonlyMap<string, CatalogEntry>
 }
-
-export type NodeKind = "action" | "reaction"
 
 export const toCatalog = (about: About): Catalog => {
   const { services } = about.server

@@ -1,9 +1,8 @@
+import { ErrorBody, signedIn } from "@server/src/auth"
+import { db, isUuid } from "@server/src/db/client"
+import { inbox } from "@server/src/db/schema"
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
-
-import { ErrorBody, signedIn } from "./auth"
-import { db, isUuid } from "./db/client"
-import { inbox } from "./db/schema"
 
 const Item = t.Object({
   id: t.String(),

@@ -1,54 +1,25 @@
-import {
-  type Catalog,
-  type NodeKind,
-  publishedKeys
-} from "@/src/features/builder/catalog"
-import {
-  type Draft,
-  type DraftNode,
-  listOf,
-  locate
-} from "@/src/features/builder/graph"
+import { type Publishes, scopeAt, type ScopeEntry } from "@shared/graph"
+
+import { type Catalog, publishedKeys } from "@/src/features/builder/catalog"
+import { type Draft, locate } from "@/src/features/builder/graph"
 
 export type Target =
   { kind: "trigger" } | { kind: "condition" } | { kind: "node"; id: string }
 
-export type ScopeEntry = {
-  nodeId: string
-  kind: NodeKind
-  type: string
-  keys: readonly string[] | null
-}
-
-const entryOf = (
-  catalog: Catalog,
-  kind: NodeKind,
-  nodeId: string,
-  type: string
-): ScopeEntry => ({
-  nodeId,
-  kind,
-  type,
-  keys: publishedKeys(catalog, kind, type)
-})
-
-const reactions = (catalog: Catalog, nodes: readonly DraftNode[]) =>
-  nodes.map(node => entryOf(catalog, "reaction", node.id, node.type))
+const publishesIn =
+  (catalog: Catalog): Publishes =>
+  (kind, type) =>
+    publishedKeys(catalog, kind, type)
 
 export const scopeOf = (
   draft: Draft,
   catalog: Catalog,
   target: Target
 ): ScopeEntry[] | null => {
-  if (target.kind === "trigger") return []
-  const trigger = entryOf(catalog, "action", "trigger", draft.trigger.type)
-  if (target.kind === "condition")
-    return [trigger, ...reactions(catalog, draft.steps)]
+  if (target.kind !== "node")
+    return scopeAt(draft, publishesIn(catalog), target)
   const place = locate(draft, target.id)
-  const list = place ? listOf(draft, place.list) : null
-  if (!place || !list) return null
-  const before = reactions(catalog, list.slice(0, place.index))
-  return place.list === "steps"
-    ? [trigger, ...before]
-    : [trigger, ...reactions(catalog, draft.steps), ...before]
+  return place
+    ? scopeAt(draft, publishesIn(catalog), { kind: "node", place })
+    : null
 }

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, mock, setSystemTime } from "bun:test"
 
-import { createIcal } from "@/src/services/ical"
-import { listEvents, listOccurrences } from "@/src/services/ical-parser"
+import { createIcal } from "@server/src/services/ical"
+import { listEvents, listOccurrences } from "@server/src/services/ical-parser"
 
 const calendar = (...lines: string[]) =>
   ["BEGIN:VCALENDAR", "VERSION:2.0", ...lines, "END:VCALENDAR"].join("\r\n")

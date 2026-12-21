@@ -1,5 +1,5 @@
+import { findReferences } from "@shared/references"
 import { useTranslation } from "react-i18next"
-import { findReferences } from "server/references"
 
 import type { Graph, Reaction } from "@/src/api/types"
 import {

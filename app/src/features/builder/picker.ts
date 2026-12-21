@@ -1,3 +1,5 @@
+import type { ScopeEntry } from "@shared/graph"
+
 import {
   type Catalog,
   type CatalogLabels,
@@ -5,7 +7,6 @@ import {
 } from "@/src/features/builder/catalog"
 import type { ListGroup } from "@/src/features/builder/listbox-model"
 import { formatReference } from "@/src/features/builder/references"
-import type { ScopeEntry } from "@/src/features/builder/scope"
 
 export const pickerGroups = (
   scope: readonly ScopeEntry[],

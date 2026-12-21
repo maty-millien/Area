@@ -1,3 +1,6 @@
+import { user } from "@server/src/db/auth-schema"
+import type { Failure, RunStatus, Step } from "@server/src/runs/schemas"
+import type { Graph } from "@server/src/workflows/schemas"
 import { sql } from "drizzle-orm"
 import {
   boolean,
@@ -12,10 +15,6 @@ import {
   unique,
   uuid
 } from "drizzle-orm/pg-core"
-
-import type { Failure, RunStatus, Step } from "../runs/schemas"
-import type { Graph } from "../workflows/schemas"
-import { user } from "./auth-schema"
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow()
 
@@ -103,4 +102,4 @@ export const inbox = pgTable(
   table => [index().on(table.userId, table.createdAt.desc())]
 )
 
-export * from "./auth-schema"
+export * from "@server/src/db/auth-schema"

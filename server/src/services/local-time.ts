@@ -1,6 +1,5 @@
+import { reaction } from "@server/src/services/define"
 import { Type as t } from "@sinclair/typebox"
-
-import { reaction } from "./define"
 
 export const localTime = reaction({
   id: "timer.local_time",

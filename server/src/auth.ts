@@ -1,11 +1,10 @@
 import { expo } from "@better-auth/expo"
+import * as authSchema from "@server/src/db/auth-schema"
+import { db } from "@server/src/db/client"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { emailOTP } from "better-auth/plugins/email-otp"
 import { Elysia, t } from "elysia"
-
-import * as authSchema from "./db/auth-schema"
-import { db } from "./db/client"
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV } = process.env
 const { BREVO_API_KEY, BREVO_EMAIL_SENDER } = process.env

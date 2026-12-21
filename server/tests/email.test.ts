@@ -2,7 +2,7 @@ import { expect, it, spyOn } from "bun:test"
 
 process.env.BREVO_API_KEY = "test"
 process.env.BREVO_EMAIL_SENDER = "sender@example.com"
-const { auth } = await import("@/src/auth")
+const { auth } = await import("@server/src/auth")
 
 const readMessage = (body: unknown) => {
   if (typeof body !== "string") throw new Error("Expected a JSON email body")

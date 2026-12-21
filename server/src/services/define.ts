@@ -1,7 +1,6 @@
+import type { ProviderId } from "@server/src/connections/providers"
 import type { Static, TObject } from "@sinclair/typebox"
 import { t } from "elysia/type-system"
-
-import type { ProviderId } from "../connections/providers"
 
 export type Outputs<Key extends string = string> = Record<Key, string>
 

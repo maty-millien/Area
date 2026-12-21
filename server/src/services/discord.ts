@@ -1,7 +1,11 @@
+import {
+  action,
+  type NodeContext,
+  reaction,
+  type Service
+} from "@server/src/services/define"
+import { connectedTokens, requestJson } from "@server/src/services/http"
 import { Type as t } from "@sinclair/typebox"
-
-import { action, type NodeContext, reaction, type Service } from "./define"
-import { connectedTokens, requestJson } from "./http"
 
 const api = "https://discord.com/api/v10"
 const snowflakePattern = "^\\d{1,20}$"

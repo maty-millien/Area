@@ -1,17 +1,13 @@
+import type { GraphProblem } from "@shared/graph"
+
 import type { ServerIssue } from "@/src/api/types"
 import type { FieldProblem } from "@/src/features/builder/schema-form"
 
 export type IssueCode =
   | FieldProblem["code"]
+  | GraphProblem["code"]
   | "chooseType"
   | "unknownType"
-  | "malformedReference"
-  | "unknownNode"
-  | "notBefore"
-  | "unknownKey"
-  | "noKeys"
-  | "leftNeedsReference"
-  | "rightHasReference"
   | "server"
 
 export type Issue = {

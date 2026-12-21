@@ -11,15 +11,14 @@ import {
 } from "bun:test"
 
 import { treaty } from "@elysiajs/eden"
+import { app } from "@server/src/app"
+import { saveTokens } from "@server/src/connections/store"
+import { db } from "@server/src/db/client"
+import { connections, events, user, workflows } from "@server/src/db/schema"
+import { tick } from "@server/src/runs/scheduler"
+import type { Graph } from "@server/src/workflows/schemas"
+import { ok, signIn, userIdOf } from "@server/tests/request"
 import { and, eq } from "drizzle-orm"
-
-import { app } from "@/src/app"
-import { saveTokens } from "@/src/connections/store"
-import { db } from "@/src/db/client"
-import { connections, events, user, workflows } from "@/src/db/schema"
-import { tick } from "@/src/runs/scheduler"
-import type { Graph } from "@/src/workflows/schemas"
-import { ok, signIn, userIdOf } from "@/tests/request"
 
 type Sent = {
   url: string

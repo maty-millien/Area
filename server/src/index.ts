@@ -1,7 +1,7 @@
-import { app } from "./app"
-import { migrateDatabase } from "./db/client"
-import { failInterruptedRuns } from "./runs/engine"
-import { startScheduler } from "./runs/scheduler"
+import { app } from "@server/src/app"
+import { migrateDatabase } from "@server/src/db/client"
+import { failInterruptedRuns } from "@server/src/runs/engine"
+import { startScheduler } from "@server/src/runs/scheduler"
 
 const port = Number(process.env.PORT ?? 8080)
 

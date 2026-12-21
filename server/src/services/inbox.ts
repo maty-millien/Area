@@ -1,6 +1,5 @@
+import { reaction, type Service } from "@server/src/services/define"
 import { Type as t } from "@sinclair/typebox"
-
-import { reaction, type Service } from "./define"
 
 const deliver = (task: boolean) =>
   reaction({
@@ -15,8 +14,8 @@ const deliver = (task: boolean) =>
     publishes: ["id"],
     run: async ({ message }, { userId, signal }) => {
       signal.throwIfAborted()
-      const { db } = await import("../db/client")
-      const { inbox } = await import("../db/schema")
+      const { db } = await import("@server/src/db/client")
+      const { inbox } = await import("@server/src/db/schema")
       const [entry] = await db
         .insert(inbox)
         .values({ userId, message, task })

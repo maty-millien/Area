@@ -1,4 +1,4 @@
-import { hasReference } from "server/references"
+import { hasReference } from "@shared/references"
 
 export type FieldKind = "text" | "integer" | "number" | "boolean"
 

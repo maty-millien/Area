@@ -2,7 +2,7 @@ import {
   findReferences,
   type Reference,
   referencePattern
-} from "server/references"
+} from "@shared/references"
 
 export const replaceReferences = (
   text: string,

@@ -1,3 +1,4 @@
+import { type NodeKind, reactionsOf } from "@shared/graph"
 import { useTranslation } from "react-i18next"
 
 import type { Graph } from "@/src/api/types"
@@ -5,14 +6,12 @@ import {
   type Catalog,
   findType,
   humanize,
-  type NodeKind,
   useCatalogLabels
 } from "@/src/features/builder/catalog"
+import { replaceReferences } from "@/src/features/builder/references"
 import { serviceOf } from "@/src/lib/services"
 
 export type RunNode = { id: string; kind: NodeKind; type: string }
-
-const referencePattern = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*\}\}/g
 
 export const connectProvider = (message: string) =>
   /^Connect (.+) first$/.exec(message)?.[1] ?? null
@@ -21,11 +20,7 @@ const graphNodes = (graph: Graph | null): RunNode[] =>
   graph
     ? [
         { id: graph.trigger.id, kind: "action", type: graph.trigger.type },
-        ...[
-          ...graph.steps,
-          ...(graph.condition?.ifTrue ?? []),
-          ...(graph.condition?.ifFalse ?? [])
-        ].map(node => ({
+        ...reactionsOf(graph).map(node => ({
           id: node.id,
           kind: "reaction" as const,
           type: node.type
@@ -62,8 +57,8 @@ export const useRunText = (catalog: Catalog | null, graph: Graph | null) => {
   }
 
   const readable = (text: string) =>
-    text.replace(referencePattern, (_, node: string, key: string) =>
-      keyLabel(node, key)
+    replaceReferences(text, ({ raw, node, key }) =>
+      node ? keyLabel(node, key) : raw
     )
 
   const quoted = (text: string) => t("run.quoted", { value: readable(text) })

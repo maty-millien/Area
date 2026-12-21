@@ -1,8 +1,12 @@
+import { open, seal } from "@server/src/connections/crypto"
+import {
+  credentials,
+  ProviderId,
+  providers,
+  redirectUri
+} from "@server/src/connections/providers"
 import { type Static, Type as t } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
-
-import { open, seal } from "./crypto"
-import { credentials, ProviderId, providers, redirectUri } from "./providers"
 
 const Tokens = t.Object({
   accessToken: t.String(),

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { findReferences } from "server/references"
+import { findReferences } from "@shared/references"
 
 import {
   formatReference,
