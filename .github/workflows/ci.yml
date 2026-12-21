@@ -63,7 +63,7 @@ jobs:
         run: bun x --no-install playwright install --with-deps --only-shell chromium
 
       - name: Bundle the app for every platform and scan every screen with axe
-        run: bun run e2e
+        run: bun run test e2e
 
   images:
     name: Build images

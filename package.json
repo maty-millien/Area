@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "test": "bun scripts/test.ts",
-    "e2e": "bun scripts/test.ts e2e",
     "unused": "bun scripts/unused.ts",
     "ci": "bun fmt && bun lint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
   }

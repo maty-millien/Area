@@ -18,7 +18,7 @@ Both clients share the same screens, so a fix found on the web usually fixes And
 
 ```sh
 cd app && bunx playwright install --only-shell chromium && cd ..
-bun run e2e
+bun run test e2e
 ```
 
 It needs Docker for a temporary PostgreSQL. It starts the real server, fills it with the demo data of `bun run dev`, bundles the app for every platform and scans the web build. The rules are WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices, because react-native-web gives no landmark or heading by itself. Any violation fails the pull request.

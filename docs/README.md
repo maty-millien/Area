@@ -24,7 +24,7 @@ It also fills the database with example data and prints the sign-in in a box onc
 | Command                        | Effect                                                        |
 | ------------------------------ | ------------------------------------------------------------- |
 | `bun run ci`                   | Format, lint, typecheck and test both workspaces, like the CI |
-| `bun run e2e`                  | Bundle the app and scan every web screen with axe             |
+| `bun run test e2e`             | Bundle the app and scan every web screen with axe             |
 | `bun audit --audit-level=high` | Dependency vulnerability scan, like the CI                    |
 
 Tests need Docker: they start a temporary PostgreSQL, run each server test file at the same time in its own database, then remove it.
