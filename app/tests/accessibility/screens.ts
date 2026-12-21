@@ -122,6 +122,13 @@ test("sign up focuses the field the server refused", async ({ page }) => {
   await expect(page.getByLabel("Password")).toBeFocused()
 })
 
+test("sign in with a missing field", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await expect(page.getByText("Enter your email")).toBeVisible()
+  await scan(page, "Welcome back")
+})
+
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/sign-in")
