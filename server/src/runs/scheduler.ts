@@ -4,8 +4,8 @@ import { db } from "../db/client"
 import { events, runs, workflows } from "../db/schema"
 import type { TriggerEvent } from "../services/define"
 import {
-  registry as defaultRegistry,
-  type Registry
+  type Registry,
+  registry as defaultRegistry
 } from "../services/registry"
 import type { Graph } from "../workflows/schemas"
 import { runWorkflow, withTimeout } from "./engine"

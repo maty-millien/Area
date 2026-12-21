@@ -43,7 +43,7 @@ const tryResolve = (spec: string, from: string) => {
   const key = `${from}\0${spec}`
   const cached = resolveCache.get(key)
   if (cached !== undefined) return cached
-  let resolved: string | null = null
+  let resolved: string | null
   try {
     resolved = Bun.resolveSync(spec, from)
   } catch {
@@ -56,7 +56,7 @@ const listings = new Map<string, string[]>()
 const listing = (dir: string) => {
   const cached = listings.get(dir)
   if (cached) return cached
-  let names: string[] = []
+  let names: string[]
   try {
     names = [...new Bun.Glob("*").scanSync({ cwd: dir, onlyFiles: true })]
   } catch {

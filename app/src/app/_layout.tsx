@@ -13,13 +13,13 @@ import {
   Stack,
   ThemeProvider
 } from "expo-router"
-import Head from "expo-router/head"
+import { Head } from "expo-router/head"
 import { useEffect, useState } from "react"
 import { Platform, StyleSheet, useColorScheme, View } from "react-native"
 
 import { canChangeServer } from "@/src/api/client"
 import { ServerProvider, useServer, useSession } from "@/src/api/server"
-import { NavBar, InboxCountProvider, NavTabs } from "@/src/features/nav/nav"
+import { InboxCountProvider, NavBar, NavTabs } from "@/src/features/nav/nav"
 import { useNarrow } from "@/src/features/nav/sections"
 import { restoreLanguage } from "@/src/i18n"
 import { useColors } from "@/src/lib/theme"

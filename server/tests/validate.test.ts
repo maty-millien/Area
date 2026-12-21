@@ -242,7 +242,7 @@ describe("validateGraph", () => {
               value: t.String({ pattern: "^x$", format: "nothing" })
             }),
             publishes: [],
-            run: async () => ({})
+            run: () => Promise.resolve({})
           })
         ]
       },

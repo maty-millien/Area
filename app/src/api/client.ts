@@ -1,7 +1,7 @@
 import { expoClient } from "@better-auth/expo/client"
 import { treaty } from "@elysiajs/eden"
+import { createAuthClient } from "better-auth/client"
 import { emailOTPClient } from "better-auth/client/plugins"
-import { createAuthClient } from "better-auth/react"
 import * as SecureStore from "expo-secure-store"
 import { Platform } from "react-native"
 import type { App } from "server"

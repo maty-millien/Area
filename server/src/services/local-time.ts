@@ -11,7 +11,7 @@ export const localTime = reaction({
     timeZone: t.String({ minLength: 1, maxLength: 80 })
   }),
   publishes: ["time", "weekday"],
-  run: async ({ timestamp, timeZone }) => {
+  run: ({ timestamp, timeZone }) => {
     const date = new Date(timestamp)
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone,
@@ -23,6 +23,6 @@ export const localTime = reaction({
       timeZone,
       weekday: "long"
     }).format(date)
-    return { time, weekday }
+    return Promise.resolve({ time, weekday })
   }
 })

@@ -1,7 +1,7 @@
 import { type Href, Link } from "expo-router"
-import { useState, type ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View, Pressable, type ViewStyle } from "react-native"
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import ArrowIcon from "rn-remixicon/arrow-right-s-line"
 import HistoryIcon from "rn-remixicon/history-line"
 

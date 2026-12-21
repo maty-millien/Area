@@ -78,7 +78,7 @@ const answer = (url: string, method: string) => {
 }
 
 const fakeFetch = Object.assign(
-  async (input: RequestInfo | URL, init?: RequestInit) => {
+  (input: RequestInfo | URL, init?: RequestInit) => {
     const url =
       typeof input === "string"
         ? input
@@ -93,7 +93,7 @@ const fakeFetch = Object.assign(
       authorization: new Headers(init?.headers).get("authorization"),
       body: body === undefined ? undefined : (JSON.parse(body) as unknown)
     })
-    return answer(url, method)
+    return Promise.resolve(answer(url, method))
   },
   { preconnect: globalThis.fetch.preconnect }
 )

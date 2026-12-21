@@ -43,9 +43,9 @@ const hook: Service = {
       description: "Returns the queued events.",
       parameters: t.Object({ tag: t.Optional(t.String()) }),
       publishes: ["value"],
-      poll: async () => {
+      poll: () => {
         polls += 1
-        return pending
+        return Promise.resolve(pending)
       }
     }),
     action({
@@ -64,9 +64,9 @@ const hook: Service = {
       description: "Records its text.",
       parameters: t.Object({ text: t.String() }),
       publishes: [],
-      run: async ({ text }) => {
+      run: ({ text }) => {
         posted.push(text)
-        return {}
+        return Promise.resolve({})
       }
     })
   ]

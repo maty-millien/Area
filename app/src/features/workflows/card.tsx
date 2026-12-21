@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import ArrowIcon from "rn-remixicon/arrow-right-s-line"
 import BranchIcon from "rn-remixicon/git-branch-line"
 
-import type { Workflow, Graph } from "@/src/api/types"
+import type { Graph, Workflow } from "@/src/api/types"
 import { flowOf } from "@/src/features/workflows/text"
 import { RelativeTime } from "@/src/features/workflows/time"
 import { Toggle } from "@/src/features/workflows/toggle"

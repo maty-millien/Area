@@ -13,12 +13,12 @@ import {
   listOf,
   locate,
   moveReaction,
+  nextNumberAfter,
   removeCondition,
   removeReaction,
   setReactionType,
   setTrigger,
-  setTriggerParam,
-  nextNumberAfter
+  setTriggerParam
 } from "@/src/features/builder/graph"
 import { catalog, demo } from "@/tests/fixture"
 

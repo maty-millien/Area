@@ -1,27 +1,27 @@
 import {
   Link,
   type NativeStackHeaderProps,
-  useRouter,
-  usePathname
+  usePathname,
+  useRouter
 } from "expo-router"
 import {
-  useState,
   createContext,
   type ReactNode,
   useCallback,
   useContext,
   useEffect,
-  useRef
+  useRef,
+  useState
 } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
+  useColorScheme,
   View,
-  type ViewStyle,
-  Image,
-  useColorScheme
+  type ViewStyle
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import BackIcon from "rn-remixicon/arrow-left-line"
@@ -32,13 +32,13 @@ import type { Api } from "@/src/api/client"
 import { useSession } from "@/src/api/server"
 import { useRequest } from "@/src/api/use-request"
 import {
+  countLabel,
   sections,
   useNarrow,
   useSection,
-  useSectionLabels,
-  countLabel
+  useSectionLabels
 } from "@/src/features/nav/sections"
-import { ui, useColors, useKeyboardFocus, font } from "@/src/lib/theme"
+import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
 
 const idOf = (params: unknown) =>

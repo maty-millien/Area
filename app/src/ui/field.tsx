@@ -10,8 +10,8 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View,
-  type TextInputProps
+  type TextInputProps,
+  View
 } from "react-native"
 
 import { font, ui, useColors } from "@/src/lib/theme"
