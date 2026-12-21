@@ -48,6 +48,20 @@ const openRun = async (page: Page, name: string, status: string) => {
   await page.waitForURL("**/runs/*")
 }
 
+const signUpNewAccount = async (page: Page) => {
+  await page.goto("/sign-up")
+  await page.getByLabel("Name").fill("Ada")
+  await page.getByLabel("Email").fill(`${crypto.randomUUID()}@area.example`)
+  await page.getByLabel("Password").fill("a-long-enough-password")
+  await page.getByRole("button", { name: "Create account" }).click()
+}
+
+const enterWrongCode = async (page: Page) => {
+  await page.getByLabel("6-digit code").fill("000000")
+  await page.getByRole("button", { name: "Confirm my account" }).click()
+  await expect(page.getByRole("alert")).toContainText("Incorrect")
+}
+
 const weather = "Météo de Montpellier"
 const github = "CI cassée sur main"
 
@@ -129,6 +143,22 @@ test("sign in with a missing field", async ({ page }) => {
   await scan(page, "Welcome back")
 })
 
+test("sign in refused", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByLabel("Email").fill("demo@area.example")
+  await page.getByLabel("Password").fill("not-the-password")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await expect(page.getByRole("alert")).toContainText("Wrong email or password")
+  await scan(page, "Welcome back")
+})
+
+test("confirm email", async ({ page }) => {
+  await signUpNewAccount(page)
+  await scan(page, "Confirm your email")
+  await enterWrongCode(page)
+  await scan(page, "Confirm your email")
+})
+
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/sign-in")
@@ -147,6 +177,17 @@ test.describe("signed in", () => {
       await open(page)
       await scan(page, title)
     })
+
+  test("empty inbox", async ({ page }) => {
+    await page.route("**/api/inbox", route =>
+      route.request().method() === "GET"
+        ? route.fulfill({ json: [] })
+        : route.fallback()
+    )
+    await page.goto("/inbox")
+    await expect(page.getByText("Your inbox is empty")).toBeVisible()
+    await scan(page, "Inbox")
+  })
 
   test.describe("inbox", () => {
     test.beforeEach(async ({ page }) => {
