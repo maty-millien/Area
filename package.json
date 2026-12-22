@@ -13,6 +13,7 @@
     "ci": "bun fmt && bun lint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
   },
   "overrides": {
+    "domutils": "^4.1.0",
     "plist": "^5.0.1"
   }
 }
