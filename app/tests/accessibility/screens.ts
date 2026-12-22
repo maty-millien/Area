@@ -112,6 +112,23 @@ const signedIn: {
   }
 ]
 
+const empty = [
+  {
+    screen: "empty inbox",
+    path: "/inbox",
+    request: "inbox",
+    text: "Your inbox is empty",
+    title: "Inbox"
+  },
+  {
+    screen: "no workflows",
+    path: "/",
+    request: "workflows",
+    text: "No workflows yet",
+    title: "Workflows"
+  }
+]
+
 for (const { screen, title, path } of signedOut)
   test(screen, async ({ page }) => {
     await page.goto(path)
@@ -184,15 +201,22 @@ test.describe("signed in", () => {
       await scan(page, title)
     })
 
-  test("empty inbox", async ({ page }) => {
-    await page.route("**/api/inbox", route =>
-      route.request().method() === "GET"
-        ? route.fulfill({ json: [] })
-        : route.fallback()
-    )
-    await page.goto("/inbox")
-    await expect(page.getByText("Your inbox is empty")).toBeVisible()
-    await scan(page, "Inbox")
+  for (const { screen, path, request, text, title } of empty)
+    test(screen, async ({ page }) => {
+      await page.route(`**/api/${request}`, route =>
+        route.request().method() === "GET"
+          ? route.fulfill({ json: [] })
+          : route.fallback()
+      )
+      await page.goto(path)
+      await expect(page.getByText(text)).toBeVisible()
+      await scan(page, title)
+    })
+
+  test("workflow without runs", async ({ page }) => {
+    await openWorkflow(page, "Jours fériés")
+    await expect(page.getByText("No runs yet")).toBeVisible()
+    await scan(page, "Jours fériés")
   })
 
   test.describe("inbox", () => {

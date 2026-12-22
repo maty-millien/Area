@@ -27,21 +27,21 @@ The same run checks the keyboard on the inbox and the forms: Space checks a task
 
 ## Screens
 
-Each state is scanned at desktop and mobile widths, in light and dark: 60 scans.
+Each state is scanned at desktop and mobile widths, in light and dark: 68 scans.
 
-| Screen                       | Scanned state                         | First scan                                |
-| ---------------------------- | ------------------------------------- | ----------------------------------------- |
-| Sign in, sign up             | Empty form                            | 12-17: no violation                       |
-| Sign in                      | A missing field, wrong password       | 12-21: button text contrast while hovered |
-| Email confirmation           | Code sent, wrong code                 | 12-21: no violation                       |
-| Workflows                    | Four workflows                        | 12-17: no violation                       |
-| Workflow detail              | Condition, two branches, a failed run | 12-17: no violation                       |
-| Run detail                   | One succeeded, one failed             | 12-17: no violation                       |
-| Inbox                        | Tasks and notifications, empty        | 12-17: no violation                       |
-| Settings                     | No service connected                  | 12-17: no violation                       |
-| New workflow                 | Template gallery                      | 12-17: no violation                       |
-| Edit workflow                | Every step closed                     | 12-17: no violation                       |
-| Server address, Android only | Not scanned, checked by hand in #60   |                                           |
+| Screen                       | Scanned state                                     | First scan                                |
+| ---------------------------- | ------------------------------------------------- | ----------------------------------------- |
+| Sign in, sign up             | Empty form                                        | 12-17: no violation                       |
+| Sign in                      | A missing field, wrong password                   | 12-21: button text contrast while hovered |
+| Email confirmation           | Code sent, wrong code                             | 12-21: no violation                       |
+| Workflows                    | Four workflows, none                              | 12-17: no violation                       |
+| Workflow detail              | Condition, two branches, a failed run, no run yet | 12-17: no violation                       |
+| Run detail                   | One succeeded, one failed                         | 12-17: no violation                       |
+| Inbox                        | Tasks and notifications, empty                    | 12-17: no violation                       |
+| Settings                     | No service connected                              | 12-17: no violation                       |
+| New workflow                 | Template gallery                                  | 12-17: no violation                       |
+| Edit workflow                | Every step closed                                 | 12-17: no violation                       |
+| Server address, Android only | Not scanned, checked by hand in #60               |                                           |
 
 One result is set aside in [`screens.ts`](../app/tests/accessibility/screens.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
 
