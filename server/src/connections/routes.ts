@@ -36,11 +36,14 @@ export const oauth = new Elysia({ prefix: "/oauth" }).get(
   },
   {
     params: t.Object({ provider: t.String() }),
-    query: t.Object({
-      code: t.Optional(t.String()),
-      state: t.Optional(t.String()),
-      error: t.Optional(t.String())
-    }),
+    query: t.Object(
+      {
+        code: t.Optional(t.String()),
+        state: t.Optional(t.String()),
+        error: t.Optional(t.String())
+      },
+      { additionalProperties: true }
+    ),
     response: { 400: ErrorBody },
     detail: {
       tags: ["Services"],
