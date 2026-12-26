@@ -39,6 +39,15 @@ const TokenResponse = t.Object({
   guild: t.Optional(t.Object({ id: t.String() }))
 })
 
+const Refusal = t.Object({ error: t.Literal("invalid_grant") })
+
+export class ReconnectNeeded extends Error {
+  constructor(provider: ProviderId) {
+    const { name } = providers[provider]
+    super(`${name} access expired or was revoked, reconnect ${name}`)
+  }
+}
+
 const stateContext = "oauth-state"
 const stateLifetime = 10 * 60 * 1000
 
@@ -102,8 +111,11 @@ const requestTokens = async (
     signal: AbortSignal.timeout(10_000)
   })
   const body: unknown = await response.json().catch(() => {})
+  if (Value.Check(Refusal, body)) throw new ReconnectNeeded(provider)
   if (!response.ok || !Value.Check(TokenResponse, body))
-    throw new Error(`${providers[provider].name} refused the token request`)
+    throw new Error(
+      `${providers[provider].name} answered ${response.status} to the token request`
+    )
   return {
     accessToken: body.access_token,
     refreshToken: body.refresh_token,
@@ -120,3 +132,20 @@ export const exchangeCode = (provider: ProviderId, code: string) =>
     code,
     redirect_uri: redirectUri(provider)
   })
+
+export const refreshTokens = async (
+  provider: ProviderId,
+  tokens: Tokens
+): Promise<Tokens> => {
+  if (!tokens.refreshToken) throw new ReconnectNeeded(provider)
+  const renewed = await requestTokens(provider, {
+    grant_type: "refresh_token",
+    refresh_token: tokens.refreshToken
+  })
+  return {
+    ...tokens,
+    accessToken: renewed.accessToken,
+    refreshToken: renewed.refreshToken ?? tokens.refreshToken,
+    expiresAt: renewed.expiresAt
+  }
+}
