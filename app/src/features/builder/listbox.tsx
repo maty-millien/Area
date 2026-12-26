@@ -30,6 +30,8 @@ import { ServiceIcon } from "@/src/ui/service-icon"
 declare module "react-native" {
   interface ViewProps {
     "aria-controls"?: string
+    "aria-describedby"?: string
+    "aria-invalid"?: boolean
     "aria-haspopup"?: "listbox" | "menu" | "dialog" | boolean
   }
 }
@@ -113,6 +115,7 @@ export function Listbox({
   ref,
   id,
   label,
+  errorId,
   groups,
   selected,
   onSelect,
@@ -124,6 +127,7 @@ export function Listbox({
   ref?: Ref<Focusable>
   id: string
   label: string
+  errorId?: string
   groups: readonly ListGroup[]
   selected: string | null
   onSelect: (value: string) => void
@@ -188,6 +192,8 @@ export function Listbox({
       id={id}
       role={listboxRole}
       aria-label={label}
+      aria-describedby={errorId}
+      aria-invalid={errorId ? true : undefined}
       style={[
         styles.list,
         layout === "grid" && styles.grid,
