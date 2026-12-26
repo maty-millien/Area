@@ -428,6 +428,20 @@ test.describe("signed in", () => {
       await scan(page, name)
     })
 
+    test("moving and removing a step keeps the focus", async ({ page }) => {
+      await editGithub(page)
+      const live = page.locator("[aria-live=polite]")
+      await button(page, /Post a message in a channel/).press("Enter")
+      await button(page, "Move If yes · step 2 up").press("Enter")
+      await expect(button(page, "Move If yes · step 1 down")).toBeFocused()
+      await expect(live).toHaveText("Moved to position 1 of 2")
+      await button(page, "Remove If yes · step 1").press("Enter")
+      await expect(
+        button(page, /^If yes · step 1.*Create an issue/)
+      ).toBeFocused()
+      await expect(live).toHaveText("If yes · step 1 removed")
+    })
+
     test("a template form gives the focus back to its card", async ({
       page
     }) => {
