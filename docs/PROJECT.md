@@ -128,3 +128,19 @@ git checkout -- server/package.json bun.lock && bun install
 **Reproduction.** With Docker running, execute `bun run verify:secrets` from the repository root. The command creates a disposable repository, generates a synthetic token locally, and runs the same two Gitleaks steps as the [CI workflow](../.github/workflows/secret-scanning.yml). The fixture is removed after the run. The synthetic token never enters the AREA repository.
 
 **Observed results.** Both scans pass on the clean fixture. The file scan detects the synthetic token when it is committed. After deletion in a new commit, the file scan passes again and the history scan still returns exit code 1. The verification checks that the token value stays masked in both findings.
+
+### When a scan fails
+
+Open the **Secret scanning** run in GitHub Actions. Identify which step failed using the redacted output. A finding lists the rule, file and line, plus the commit for a history finding. Share only the run link and those details with the maintainer. Keep credential values out of issues, pull requests, messages and screenshots. Treat a finding as a real secret until its origin is confirmed.
+
+**Real secret**
+
+1. Pause the merge and notify the credential owner privately. Revoke the exposed credential, or rotate it and verify that the old value is disabled.
+2. Update the GitHub Actions secret or deployment configuration that uses it. Remove the value from tracked files and use an environment variable or an inert example value. Verify that the application works with the replacement.
+3. Rerun the scan. A deletion commit leaves the old value in history. If the history scan still flags a revoked credential, record the provider, affected commit, revocation date and redacted proof of revocation. Ask a maintainer to review that evidence and decide whether to accept the specific historical finding by its fingerprint or coordinate history cleanup. [GitHub guidance on exposed credentials](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository#about-removing-sensitive-data-from-a-repository)
+
+**False positive**
+
+1. Confirm where the value comes from. For example, a test fixture may generate an inert token locally. Record the reason it is safe using the rule and location.
+2. Prefer replacing the value with a clearly inert placeholder. If the original shape is required, submit a reviewed change to the root `.gitleaksignore` with the exact `Fingerprint` from the redacted finding. Explain the exception in the pull request and keep it limited to that fingerprint. [Gitleaks documentation on fingerprints](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#gitleaksignore)
+3. Rerun **Secret scanning** to confirm the exception works. Run `bun run verify:secrets` to confirm that the scanner still detects a synthetic token in both current files and history.
