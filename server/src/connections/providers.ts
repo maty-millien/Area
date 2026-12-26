@@ -15,6 +15,7 @@ type Provider = {
   tokenUrl: string
   scope: string
   params: Record<string, string>
+  refreshes: boolean
 }
 
 export const providers: Record<ProviderId, Provider> = {
@@ -28,7 +29,8 @@ export const providers: Record<ProviderId, Provider> = {
       "https://www.googleapis.com/auth/gmail.send",
       "https://www.googleapis.com/auth/calendar.events"
     ].join(" "),
-    params: { access_type: "offline", prompt: "consent" }
+    params: { access_type: "offline", prompt: "consent" },
+    refreshes: true
   },
   github: {
     name: "GitHub",
@@ -36,7 +38,8 @@ export const providers: Record<ProviderId, Provider> = {
     authorizeUrl: "https://github.com/login/oauth/authorize",
     tokenUrl: "https://github.com/login/oauth/access_token",
     scope: "repo",
-    params: {}
+    params: {},
+    refreshes: false
   },
   discord: {
     name: "Discord",
@@ -44,7 +47,8 @@ export const providers: Record<ProviderId, Provider> = {
     authorizeUrl: "https://discord.com/oauth2/authorize",
     tokenUrl: "https://discord.com/api/oauth2/token",
     scope: "identify bot",
-    params: { permissions: "68608" }
+    params: { permissions: "68608" },
+    refreshes: false
   }
 }
 

@@ -1,6 +1,11 @@
 import { open, seal } from "@server/src/connections/crypto"
-import { parseTokens, type Tokens } from "@server/src/connections/oauth"
-import type { ProviderId } from "@server/src/connections/providers"
+import {
+  parseTokens,
+  ReconnectNeeded,
+  refreshTokens,
+  type Tokens
+} from "@server/src/connections/oauth"
+import { type ProviderId, providers } from "@server/src/connections/providers"
 import { db } from "@server/src/db/client"
 import { connections } from "@server/src/db/schema"
 import { and, eq } from "drizzle-orm"
@@ -39,13 +44,72 @@ export const connectedProviders = async (userId: string) =>
     ).map(row => row.provider)
   )
 
-export const readTokens = async (
-  userId: string,
-  provider: ProviderId
-): Promise<Tokens | undefined> => {
+const readConnection = async (userId: string, provider: ProviderId) => {
   const [row] = await db
     .select()
     .from(connections)
     .where(owned(userId, provider))
-  return row && parseTokens(open(row, context(userId, provider)))
+  return (
+    row && { row, tokens: parseTokens(open(row, context(userId, provider))) }
+  )
+}
+
+export const readTokens = async (
+  userId: string,
+  provider: ProviderId
+): Promise<Tokens | undefined> =>
+  (await readConnection(userId, provider))?.tokens
+
+const refreshMarginMs = 5 * 60_000
+const refreshing = new Map<string, Promise<Tokens | undefined>>()
+
+const expiresWithin = ({ expiresAt }: Tokens, marginMs: number) =>
+  expiresAt !== undefined && expiresAt - Date.now() <= marginMs
+
+const refreshConnection = async (
+  userId: string,
+  provider: ProviderId
+): Promise<Tokens | undefined> => {
+  const connection = await readConnection(userId, provider)
+  if (!connection || !expiresWithin(connection.tokens, refreshMarginMs))
+    return connection?.tokens
+  const { row, tokens } = connection
+  let renewed: Tokens
+  try {
+    renewed = await refreshTokens(provider, tokens)
+  } catch (error) {
+    const latest = await readConnection(userId, provider)
+    if (!latest?.row.iv.equals(row.iv)) return latest?.tokens
+    const revoked = error instanceof ReconnectNeeded && tokens.refreshToken
+    if (revoked || expiresWithin(tokens, 0)) throw error
+    return tokens
+  }
+  const updated = await db
+    .update(connections)
+    .set({
+      ...seal(JSON.stringify(renewed), context(userId, provider)),
+      updatedAt: new Date()
+    })
+    .where(and(eq(connections.id, row.id), eq(connections.iv, row.iv)))
+    .returning({ id: connections.id })
+  return updated.length > 0 ? renewed : readTokens(userId, provider)
+}
+
+export const freshTokens = async (
+  userId: string,
+  provider: ProviderId
+): Promise<Tokens | undefined> => {
+  const tokens = await readTokens(userId, provider)
+  if (
+    !tokens ||
+    !providers[provider].refreshes ||
+    !expiresWithin(tokens, refreshMarginMs)
+  )
+    return tokens
+  const key = context(userId, provider)
+  const pending =
+    refreshing.get(key) ??
+    refreshConnection(userId, provider).finally(() => refreshing.delete(key))
+  refreshing.set(key, pending)
+  return pending
 }
