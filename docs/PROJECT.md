@@ -38,7 +38,7 @@ Discord uses OAuth2 with the `bot` scope, so the bot reads and posts in the serv
 | SEC-CRYPTO  | 2   | Nawfal  | A stolen dump gives no usable service token, and an altered token is refused               | `server/src/connections/crypto.ts`, `server/tests/crypto.test.ts`, the `connections` table          | Partial: dump before and after, rotation and evidence note left |
 | ENG-EXT     | 2   | Maty    | A new Action or REAction touches only its file and its registration                        | [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md), `git show --stat 50de85f`, `/about.json`                  | Delivered                                                       |
 | SYS-HEALTH  | 1   | Sefkan  | One request within a second names the failing dependency                                   | `GET /api/health`, `server/tests/health.test.ts`, `docker pause area-db` turns `database` to `down` | Delivered                                                       |
-| SYS-SECRETS | 1   | Sefkan  | No secret in the repository, its history, an image or a log; a clone runs from the example | `.env.example` and its [description](README.md#run-with-docker-compose)                             | Partial: secret scanning over the history left                  |
+| SYS-SECRETS | 1   | Sefkan  | No secret in the repository, its history, an image or a log; a clone runs from the example | `.env.example` and its [description](README.md#run-with-docker-compose)                             | Partial: scan and [proof](#sys-secrets-evidence) in place       |
 | SEC-DEPS    | 1   | Amayyas | A vulnerable dependency fails the pull request that brings it                              | [Evidence](#sec-deps-evidence), `.github/workflows/dependencies.yml`                                | Delivered                                                       |
 | ENG-ADR     | 1   | Sefkan  | Anyone joining later finds why each structural choice was made                             | [Three records](adr/), each saying why it deserved one                                              | Delivered                                                       |
 
@@ -120,3 +120,37 @@ git checkout -- server/package.json bun.lock && bun install
 **Result (2026-12-22).** `main` passes with five accepted `moderate` advisories, listed in the run summary: three in `css-what` through `react-native-svg/css`, which the app never imports, and two in `minimatch` through `@expo/fingerprint`, used only at build time. The `high` advisory GHSA-rwwr-mcmf-whxp hit `plist@3.1.1`, which Expo's config plugins pull in through `xcode` and `simple-plist`. No release of `simple-plist` accepts a fixed `plist`, so an `overrides` entry in the root `package.json` forces `plist` 5, where it is fixed. An iOS `expo prebuild` writes the same files with both versions. `plist` 5 is published as ES modules only, which `simple-plist` can load from Node 20.19 on; our builds run Node 24 and 26. We drop the override once `simple-plist` accepts a fixed `plist`. The same evening, GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr hit `domutils@3.2.2`, which `react-native-svg` pulls in through `css-select` 5, a package that only accepts `domutils` 3. A second override forces `domutils` 4.1 ([#94](https://github.com/maty-millien/Area/pull/94)). `domutils` 4 no longer exports `isTag`, so `css-select` breaks with its default adapter; only `react-native-svg/css` uses it, and the app never imports that entry. We drop this override once `css-select` accepts `domutils` 4. Accepting a `high` advisory instead needs a reviewed `--ignore=<id>` in the workflow.
 
 **Limits.** Only npm packages are scanned, not Docker images, Gradle or the Bun runtime. Unreported flaws pass. Severity ignores whether our code reaches the flaw. Without branch protection, the rule never to merge a failing check is a team rule.
+
+## SYS-SECRETS evidence
+
+**Scenario.** A contributor commits a token, then removes it in a later commit. A scan of the current files passes while the token is still in Git history.
+
+**Reproduction.** With Docker running, execute `bun run verify:secrets` from the repository root. The command creates a disposable repository, generates a synthetic token locally, and runs the same two Gitleaks steps as the [CI workflow](../.github/workflows/secret-scanning.yml). The fixture is removed after the run. The synthetic token never enters the AREA repository.
+
+**Observed results.** Both scans pass on the clean fixture. The file scan detects the synthetic token when it is committed. After deletion in a new commit, the file scan passes again and the history scan still returns exit code 1. The verification checks that the token value stays masked in both findings.
+
+### When a scan fails
+
+Open the **Secret scanning** run in GitHub Actions. Identify which step failed using the redacted output. A finding lists the rule, file and line, plus the commit for a history finding. Share only the run link and those details with the maintainer. Keep credential values out of issues, pull requests, messages and screenshots. Treat a finding as a real secret until its origin is confirmed.
+
+**Real secret**
+
+1. Pause the merge and notify the credential owner privately. Revoke the exposed credential, or rotate it and verify that the old value is disabled.
+2. Update the GitHub Actions secret or deployment configuration that uses it. Remove the value from tracked files and use an environment variable or an inert example value. Verify that the application works with the replacement.
+3. Rerun the scan. A deletion commit leaves the old value in history. If the history scan still flags a revoked credential, record the provider, affected commit, revocation date and redacted proof of revocation. Ask a maintainer to review that evidence and decide whether to accept the specific historical finding by its fingerprint or coordinate history cleanup. [GitHub guidance on exposed credentials](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository#about-removing-sensitive-data-from-a-repository)
+
+**False positive**
+
+1. Confirm where the value comes from. For example, a test fixture may generate an inert token locally. Record the reason it is safe using the rule and location.
+2. Prefer replacing the value with a clearly inert placeholder. If the original shape is required, submit a reviewed change to the root `.gitleaksignore` with the exact `Fingerprint` from the redacted finding. Explain the exception in the pull request and keep it limited to that fingerprint. [Gitleaks documentation on fingerprints](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#gitleaksignore)
+3. Rerun **Secret scanning** to confirm the exception works. Run `bun run verify:secrets` to confirm that the scanner still detects a synthetic token in both current files and history.
+
+### Related SYS-SECRETS evidence
+
+The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available.
+
+| What to verify                                                                                 | Evidence tracker                                                                     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Startup accepts documented configuration and rejects invalid settings without exposing values. | [#86 — Startup configuration](https://github.com/maty-millien/Area/issues/86)        |
+| The server and web images contain no embedded secrets and the check detects a synthetic leak.  | [#87 — Docker image scan](https://github.com/maty-millien/Area/issues/87)            |
+| A fresh checkout starts from the documented example configuration and passes the smoke check.  | [#88 — Clean-clone acceptance check](https://github.com/maty-millien/Area/issues/88) |
