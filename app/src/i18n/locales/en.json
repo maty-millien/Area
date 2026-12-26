@@ -280,6 +280,7 @@
       "blankBody": "Choose the trigger and the steps yourself.",
       "noAccount": "No account needed",
       "needs": "Needs {{services}}",
+      "back": "Back to templates",
       "apply": "Use this template"
     },
     "valuesFor": "Values for {{field}}",

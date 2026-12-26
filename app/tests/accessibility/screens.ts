@@ -365,5 +365,16 @@ test.describe("signed in", () => {
       await openWorkflow(page, name)
       await scan(page, name)
     })
+
+    test("a template form gives the focus back to its card", async ({
+      page
+    }) => {
+      await page.goto("/workflows/new")
+      await button(page, /^Morning frost alert/).press("Enter")
+      await expect(page.getByLabel("Latitude")).toBeFocused()
+      await scan(page, "New workflow")
+      await button(page, "Back to templates").press("Enter")
+      await expect(button(page, /^Morning frost alert/)).toBeFocused()
+    })
   })
 })
