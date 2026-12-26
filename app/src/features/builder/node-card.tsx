@@ -28,6 +28,7 @@ import { fieldsOf } from "@/src/features/builder/schema-form"
 import { serviceOf } from "@/src/lib/services"
 import { font, ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
+import { FieldError } from "@/src/ui/field"
 import { ServiceIcon } from "@/src/ui/service-icon"
 
 declare module "react-native" {
@@ -232,6 +233,7 @@ export function NodeCard({
                 label={t(
                   isTrigger ? "builder.triggerType" : "builder.chooseReaction"
                 )}
+                errorId={typeIssue ? `${pickerId}-error` : undefined}
                 groups={typeGroups(catalog, kind, text.labels)}
                 selected={type || null}
                 onSelect={chooseType}
@@ -246,11 +248,10 @@ export function NodeCard({
                 autoFocus={false}
                 layout="grid"
               />
-              {typeIssue ? (
-                <Text style={[ui.hint, { color: colors.errorFg }]}>
-                  {text.issueMessage(typeIssue)}
-                </Text>
-              ) : null}
+              <FieldError
+                id={pickerId}
+                error={typeIssue ? text.issueMessage(typeIssue) : undefined}
+              />
             </View>
           ) : (
             <View style={styles.about}>

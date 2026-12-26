@@ -83,6 +83,12 @@ const enterWrongCode = async (page: Page) => {
 const weather = "Météo de Montpellier"
 const github = "CI cassée sur main"
 
+const newWorkflow = async (page: Page, control?: string | RegExp) => {
+  await page.goto("/workflows/new")
+  await button(page, /^Start from scratch/).click()
+  if (control) await button(page, control).click()
+}
+
 const signedOut = [
   { screen: "sign in", title: "Welcome back", path: "/sign-in" },
   { screen: "sign up", title: "Create an account", path: "/sign-up" }
@@ -375,6 +381,13 @@ test.describe("signed in", () => {
       await scan(page, "New workflow")
       await button(page, "Back to templates").press("Enter")
       await expect(button(page, /^Morning frost alert/)).toBeFocused()
+    })
+
+    test("a step without a type says so on its list", async ({ page }) => {
+      await newWorkflow(page, "Create workflow")
+      await expect(page.getByRole("listbox")).toHaveAccessibleDescription(
+        "Choose what this step does"
+      )
     })
   })
 })
