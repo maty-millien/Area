@@ -157,6 +157,38 @@ describe("coming back from the provider", () => {
     expect((await connected()).github).toBe(true)
   })
 
+  it("accepts the extra parameters Discord adds after installing the bot", async () => {
+    process.env.DISCORD_CLIENT_ID = "discord-client"
+    process.env.DISCORD_CLIENT_SECRET = "discord-secret"
+    const fetch = answer({
+      access_token: "discord_secret",
+      guild: { id: "42" }
+    })
+    try {
+      const state =
+        (await startConnect("discord")).searchParams.get("state") ?? ""
+      const response = await callback("discord", {
+        code: "abc",
+        state,
+        iss: "https://discord.com",
+        guild_id: "42",
+        permissions: "68608"
+      })
+      expect(response.status).toBe(302)
+      expect(response.headers.get("location")).toBe(
+        "area://settings?connected=discord"
+      )
+    } finally {
+      fetch.mockRestore()
+      delete process.env.DISCORD_CLIENT_ID
+      delete process.env.DISCORD_CLIENT_SECRET
+    }
+    expect(await readTokens(userId, "discord")).toEqual({
+      accessToken: "discord_secret",
+      guildId: "42"
+    })
+  })
+
   it("returns the provider's error when the user refuses", async () => {
     const state = (await startConnect()).searchParams.get("state") ?? ""
     const response = await callback("github", { error: "access_denied", state })
