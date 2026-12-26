@@ -83,6 +83,18 @@ const enterWrongCode = async (page: Page) => {
 const weather = "Météo de Montpellier"
 const github = "CI cassée sur main"
 
+const editGithub = async (page: Page, control?: string | RegExp) => {
+  await openWorkflow(page, github)
+  await button(page, "Edit").click()
+  await expect(button(page, /Create an issue/)).toBeVisible()
+  if (control) await button(page, control).click()
+}
+
+const editIssueStep = async (page: Page, control: string | RegExp) => {
+  await editGithub(page, /Create an issue/)
+  await button(page, control).click()
+}
+
 const newWorkflow = async (page: Page, control?: string | RegExp) => {
   await page.goto("/workflows/new")
   await button(page, /^Start from scratch/).click()
@@ -126,13 +138,50 @@ const signedIn: {
     title: "New workflow",
     open: page => page.goto("/workflows/new")
   },
+  { screen: "edit workflow", title: "Edit workflow", open: editGithub }
+]
+
+const builderStates: {
+  state: string
+  title: string
+  shows: "listbox" | "alert"
+  open: (page: Page) => Promise<unknown>
+}[] = [
   {
-    screen: "edit workflow",
+    state: "choosing the trigger",
+    title: "New workflow",
+    shows: "listbox",
+    open: newWorkflow
+  },
+  {
+    state: "problems to fix",
+    title: "New workflow",
+    shows: "alert",
+    open: page => newWorkflow(page, "Create workflow")
+  },
+  {
+    state: "values for a field",
     title: "Edit workflow",
-    open: async page => {
-      await openWorkflow(page, github)
-      await button(page, "Edit").click()
-    }
+    shows: "listbox",
+    open: page => editIssueStep(page, "Value to insert in Title")
+  },
+  {
+    state: "removing a step others use",
+    title: "Edit workflow",
+    shows: "alert",
+    open: page => editIssueStep(page, /^Remove If yes/)
+  },
+  {
+    state: "values for the condition",
+    title: "Edit workflow",
+    shows: "listbox",
+    open: page => editGithub(page, /^Value to compare/)
+  },
+  {
+    state: "removing a condition with steps",
+    title: "Edit workflow",
+    shows: "alert",
+    open: page => editGithub(page, "Remove the condition")
   }
 ]
 
@@ -297,6 +346,13 @@ test.describe("signed in", () => {
   })
 
   test.describe("builder", () => {
+    for (const { state, title, shows, open } of builderStates)
+      test(state, async ({ page }) => {
+        await open(page)
+        await expect(page.getByRole(shows)).toBeVisible()
+        await scan(page, title)
+      })
+
     test("a whole workflow with the keyboard only", async ({ page }) => {
       const { keyboard } = page
       const pick = async (name: string) => {
