@@ -16,6 +16,7 @@ export const focusKeys = {
   add: (list: ListName) => `add:${list}`,
   addCondition: "condition:add",
   removeCondition: "condition:remove",
+  save: "save",
   summary: "summary"
 }
 

@@ -360,6 +360,7 @@ test.describe("signed in", () => {
       await keyboard.press("Enter")
 
       await expect(page.getByRole("alert")).toContainText("Workflow created")
+      await expect(button(page, "Save")).toBeFocused()
       await scan(page, "Edit workflow")
       await openWorkflow(page, name)
       await scan(page, name)

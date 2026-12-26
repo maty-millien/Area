@@ -148,6 +148,7 @@ export function ActionBar({
   const colors = useColors()
   const { t } = useTranslation()
   const { bottom } = useSafeAreaInsets()
+  const { register } = useBuilder()
   const top = placement === "top"
   return (
     <View
@@ -170,6 +171,7 @@ export function ActionBar({
             onPress={onCancel}
           />
           <Button
+            ref={register(focusKeys.save)}
             label={t(isNew ? "builder.create" : "builder.save")}
             busy={saving}
             onPress={onSave}
