@@ -26,6 +26,10 @@
     "dismissAll": "Tout masquer",
     "dismissAllNamed_one": "Tout masquer, {{count}} notification",
     "dismissAllNamed_other": "Tout masquer, {{count}} notifications",
+    "completed": "Fait : {{message}}",
+    "dismissed": "Masquée : {{message}}",
+    "dismissedAll_one": "{{count}} notification masquée",
+    "dismissedAll_other": "{{count}} notifications masquées",
     "empty": {
       "tasks": {
         "title": "Rien à faire",
@@ -221,7 +225,6 @@
     "title": "Réglages",
     "language": "Langue",
     "account": "Compte",
-    "signedInAs": "Connecté en tant que {{email}}",
     "signOut": "Se déconnecter",
     "changeServer": "Changer l'adresse du serveur",
     "intro": "Vos comptes, votre langue et votre session.",

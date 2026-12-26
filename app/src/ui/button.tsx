@@ -56,13 +56,7 @@ export function Button({
         Icon ? styles.iconButton : undefined,
         {
           backgroundColor: hovered ? hoverFill : fill,
-          opacity: disabled
-            ? 0.45
-            : pressed || busy
-              ? 0.8
-              : hovered && variant === "primary"
-                ? 0.9
-                : 1
+          opacity: disabled ? 0.45 : pressed ? 0.8 : 1
         },
         focused && {
           outlineStyle: "solid",

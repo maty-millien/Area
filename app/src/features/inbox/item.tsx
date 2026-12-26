@@ -1,13 +1,19 @@
-import { useState } from "react"
+import { type ComponentRef, type Ref, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import {
+  type KeyDownEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from "react-native"
 import EmptyCircleIcon from "rn-remixicon/checkbox-blank-circle-line"
 import CheckedCircleIcon from "rn-remixicon/checkbox-circle-fill"
 import CircleIcon from "rn-remixicon/checkbox-circle-line"
 import CloseIcon from "rn-remixicon/close-line"
 import BellIcon from "rn-remixicon/notification-3-line"
 
-import { formatDateTime, formatRelative } from "@/src/lib/format"
+import { formatRelative } from "@/src/lib/format"
 import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
 
@@ -18,10 +24,14 @@ export type InboxEntry = {
   createdAt: string
 }
 
+type Control = Ref<ComponentRef<typeof Pressable>>
+
 function TaskCheck({
+  ref,
   message,
   onPress
 }: {
+  ref?: Control
   message: string
   onPress: () => void
 }) {
@@ -31,16 +41,25 @@ function TaskCheck({
   const [done, setDone] = useState(false)
   const { focused, ...focusEvents } = useKeyboardFocus()
   const Icon = done ? CheckedCircleIcon : hovered ? CircleIcon : EmptyCircleIcon
+  const complete = () => {
+    setDone(true)
+    onPress()
+  }
+  const onKeyDown = (event: KeyDownEvent) => {
+    const { key } = event.nativeEvent
+    if (done || (key !== " " && key !== "Spacebar")) return
+    event.preventDefault()
+    complete()
+  }
   return (
     <Pressable
+      ref={ref}
       role="checkbox"
       aria-checked={done}
       aria-label={t("inbox.completeNamed", { message })}
       disabled={done}
-      onPress={() => {
-        setDone(true)
-        onPress()
-      }}
+      onPress={complete}
+      onKeyDown={onKeyDown}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       {...focusEvents}
@@ -64,9 +83,11 @@ function TaskCheck({
 }
 
 export function InboxItem({
+  ref,
   item,
   onRemove
 }: {
+  ref?: Control
   item: InboxEntry
   onRemove: () => void
 }) {
@@ -75,7 +96,7 @@ export function InboxItem({
   return (
     <View role="listitem" style={styles.row}>
       {item.task ? (
-        <TaskCheck message={item.message} onPress={onRemove} />
+        <TaskCheck ref={ref} message={item.message} onPress={onRemove} />
       ) : (
         <View style={styles.target}>
           <View
@@ -90,10 +111,7 @@ export function InboxItem({
         <Text style={[ui.body, styles.message, { color: colors.text }]}>
           {item.message}
         </Text>
-        <Text
-          aria-label={formatDateTime(item.createdAt, i18n.language)}
-          style={[ui.hint, { color: colors.muted }]}
-        >
+        <Text style={[ui.hint, { color: colors.muted }]}>
           {t(item.task ? "inbox.taskMeta" : "inbox.notificationMeta", {
             time: formatRelative(item.createdAt, i18n.language)
           })}
@@ -101,6 +119,7 @@ export function InboxItem({
       </View>
       {item.task ? null : (
         <Button
+          ref={ref}
           variant="ghost"
           icon={CloseIcon}
           label={t("inbox.dismiss")}

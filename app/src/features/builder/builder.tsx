@@ -11,7 +11,6 @@ import {
   NameInput,
   type SaveStatus
 } from "@/src/features/builder/action-bar"
-import { useAnnounce } from "@/src/features/builder/announcer"
 import type { Catalog } from "@/src/features/builder/catalog"
 import { checkDraft } from "@/src/features/builder/check"
 import { ConditionSection } from "@/src/features/builder/condition-section"
@@ -42,6 +41,7 @@ import { StepList } from "@/src/features/builder/step-list"
 import { Templates } from "@/src/features/builder/template-picker"
 import { useBuilderText } from "@/src/features/builder/text"
 import { Alert } from "@/src/ui/alert"
+import { useAnnounce } from "@/src/ui/announcer"
 import { RequestFailure } from "@/src/ui/status"
 
 const wideBar = 768

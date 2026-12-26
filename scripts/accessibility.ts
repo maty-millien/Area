@@ -18,6 +18,8 @@ Object.assign(process.env, {
   BETTER_AUTH_URL: api,
   BETTER_AUTH_SECRET: secret,
   CONNECTIONS_KEY: secret,
+  BREVO_API_KEY: "",
+  BREVO_EMAIL_SENDER: "",
   EXPO_PUBLIC_API_URL: api,
   ACCESSIBILITY_WEB_URL: `http://localhost:${webPort}`,
   ACCESSIBILITY_EMAIL: demo.email,
