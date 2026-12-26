@@ -144,3 +144,13 @@ Open the **Secret scanning** run in GitHub Actions. Identify which step failed u
 1. Confirm where the value comes from. For example, a test fixture may generate an inert token locally. Record the reason it is safe using the rule and location.
 2. Prefer replacing the value with a clearly inert placeholder. If the original shape is required, submit a reviewed change to the root `.gitleaksignore` with the exact `Fingerprint` from the redacted finding. Explain the exception in the pull request and keep it limited to that fingerprint. [Gitleaks documentation on fingerprints](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#gitleaksignore)
 3. Rerun **Secret scanning** to confirm the exception works. Run `bun run verify:secrets` to confirm that the scanner still detects a synthetic token in both current files and history.
+
+### Related SYS-SECRETS evidence
+
+The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available.
+
+| What to verify                                                                                 | Evidence tracker                                                                     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Startup accepts documented configuration and rejects invalid settings without exposing values. | [#86 — Startup configuration](https://github.com/maty-millien/Area/issues/86)        |
+| The server and web images contain no embedded secrets and the check detects a synthetic leak.  | [#87 — Docker image scan](https://github.com/maty-millien/Area/issues/87)            |
+| A fresh checkout starts from the documented example configuration and passes the smoke check.  | [#88 — Clean-clone acceptance check](https://github.com/maty-millien/Area/issues/88) |
