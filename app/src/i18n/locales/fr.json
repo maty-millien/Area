@@ -280,6 +280,7 @@
       "blankBody": "Choisissez vous-même le déclencheur et les étapes.",
       "noAccount": "Aucun compte requis",
       "needs": "Nécessite {{services}}",
+      "back": "Retour aux modèles",
       "apply": "Utiliser ce modèle"
     },
     "valuesFor": "Valeurs pour {{field}}",

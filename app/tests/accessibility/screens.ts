@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright"
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 const tags = [
   "wcag2a",
@@ -48,6 +48,24 @@ const openRun = async (page: Page, name: string, status: string) => {
   await page.waitForURL("**/runs/*")
 }
 
+const pressUntil = async (
+  page: Page,
+  key: string,
+  target: Locator,
+  presses = 80
+): Promise<void> => {
+  if (await target.evaluate(element => element === document.activeElement))
+    return
+  expect(presses, `${key} reaches ${target.toString()}`).toBeGreaterThan(0)
+  await page.keyboard.press(key)
+  await pressUntil(page, key, target, presses - 1)
+}
+
+const tabTo = (page: Page, target: Locator) => pressUntil(page, "Tab", target)
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name })
+
 const signUpNewAccount = async (page: Page) => {
   await page.goto("/sign-up")
   await page.getByLabel("Name").fill("Ada")
@@ -64,6 +82,24 @@ const enterWrongCode = async (page: Page) => {
 
 const weather = "Météo de Montpellier"
 const github = "CI cassée sur main"
+
+const editGithub = async (page: Page, control?: string | RegExp) => {
+  await openWorkflow(page, github)
+  await button(page, "Edit").click()
+  await expect(button(page, /Create an issue/)).toBeVisible()
+  if (control) await button(page, control).click()
+}
+
+const editIssueStep = async (page: Page, control: string | RegExp) => {
+  await editGithub(page, /Create an issue/)
+  await button(page, control).click()
+}
+
+const newWorkflow = async (page: Page, control?: string | RegExp) => {
+  await page.goto("/workflows/new")
+  await button(page, /^Start from scratch/).click()
+  if (control) await button(page, control).click()
+}
 
 const signedOut = [
   { screen: "sign in", title: "Welcome back", path: "/sign-in" },
@@ -102,13 +138,50 @@ const signedIn: {
     title: "New workflow",
     open: page => page.goto("/workflows/new")
   },
+  { screen: "edit workflow", title: "Edit workflow", open: editGithub }
+]
+
+const builderStates: {
+  state: string
+  title: string
+  shows: "listbox" | "alert"
+  open: (page: Page) => Promise<unknown>
+}[] = [
   {
-    screen: "edit workflow",
+    state: "choosing the trigger",
+    title: "New workflow",
+    shows: "listbox",
+    open: newWorkflow
+  },
+  {
+    state: "problems to fix",
+    title: "New workflow",
+    shows: "alert",
+    open: page => newWorkflow(page, "Create workflow")
+  },
+  {
+    state: "values for a field",
     title: "Edit workflow",
-    open: async page => {
-      await openWorkflow(page, github)
-      await page.getByRole("button", { name: "Edit" }).click()
-    }
+    shows: "listbox",
+    open: page => editIssueStep(page, "Value to insert in Title")
+  },
+  {
+    state: "removing a step others use",
+    title: "Edit workflow",
+    shows: "alert",
+    open: page => editIssueStep(page, /^Remove If yes/)
+  },
+  {
+    state: "values for the condition",
+    title: "Edit workflow",
+    shows: "listbox",
+    open: page => editGithub(page, /^Value to compare/)
+  },
+  {
+    state: "removing a condition with steps",
+    title: "Edit workflow",
+    shows: "alert",
+    open: page => editGithub(page, "Remove the condition")
   }
 ]
 
@@ -268,6 +341,122 @@ test.describe("signed in", () => {
       await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused()
       await expect(page.locator("[aria-live=polite]")).toHaveText(
         /notifications dismissed$/
+      )
+    })
+  })
+
+  test.describe("builder", () => {
+    for (const { state, title, shows, open } of builderStates)
+      test(state, async ({ page }) => {
+        await open(page)
+        await expect(page.getByRole(shows)).toBeVisible()
+        await scan(page, title)
+      })
+
+    test("a whole workflow with the keyboard only", async ({ page }) => {
+      const { keyboard } = page
+      const pick = async (name: string) => {
+        await expect(page.locator("[role=option]:focus")).toBeVisible()
+        await pressUntil(page, "ArrowDown", page.getByRole("option", { name }))
+        await keyboard.press("Enter")
+      }
+
+      await page.goto("/workflows/new")
+      await tabTo(page, button(page, /^Start from scratch/))
+      await keyboard.press("Enter")
+      await pick("Every N minutes")
+      await expect(page.getByLabel("Minutes between runs")).toBeFocused()
+      await keyboard.type("30")
+
+      await tabTo(page, button(page, "Add a step"))
+      await keyboard.press("Enter")
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        "Step 1 added"
+      )
+      await pick("Convert to local time")
+      const timestamp = page.getByRole("textbox", { name: "Timestamp" })
+      await expect(timestamp).toBeFocused()
+      await keyboard.press("Shift+Tab")
+      await expect(button(page, "Value to insert in Timestamp")).toBeFocused()
+      await keyboard.press("Enter")
+      await pick("Time")
+      await expect(timestamp).toBeFocused()
+      await expect(timestamp).toHaveValue("{{ trigger.time }}")
+      await tabTo(page, page.getByRole("textbox", { name: "Time zone" }))
+      await keyboard.type("Europe/Paris")
+
+      await tabTo(page, button(page, "Add a condition"))
+      await keyboard.press("Enter")
+      await expect(button(page, /^Value to compare/)).toBeFocused()
+      await keyboard.press("Enter")
+      await pick("Weekday")
+      await expect(button(page, /^Value to compare.*Weekday/)).toBeFocused()
+      await tabTo(page, page.getByRole("radio", { name: "equals" }))
+      await keyboard.press("ArrowRight")
+      await expect(page.getByRole("radio", { name: "contains" })).toBeChecked()
+      await tabTo(page, page.getByRole("textbox", { name: "Fixed value" }))
+      await keyboard.type("day")
+
+      await tabTo(page, button(page, "Add a step to If yes"))
+      await keyboard.press("Enter")
+      await pick("Send a notification")
+      await keyboard.type("A new day")
+      await tabTo(page, button(page, "Add a step to If no"))
+      await keyboard.press("Enter")
+      await pick("Create a task")
+
+      const name = `Keyboard ${crypto.randomUUID()}`
+      await tabTo(page, page.getByRole("textbox", { name: "Workflow name" }))
+      await keyboard.type(name)
+      await tabTo(page, button(page, "Create workflow"))
+      await keyboard.press("Enter")
+      const problem = page.getByRole("link", {
+        name: "If no · step 1, Task to complete: Fill in this field"
+      })
+      await expect(problem).toBeFocused()
+      await keyboard.press("Enter")
+      const task = page.getByRole("textbox", { name: "Task to complete" })
+      await expect(task).toBeFocused()
+      await keyboard.type("Check the calendar")
+      await tabTo(page, button(page, "Create workflow"))
+      await keyboard.press("Enter")
+
+      await expect(page.getByRole("alert")).toContainText("Workflow created")
+      await expect(button(page, "Save")).toBeFocused()
+      await scan(page, "Edit workflow")
+      await openWorkflow(page, name)
+      await scan(page, name)
+    })
+
+    test("moving and removing a step keeps the focus", async ({ page }) => {
+      await editGithub(page)
+      const live = page.locator("[aria-live=polite]")
+      await button(page, /Post a message in a channel/).press("Enter")
+      await button(page, "Move If yes · step 2 up").press("Enter")
+      await expect(button(page, "Move If yes · step 1 down")).toBeFocused()
+      await expect(live).toHaveText("Moved to position 1 of 2")
+      await button(page, "Remove If yes · step 1").press("Enter")
+      await expect(
+        button(page, /^If yes · step 1.*Create an issue/)
+      ).toBeFocused()
+      await expect(live).toHaveText("If yes · step 1 removed")
+    })
+
+    test("a template form gives the focus back to its card", async ({
+      page
+    }) => {
+      await page.goto("/workflows/new")
+      await button(page, /^Morning frost alert/).press("Enter")
+      await expect(page.getByLabel("Latitude")).toBeFocused()
+      await scan(page, "New workflow")
+      await button(page, "Back to templates").press("Enter")
+      await expect(button(page, /^Morning frost alert/)).toBeFocused()
+    })
+
+    test("a step without a type says so on its list", async ({ page }) => {
+      await newWorkflow(page, "Create workflow")
+      await expect(page.getByRole("listbox")).toHaveAccessibleDescription(
+        "Choose what this step does"
       )
     })
   })

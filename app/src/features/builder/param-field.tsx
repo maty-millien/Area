@@ -195,7 +195,12 @@ function ValueButton({
         fill={colors.secondary}
         aria-hidden
       />
-      <Text style={[ui.hint, { color: colors.secondary }]}>
+      <Text
+        style={[
+          ui.hint,
+          { color: hovered || open ? colors.text : colors.secondary }
+        ]}
+      >
         {t("builder.valueButton")}
       </Text>
     </Pressable>
