@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright"
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 const tags = [
   "wcag2a",
@@ -47,6 +47,24 @@ const openRun = async (page: Page, name: string, status: string) => {
   await page.getByRole("link", { name: status }).first().click()
   await page.waitForURL("**/runs/*")
 }
+
+const pressUntil = async (
+  page: Page,
+  key: string,
+  target: Locator,
+  presses = 80
+): Promise<void> => {
+  if (await target.evaluate(element => element === document.activeElement))
+    return
+  expect(presses, `${key} reaches ${target.toString()}`).toBeGreaterThan(0)
+  await page.keyboard.press(key)
+  await pressUntil(page, key, target, presses - 1)
+}
+
+const tabTo = (page: Page, target: Locator) => pressUntil(page, "Tab", target)
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name })
 
 const signUpNewAccount = async (page: Page) => {
   await page.goto("/sign-up")
@@ -107,7 +125,7 @@ const signedIn: {
     title: "Edit workflow",
     open: async page => {
       await openWorkflow(page, github)
-      await page.getByRole("button", { name: "Edit" }).click()
+      await button(page, "Edit").click()
     }
   }
 ]
@@ -269,6 +287,82 @@ test.describe("signed in", () => {
       await expect(page.locator("[aria-live=polite]")).toHaveText(
         /notifications dismissed$/
       )
+    })
+  })
+
+  test.describe("builder", () => {
+    test("a whole workflow with the keyboard only", async ({ page }) => {
+      const { keyboard } = page
+      const pick = async (name: string) => {
+        await expect(page.locator("[role=option]:focus")).toBeVisible()
+        await pressUntil(page, "ArrowDown", page.getByRole("option", { name }))
+        await keyboard.press("Enter")
+      }
+
+      await page.goto("/workflows/new")
+      await tabTo(page, button(page, /^Start from scratch/))
+      await keyboard.press("Enter")
+      await pick("Every N minutes")
+      await expect(page.getByLabel("Minutes between runs")).toBeFocused()
+      await keyboard.type("30")
+
+      await tabTo(page, button(page, "Add a step"))
+      await keyboard.press("Enter")
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        "Step 1 added"
+      )
+      await pick("Convert to local time")
+      const timestamp = page.getByRole("textbox", { name: "Timestamp" })
+      await expect(timestamp).toBeFocused()
+      await keyboard.press("Shift+Tab")
+      await expect(button(page, "Value to insert in Timestamp")).toBeFocused()
+      await keyboard.press("Enter")
+      await pick("Time")
+      await expect(timestamp).toBeFocused()
+      await expect(timestamp).toHaveValue("{{ trigger.time }}")
+      await tabTo(page, page.getByRole("textbox", { name: "Time zone" }))
+      await keyboard.type("Europe/Paris")
+
+      await tabTo(page, button(page, "Add a condition"))
+      await keyboard.press("Enter")
+      await expect(button(page, /^Value to compare/)).toBeFocused()
+      await keyboard.press("Enter")
+      await pick("Weekday")
+      await expect(button(page, /^Value to compare.*Weekday/)).toBeFocused()
+      await tabTo(page, page.getByRole("radio", { name: "equals" }))
+      await keyboard.press("ArrowRight")
+      await expect(page.getByRole("radio", { name: "contains" })).toBeChecked()
+      await tabTo(page, page.getByRole("textbox", { name: "Fixed value" }))
+      await keyboard.type("day")
+
+      await tabTo(page, button(page, "Add a step to If yes"))
+      await keyboard.press("Enter")
+      await pick("Send a notification")
+      await keyboard.type("A new day")
+      await tabTo(page, button(page, "Add a step to If no"))
+      await keyboard.press("Enter")
+      await pick("Create a task")
+
+      const name = `Keyboard ${crypto.randomUUID()}`
+      await tabTo(page, page.getByRole("textbox", { name: "Workflow name" }))
+      await keyboard.type(name)
+      await tabTo(page, button(page, "Create workflow"))
+      await keyboard.press("Enter")
+      const problem = page.getByRole("link", {
+        name: "If no · step 1, Task to complete: Fill in this field"
+      })
+      await expect(problem).toBeFocused()
+      await keyboard.press("Enter")
+      const task = page.getByRole("textbox", { name: "Task to complete" })
+      await expect(task).toBeFocused()
+      await keyboard.type("Check the calendar")
+      await tabTo(page, button(page, "Create workflow"))
+      await keyboard.press("Enter")
+
+      await expect(page.getByRole("alert")).toContainText("Workflow created")
+      await scan(page, "Edit workflow")
+      await openWorkflow(page, name)
+      await scan(page, name)
     })
   })
 })
