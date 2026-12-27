@@ -151,7 +151,7 @@ Open the **Secret scanning** run in GitHub Actions. Identify which step failed u
 
 ### Related SYS-SECRETS evidence
 
-The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available. No issue covers the service logs yet: a full run must be searched for secret values.
+The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available. #88 also searches the service logs of a full run for secret values.
 
 | What to verify                                                                                 | Evidence tracker                                                                     |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
