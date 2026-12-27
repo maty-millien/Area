@@ -1,3 +1,4 @@
+import { reactionsOf } from "@shared/graph"
 import type { ComponentType, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
@@ -205,9 +206,7 @@ export function RunTimeline({
   const known = new Set([
     "condition",
     graph.trigger.id,
-    ...graph.steps.map(node => node.id),
-    ...(graph.condition?.ifTrue ?? []).map(node => node.id),
-    ...(graph.condition?.ifFalse ?? []).map(node => node.id)
+    ...reactionsOf(graph).map(node => node.id)
   ])
   const orphans = run.steps.filter(step => !known.has(step.nodeId))
   const condition = graph.condition

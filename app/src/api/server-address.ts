@@ -1,9 +1,11 @@
+const isLocal = /^(localhost|[\d.]+)(?=[:/]|$)/i
+
 export const normalizeServerAddress = (input: string): string | null => {
   const trimmed = input.trim()
   if (trimmed.length === 0) return null
   const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed)
     ? trimmed
-    : `http://${trimmed}`
+    : `${isLocal.test(trimmed) ? "http" : "https"}://${trimmed}`
   let url: URL
   try {
     url = new URL(withScheme)
@@ -18,4 +20,4 @@ export const normalizeServerAddress = (input: string): string | null => {
 }
 
 export const storagePrefixFor = (address: string) =>
-  `area_${address.replace(/^https?:\/\//, "").replace(/[^A-Za-z0-9.-]/g, "_")}`
+  `area_${address.replace(/^https:\/\//, "").replace(/[^A-Za-z0-9.-]/g, "_")}`

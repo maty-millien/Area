@@ -1,7 +1,8 @@
+import { reactionsOf } from "@shared/graph"
 import { findReferences } from "@shared/references"
 import { useTranslation } from "react-i18next"
 
-import type { Graph, Reaction } from "@/src/api/types"
+import type { Graph } from "@/src/api/types"
 import {
   type Catalog,
   type CatalogEntry,
@@ -30,12 +31,6 @@ const emptyCatalog: Catalog = {
 }
 
 const isoPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
-
-const reactionsOf = (graph: Graph): Reaction[] => [
-  ...graph.steps,
-  ...(graph.condition?.ifTrue ?? []),
-  ...(graph.condition?.ifFalse ?? [])
-]
 
 const serviceOfNode = (graph: Graph, nodeId: string) => {
   if (nodeId === "trigger") return serviceOf(graph.trigger.type)

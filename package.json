@@ -10,6 +10,7 @@
     "test": "bun scripts/test.ts",
     "accessibility": "bun scripts/accessibility.ts",
     "unused": "bun scripts/unused.ts",
+    "verify:secrets": "bun scripts/verify-secret-scanning.ts",
     "ci": "bun fmt && bun lint --fix && bun run --parallel unused \"bun check -p server\" \"bun check -p app\" test"
   },
   "overrides": {

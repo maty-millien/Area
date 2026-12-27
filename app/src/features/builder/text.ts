@@ -1,4 +1,4 @@
-import type { NodeKind, ScopeEntry } from "@shared/graph"
+import { type NodeKind, reactionsOf, type ScopeEntry } from "@shared/graph"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -43,11 +43,7 @@ export const useBuilderText = (catalog: Catalog) => {
   const nodeTypeOf = (draft: Draft, nodeId: string) => {
     if (nodeId === "trigger")
       return findType(catalog, "action", draft.trigger.type)
-    const node = [
-      ...draft.steps,
-      ...(draft.condition?.ifTrue ?? []),
-      ...(draft.condition?.ifFalse ?? [])
-    ].find(candidate => candidate.id === nodeId)
+    const node = reactionsOf(draft).find(candidate => candidate.id === nodeId)
     return node ? findType(catalog, "reaction", node.type) : undefined
   }
 
