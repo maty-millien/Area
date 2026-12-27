@@ -95,7 +95,7 @@ export function InboxItem({
           style={[ui.hint, { color: colors.muted }]}
         >
           {t(item.task ? "inbox.taskMeta" : "inbox.notificationMeta", {
-            time: formatRelative(item.createdAt, i18n.language)
+            time: formatRelative(item.createdAt, t)
           })}
         </Text>
       </View>

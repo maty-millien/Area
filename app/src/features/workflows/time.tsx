@@ -10,7 +10,7 @@ export function RelativeTime({
   iso: string
   style?: TextStyle | TextStyle[]
 }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const full = formatDateTime(iso, i18n.language)
   return (
     <Text
@@ -21,7 +21,7 @@ export function RelativeTime({
       }}
       style={style}
     >
-      {formatRelative(iso, i18n.language)}
+      {formatRelative(iso, t)}
     </Text>
   )
 }

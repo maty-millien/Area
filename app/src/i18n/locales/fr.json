@@ -46,6 +46,22 @@
     "retry": "Réessayer",
     "refresh": "Actualiser"
   },
+  "time": {
+    "now": "maintenant",
+    "seconds": "il y a {{count}} secondes",
+    "minutes_one": "il y a {{count}} minute",
+    "minutes_other": "il y a {{count}} minutes",
+    "hours_one": "il y a {{count}} heure",
+    "hours_other": "il y a {{count}} heures",
+    "days_one": "hier",
+    "days_other": "il y a {{count}} jours",
+    "weeks_one": "la semaine dernière",
+    "weeks_other": "il y a {{count}} semaines",
+    "months_one": "le mois dernier",
+    "months_other": "il y a {{count}} mois",
+    "years_one": "l’année dernière",
+    "years_other": "il y a {{count}} ans"
+  },
   "errors": {
     "unreachable": "Impossible de joindre le serveur. Vérifiez son adresse et votre connexion.",
     "status": "Le serveur a répondu par une erreur ({{status}}).",
