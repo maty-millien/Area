@@ -2,6 +2,7 @@ import {
   type ComponentRef,
   Fragment,
   type ReactNode,
+  type Ref,
   useEffect,
   useRef,
   useState
@@ -186,6 +187,7 @@ function Chain({ types }: { types: readonly string[] }) {
 }
 
 function Card({
+  ref,
   title,
   body,
   footer,
@@ -193,6 +195,7 @@ function Card({
   row = false,
   onPress
 }: {
+  ref?: Ref<ComponentRef<typeof Pressable>>
   title: string
   body: string
   footer?: { label: string; ok: boolean }
@@ -205,6 +208,7 @@ function Card({
   const { focused, ...focusEvents } = useKeyboardFocus()
   return (
     <Pressable
+      ref={ref}
       role="button"
       onPress={onPress}
       {...focusEvents}
@@ -322,7 +326,11 @@ function Setup({
           disabled={!ready}
           onPress={apply}
         />
-        <Button variant="ghost" label={t("builder.cancel")} onPress={onBack} />
+        <Button
+          variant="ghost"
+          label={t("builder.templates.back")}
+          onPress={onBack}
+        />
       </View>
     </View>
   )
@@ -332,10 +340,20 @@ export function Templates({ onBlank }: { onBlank: () => void }) {
   const colors = useColors()
   const { t } = useTranslation()
   const templates = useTemplates()
+  const { register, focus } = useBuilder()
   const [selected, select] = useState<string | null>(null)
   const template = templates.find(candidate => candidate.id === selected)
 
-  if (template) return <Setup template={template} onBack={() => select(null)} />
+  if (template)
+    return (
+      <Setup
+        template={template}
+        onBack={() => {
+          select(null)
+          focus(focusKeys.template(template.id), true)
+        }}
+      />
+    )
 
   return (
     <View style={styles.gallery}>
@@ -355,6 +373,7 @@ export function Templates({ onBlank }: { onBlank: () => void }) {
         {templates.map(item => (
           <Card
             key={item.id}
+            ref={register(focusKeys.template(item.id))}
             title={item.title}
             body={item.body}
             top={<Chain types={item.types} />}

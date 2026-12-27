@@ -16,6 +16,8 @@ export const focusKeys = {
   add: (list: ListName) => `add:${list}`,
   addCondition: "condition:add",
   removeCondition: "condition:remove",
+  template: (id: string) => `template:${id}`,
+  save: "save",
   summary: "summary"
 }
 

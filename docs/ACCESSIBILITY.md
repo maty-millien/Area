@@ -4,13 +4,13 @@ Target: WCAG 2.2 AA on the web client and the Android client. This report says w
 
 ## Method
 
-| Check              | Tool                                          | Covers                                                                         | State                                                                                                           |
-| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Automated scan     | axe-core 4.14 in Playwright 1.66, on Chromium | Names, roles, contrast, landmarks, headings, 24 px targets on the web build    | Every screen, on every pull request                                                                             |
-| Keyboard           | Playwright and by hand                        | Order, focus after a change, no trap                                           | Inbox and sign-in forms on every pull request, builder in [#58](https://github.com/maty-millien/Area/issues/58) |
-| Screen reader, web | VoiceOver                                     | What is actually said, and in which order                                      | [#58](https://github.com/maty-millien/Area/issues/58)                                                           |
-| Languages          | Playwright                                    | Main flow in English and French, from sign-up to a saved workflow              | [#59](https://github.com/maty-millien/Area/issues/59)                                                           |
-| Android            | Emulator, TalkBack                            | Touch targets, 200% text, rotation, and the server screen, which the web lacks | [#60](https://github.com/maty-millien/Area/issues/60)                                                           |
+| Check              | Tool                                          | Covers                                                                         | State                                                   |
+| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Automated scan     | axe-core 4.14 in Playwright 1.66, on Chromium | Names, roles, contrast, landmarks, headings, 24 px targets on the web build    | Every screen, on every pull request                     |
+| Keyboard           | Playwright and by hand                        | Order, focus after a change, no trap                                           | Inbox, sign-in forms and builder, on every pull request |
+| Screen reader, web | VoiceOver                                     | What is actually said, and in which order                                      | [#58](https://github.com/maty-millien/Area/issues/58)   |
+| Languages          | Playwright                                    | Main flow in English and French, from sign-up to a saved workflow              | [#59](https://github.com/maty-millien/Area/issues/59)   |
+| Android            | Emulator, TalkBack                            | Touch targets, 200% text, rotation, and the server screen, which the web lacks | [#60](https://github.com/maty-millien/Area/issues/60)   |
 
 Both clients share the same screens, so a fix found on the web usually fixes Android too. axe can't run on Android and can't judge whether a name makes sense, which is why the other checks exist.
 
@@ -23,39 +23,79 @@ bun run accessibility
 
 It needs Docker for a temporary PostgreSQL. It starts the real server, fills it with the demo data of `bun run dev`, bundles the app for every platform and scans the web build. The rules are WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices, because react-native-web gives no landmark or heading by itself. Any violation fails the pull request, and so does an ARIA attribute that the element's role forbids, which axe only reports for review: screen readers may skip such a label.
 
-The same run checks the keyboard on the inbox and the forms: Space checks a task, the focus moves to the next item after a removal and the change is announced, and a refused form puts the focus on the field at fault.
+The same run checks the keyboard on the inbox and the forms: Space checks a task, the focus moves to the next item after a removal and the change is announced, and a refused form puts the focus on the field at fault. It also builds a whole workflow without the mouse ([The builder](#the-builder)).
 
 ## Screens
 
-Each state is scanned at desktop and mobile widths, in light and dark: 68 scans.
+Each state is scanned at desktop and mobile widths, in light and dark: 104 scans.
 
-| Screen                       | Scanned state                                     | First scan                                |
-| ---------------------------- | ------------------------------------------------- | ----------------------------------------- |
-| Sign in, sign up             | Empty form                                        | 12-17: no violation                       |
-| Sign in                      | A missing field, wrong password                   | 12-21: button text contrast while hovered |
-| Email confirmation           | Code sent, wrong code                             | 12-21: no violation                       |
-| Workflows                    | Four workflows, none                              | 12-17: no violation                       |
-| Workflow detail              | Condition, two branches, a failed run, no run yet | 12-17: no violation                       |
-| Run detail                   | One succeeded, one failed                         | 12-17: no violation                       |
-| Inbox                        | Tasks and notifications, empty                    | 12-17: no violation                       |
-| Settings                     | No service connected                              | 12-17: no violation                       |
-| New workflow                 | Template gallery                                  | 12-17: no violation                       |
-| Edit workflow                | Every step closed                                 | 12-17: no violation                       |
-| Server address, Android only | Not scanned, checked by hand in #60               |                                           |
+| Screen                       | Scanned state                                                                                    | First scan                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Sign in, sign up             | Empty form                                                                                       | 12-17: no violation                        |
+| Sign in                      | A missing field, wrong password                                                                  | 12-21: button text contrast while hovered  |
+| Email confirmation           | Code sent, wrong code                                                                            | 12-21: no violation                        |
+| Workflows                    | Four workflows, none                                                                             | 12-17: no violation                        |
+| Workflow detail              | Condition, two branches, a failed run, no run yet                                                | 12-17: no violation                        |
+| Run detail                   | One succeeded, one failed                                                                        | 12-17: no violation                        |
+| Inbox                        | Tasks and notifications, empty                                                                   | 12-17: no violation                        |
+| Settings                     | No service connected                                                                             | 12-17: no violation                        |
+| New workflow                 | Template gallery, a template form, choosing the trigger, problems to fix                         | 12-17: no violation                        |
+| Edit workflow                | Every step closed, just created, values for a field and for the condition, both removal warnings | 12-26: contrast of the open "Value" button |
+| Server address, Android only | Not scanned, checked by hand in #60                                                              |                                            |
 
 One result is set aside in [`screens.ts`](../app/tests/accessibility/screens.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
 
 Three labels that axe couldn't measure, because something overlaps them, were checked by hand: the muted and body text of the theme stay at 5.82:1 or more on every surface behind them (page, card, field), in light and dark.
 
+## The builder
+
+The web builder is the hardest screen to use without a mouse or without seeing it: it edits a structure, not a form. It answers both needs with the same choice, a list of steps instead of a canvas.
+
+**The structure can't become invalid.** The subject forbids a second condition, a nested one, and branches that merge. The draft being edited ([`graph.ts`](../app/src/features/builder/graph.ts)) has the shape of [ADR 0001](adr/0001-WORKFLOW-ENGINE.md): a trigger, a list of steps, and one optional condition with two lists. There is no place to write a forbidden shape, so there is no such error to explain to anyone. A step moves within its own list only. The value picker offers the trigger and the steps that run before, never the other branch. What is left to check, such as an empty field, uses the same rules as the server ([`shared/graph.ts`](../shared/graph.ts)).
+
+**Reading order is workflow order.** Name, trigger, steps, condition, "If yes", "If no". Steps are items of a list, each with its heading, and each branch is a group with its name. Below 900 px the two branches stack.
+
+**Every change has a button.** Steps move with "Move up" and "Move down", whose names include the step. The lists of types and values follow the ARIA listbox pattern: arrows, Home, End, a letter to jump, Enter or Space to choose, Escape to close.
+
+**The focus follows the change, and the change is announced.**
+
+| Action              | The focus goes to                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| Add a step          | The list of types of the new step                                                      |
+| Choose a type       | Its first field                                                                        |
+| Insert a value      | Back to the field, after the value                                                     |
+| Move a step         | The same button, or the other one at the end of the list                               |
+| Remove a step       | The next step of the list, else the previous one, else "Add a step"                    |
+| Add a condition     | The value to compare                                                                   |
+| Remove what is used | "Cancel", in a warning shown in the page                                               |
+| Save with problems  | The first link of the list of problems. Each link opens its step and goes to the field |
+| Create the workflow | The same button, now named Save                                                        |
+
+**Rejected options.**
+
+| Option                         | Why not                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A canvas of nodes (React Flow) | It only runs in a browser, and its free links would allow loops and merging branches, to be refused afterwards instead of being impossible |
+| Drag and drop                  | It needs a mouse, and WCAG 2.5.7 asks for another way anyway. The buttons are that way                                                     |
+| Problems shown from the start  | A new workflow would open on a list of errors, read aloud one by one. They appear at the first save, then follow the typing                |
+
+**Evidence.** One test builds a workflow with a trigger, a step that uses its value, a condition and a step in each branch, forgets a field, follows the link to fix it and saves, all with Tab, arrows, Enter and typing. It fails if Tab or the arrows can't reach a control it needs. Another moves and removes a step and checks the focus and the announcement. In `graph.test.ts`, 200 runs of 40 random edits always leave a workflow the server can store.
+
+**Limits.** Each text field adds a Tab stop for its "Value" button. Leaving the page drops unsaved changes without a warning, and there is no undo.
+
 ## Fixed
 
-| Finding                                                                                                     | WCAG         | Fix                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------- |
-| Dates in the inbox and on a run, and the account email, had a label on plain text that hid the visible text | 4.1.2        | The label is gone, screen readers read what is shown                                                           |
-| Space didn't check an inbox task, only Enter did                                                            | 2.1.1        | The task handles Space like the switches do                                                                    |
-| Removing an inbox item lost the focus and announced nothing                                                 | 2.4.3, 4.1.3 | The focus moves to the next item, or to Refresh when none is left, and the removal is announced                |
-| A refused form showed its error but left the focus on the button                                            | 3.3.1        | The focus moves to the field at fault, on sign-in, sign-up, the email confirmation code and the server address |
-| A primary button under the mouse or waiting for the server faded its text to 3.79:1                         | 1.4.3        | Only a disabled or pressed button fades now                                                                    |
+| Finding                                                                                                         | WCAG         | Fix                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| Dates in the inbox and on a run, and the account email, had a label on plain text that hid the visible text     | 4.1.2        | The label is gone, screen readers read what is shown                                                           |
+| Space didn't check an inbox task, only Enter did                                                                | 2.1.1        | The task handles Space like the switches do                                                                    |
+| Removing an inbox item lost the focus and announced nothing                                                     | 2.4.3, 4.1.3 | The focus moves to the next item, or to Refresh when none is left, and the removal is announced                |
+| A refused form showed its error but left the focus on the button                                                | 3.3.1        | The focus moves to the field at fault, on sign-in, sign-up, the email confirmation code and the server address |
+| A primary button under the mouse or waiting for the server faded its text to 3.79:1                             | 1.4.3        | Only a disabled or pressed button fades now                                                                    |
+| The "Value" button of a builder field fell to 4.08:1 in light under the mouse or while its list is open         | 1.4.3        | Its text takes the main text color in those states, 14.36:1                                                    |
+| Creating a workflow opened its edit page with the focus nowhere                                                 | 2.4.3        | The focus stays on the same button, now named Save                                                             |
+| Leaving a template form lost the focus, and its Cancel button had the same name as the one that leaves the page | 2.4.3, 2.4.6 | The focus goes back to the template's card, and the button says "Back to templates"                            |
+| A step saved without a type showed its error next to the list of types, without tying them                      | 1.3.1, 3.3.1 | The list is marked invalid and described by the error                                                          |
 
 The announcer the builder used now serves the whole app, so any screen can say what changed.
 
@@ -75,6 +115,6 @@ The announcer the builder used now serves the whole app, so any screen can say w
 
 ## Left to check
 
-- The builder with open steps, pickers and errors (#58).
+- The builder with VoiceOver (#58).
 - Where the focus goes after a removal or a refused form on Android, where moving the focus doesn't move TalkBack (#60).
 - Everything marked #58, #59 and #60 in the method table.

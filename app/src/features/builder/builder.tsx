@@ -89,7 +89,7 @@ export function Builder({
     !draft.condition
 
   const elements = useRef(new Map<string, Focusable>())
-  const pendingFocus = useRef<string | null>(null)
+  const pendingFocus = useRef<string | null>(created ? focusKeys.save : null)
   const register = (key: string) => (element: Focusable | null) => {
     if (element) elements.current.set(key, element)
     else elements.current.delete(key)
