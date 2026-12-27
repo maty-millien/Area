@@ -17,6 +17,12 @@ describe("storagePrefixFor", () => {
       storagePrefixFor("http://10.0.2.2:8081")
     )
   })
+
+  test("never shares an https session with the same address over http", () => {
+    expect(storagePrefixFor("http://area.example.com")).not.toBe(
+      storagePrefixFor("https://area.example.com")
+    )
+  })
 })
 
 describe("normalizeServerAddress", () => {

@@ -20,4 +20,4 @@ export const normalizeServerAddress = (input: string): string | null => {
 }
 
 export const storagePrefixFor = (address: string) =>
-  `area_${address.replace(/^https?:\/\//, "").replace(/[^A-Za-z0-9.-]/g, "_")}`
+  `area_${address.replace(/^https:\/\//, "").replace(/[^A-Za-z0-9.-]/g, "_")}`
