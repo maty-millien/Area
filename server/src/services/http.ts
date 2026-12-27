@@ -3,8 +3,8 @@ import type { TSchema } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
 
 export const connectedTokens = async (userId: string, provider: ProviderId) => {
-  const { readTokens } = await import("@server/src/connections/store")
-  const tokens = await readTokens(userId, provider)
+  const { freshTokens } = await import("@server/src/connections/store")
+  const tokens = await freshTokens(userId, provider)
   if (!tokens) throw new Error(`Connect ${providers[provider].name} first`)
   return tokens
 }
