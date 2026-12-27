@@ -46,6 +46,22 @@
     "retry": "Try again",
     "refresh": "Refresh"
   },
+  "time": {
+    "now": "now",
+    "seconds": "{{count}} seconds ago",
+    "minutes_one": "{{count}} minute ago",
+    "minutes_other": "{{count}} minutes ago",
+    "hours_one": "{{count}} hour ago",
+    "hours_other": "{{count}} hours ago",
+    "days_one": "yesterday",
+    "days_other": "{{count}} days ago",
+    "weeks_one": "last week",
+    "weeks_other": "{{count}} weeks ago",
+    "months_one": "last month",
+    "months_other": "{{count}} months ago",
+    "years_one": "last year",
+    "years_other": "{{count}} years ago"
+  },
   "errors": {
     "unreachable": "The server can't be reached. Check its address and your connection.",
     "status": "The server answered with an error ({{status}}).",

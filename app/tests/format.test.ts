@@ -1,5 +1,9 @@
-import { describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 
+import { createInstance } from "i18next"
+
+import en from "@/src/i18n/locales/en.json"
+import fr from "@/src/i18n/locales/fr.json"
 import {
   formatDateTime,
   formatDuration,
@@ -50,27 +54,39 @@ describe("formatDuration", () => {
 
 describe("formatRelative", () => {
   const now = Date.parse("2026-12-16T12:00:00.000Z")
+  const i18n = createInstance()
+  const missingOnAndroid = Intl.RelativeTimeFormat
 
-  test("says now for the last few seconds", () => {
-    expect(formatRelative("2026-12-16T11:59:30.000Z", "en", now)).toBe("now")
+  beforeAll(async () => {
+    Reflect.deleteProperty(Intl, "RelativeTimeFormat")
+    await i18n.init({
+      resources: { en: { translation: en }, fr: { translation: fr } }
+    })
   })
 
-  test("picks the largest fitting unit", () => {
-    expect(formatRelative("2026-12-16T11:55:00.000Z", "en", now)).toBe(
-      "5 minutes ago"
-    )
-    expect(formatRelative("2026-12-16T09:00:00.000Z", "en", now)).toBe(
-      "3 hours ago"
-    )
-    expect(formatRelative("2026-12-15T12:00:00.000Z", "en", now)).toBe(
-      "yesterday"
-    )
+  afterAll(() => {
+    Object.assign(Intl, { RelativeTimeFormat: missingOnAndroid })
   })
 
-  test("follows the language", () => {
-    expect(formatRelative("2026-12-16T11:55:00.000Z", "fr", now)).toBe(
-      "il y a 5 minutes"
-    )
+  test.each([
+    ["2026-12-16T12:00:20.000Z", "now", "maintenant"],
+    ["2026-12-16T11:59:30.000Z", "now", "maintenant"],
+    ["2026-12-16T11:59:10.000Z", "50 seconds ago", "il y a 50 secondes"],
+    ["2026-12-16T11:59:00.000Z", "1 minute ago", "il y a 1 minute"],
+    ["2026-12-16T11:55:00.000Z", "5 minutes ago", "il y a 5 minutes"],
+    ["2026-12-16T11:00:00.000Z", "1 hour ago", "il y a 1 heure"],
+    ["2026-12-16T09:00:00.000Z", "3 hours ago", "il y a 3 heures"],
+    ["2026-12-15T12:00:00.000Z", "yesterday", "hier"],
+    ["2026-12-13T12:00:00.000Z", "3 days ago", "il y a 3 jours"],
+    ["2026-12-09T12:00:00.000Z", "last week", "la semaine dernière"],
+    ["2026-11-25T12:00:00.000Z", "3 weeks ago", "il y a 3 semaines"],
+    ["2026-11-14T12:00:00.000Z", "last month", "le mois dernier"],
+    ["2026-07-16T12:00:00.000Z", "5 months ago", "il y a 5 mois"],
+    ["2025-12-10T12:00:00.000Z", "last year", "l’année dernière"],
+    ["2023-12-16T12:00:00.000Z", "3 years ago", "il y a 3 ans"]
+  ])("reads %s in English and French", (iso, english, french) => {
+    expect(formatRelative(iso, i18n.getFixedT("en"), now)).toBe(english)
+    expect(formatRelative(iso, i18n.getFixedT("fr"), now)).toBe(french)
   })
 })
 
