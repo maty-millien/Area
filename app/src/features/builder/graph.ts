@@ -1,4 +1,4 @@
-import type { ListName, Place } from "@shared/graph"
+import { type ListName, type Place, reactionsOf } from "@shared/graph"
 
 import type { Graph, Operator, Reaction } from "@/src/api/types"
 
@@ -71,11 +71,6 @@ export const fromWorkflow = ({
   graph: Graph
 }): Draft => {
   const { trigger, steps, condition } = graph
-  const reactions = [
-    ...steps,
-    ...(condition?.ifTrue ?? []),
-    ...(condition?.ifFalse ?? [])
-  ]
   return {
     name,
     trigger: { type: trigger.type, params: toParams(trigger.params) },
@@ -89,7 +84,7 @@ export const fromWorkflow = ({
           ifFalse: condition.ifFalse.map(toNode)
         }
       : null,
-    nextNumber: nextNumberAfter(reactions.map(node => node.id))
+    nextNumber: nextNumberAfter(reactionsOf(graph).map(node => node.id))
   }
 }
 
