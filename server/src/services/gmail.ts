@@ -11,11 +11,12 @@ import {
   requestJson
 } from "@server/src/services/http"
 import { Type as t } from "@sinclair/typebox"
+import { Value } from "@sinclair/typebox/value"
 
 const api = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 const windowSeconds = 24 * 60 * 60
 const pageSize = 100
-const maxPages = 3
+const maxPages = 2
 const batchSize = 10
 const maxCached = 5000
 
@@ -38,18 +39,30 @@ const Message = t.Object({
 
 const SentMessage = t.Object({ id: t.String() })
 
+const Refusal = t.Object({
+  error: t.Object({ errors: t.Array(t.Object({ reason: t.String() })) })
+})
+
 type Mail = Outputs<"from" | "subject" | "snippet" | "link">
 
 const mails = new Map<string, Mail>()
 
-const describe = (status: number) =>
-  status === 401
-    ? "Google refused the connection, reconnect Google"
-    : status === 403
-      ? "Google refused access to Gmail, reconnect Google and allow Gmail"
-      : status === 429
-        ? "Gmail received too many requests, try again later"
-        : `Gmail answered ${status}`
+const describe = (status: number, body: unknown) => {
+  const reasons = Value.Check(Refusal, body)
+    ? body.error.errors.map(({ reason }) => reason)
+    : []
+  if (status === 401) return "Google refused the connection, reconnect Google"
+  if (
+    status === 429 ||
+    reasons.some(reason => /^(user)?rateLimitExceeded$/i.test(reason))
+  )
+    return "Gmail received too many requests, try again later"
+  if (reasons.includes("accessNotConfigured"))
+    return "The Gmail API is not enabled for this AREA server"
+  return status === 403
+    ? "Google refused access to Gmail, reconnect Google and allow Gmail"
+    : `Gmail answered ${status}`
+}
 
 const gmailInit = async (
   { userId, signal }: NodeContext,
@@ -165,6 +178,7 @@ const composeMail = (to: string, subject: string, body: string) =>
   [
     `To: ${recipient(to)}`,
     `Subject: ${encodeHeader(subject)}`,
+    "Auto-Submitted: auto-generated",
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: base64",

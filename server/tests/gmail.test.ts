@@ -8,6 +8,7 @@ import {
   spyOn
 } from "bun:test"
 
+import { encodeState } from "@server/src/connections/oauth"
 import { saveTokens } from "@server/src/connections/store"
 import { db } from "@server/src/db/client"
 import { connections, workflows } from "@server/src/db/schema"
@@ -29,6 +30,7 @@ let userId = ""
 let inbox: FakeMail[] = []
 let perPage = 100
 let status = 200
+let reason = ""
 let missing = ""
 let sent: Sent[] = []
 let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, "fetch">> | undefined
@@ -46,7 +48,11 @@ const mail = (id: string): FakeMail => ({
 const answer = (url: URL, method: string) => {
   if (url.origin === "https://oauth2.googleapis.com")
     return json({ access_token: "ya29.new", expires_in: 3600 })
-  if (status !== 200) return json({ error: { message: "ya29.user" } }, status)
+  if (status !== 200)
+    return json(
+      { error: { message: "ya29.user", errors: [{ reason }] } },
+      status
+    )
   if (url.href === `${api}/send` && method === "POST")
     return json({ id: "sent-1" })
   if (url.origin + url.pathname === api) {
@@ -91,10 +97,10 @@ const fakeFetch = Object.assign(
 
 const context = () => ({ userId, signal: new AbortController().signal })
 
-const poll = (query = "from:ana") => {
+const poll = (query = "from:ana", owner = userId) => {
   const type = registry.actions.get("gmail.new_mail")
   if (!type) throw new Error("gmail.new_mail is missing")
-  return type.poll({ query }, context())
+  return type.poll({ query }, { ...context(), userId: owner })
 }
 
 const send = (params: { to: string; subject: string; body: string }) => {
@@ -142,6 +148,7 @@ beforeEach(async () => {
   inbox = []
   perPage = 100
   status = 200
+  reason = ""
   missing = ""
   sent = []
   await saveTokens(userId, "google", { accessToken: "ya29.user" })
@@ -181,14 +188,25 @@ describe("gmail.new_mail", () => {
 
   it("follows pages up to a limit and reads each mail once", async () => {
     inbox = Array.from({ length: 50 }, (_, index) => mail(`b${index}`))
-    perPage = 20
+    perPage = 30
     expect(await poll()).toHaveLength(50)
-    expect(sent).toHaveLength(3 + 50)
+    expect(sent).toHaveLength(2 + 50)
     sent = []
     expect(await poll()).toHaveLength(50)
-    expect(sent).toHaveLength(3)
+    expect(sent).toHaveLength(2)
     perPage = 10
-    expect(await poll()).toHaveLength(30)
+    expect(await poll()).toHaveLength(20)
+  })
+
+  it("never shows a user the mail another user has read", async () => {
+    await signIn("other-gmail@example.com")
+    const other = await userIdOf("other-gmail@example.com")
+    await saveTokens(other, "google", { accessToken: "ya29.other" })
+    inbox = [mail("g1")]
+    await poll()
+    inbox = [{ ...mail("g1"), subject: "Other mailbox" }]
+    const [found] = await poll("from:ana", other)
+    expect(found?.outputs.subject).toBe("Other mailbox")
   })
 
   it("skips a mail deleted while reading", async () => {
@@ -198,16 +216,23 @@ describe("gmail.new_mail", () => {
   })
 
   it.each([
-    [401, "reconnect Google"],
-    [403, "allow Gmail"],
-    [429, "too many requests"],
-    [500, "Gmail answered 500"]
-  ])("explains a %i without exposing the token", async (code, expected) => {
-    status = code
-    const message = await failure(poll())
-    expect(message).toContain(expected)
-    expect(message).not.toContain("ya29")
-  })
+    [401, "authError", "reconnect Google"],
+    [403, "insufficientPermissions", "allow Gmail"],
+    [403, "userRateLimitExceeded", "too many requests"],
+    [403, "rateLimitExceeded", "too many requests"],
+    [403, "accessNotConfigured", "API is not enabled"],
+    [429, "", "too many requests"],
+    [500, "backendError", "Gmail answered 500"]
+  ])(
+    "explains a %i %s without exposing the token",
+    async (code, why, expected) => {
+      status = code
+      reason = why
+      const message = await failure(poll())
+      expect(message).toContain(expected)
+      expect(message).not.toContain("ya29")
+    }
+  )
 
   it("needs a Google connection", async () => {
     await db.delete(connections)
@@ -229,6 +254,11 @@ describe("gmail.send_mail", () => {
         ?.head.split("\r\n")
         .every(line => line.length <= 76)
     ).toBe(true)
+  })
+
+  it("marks the mail as automatic", async () => {
+    await send({ to: "bob@acme.dev", subject: "Hi", body: "" })
+    expect(sentMails()[0]?.head).toContain("Auto-Submitted: auto-generated")
   })
 
   it("answers the sender of a mail", async () => {
@@ -332,6 +362,52 @@ describe("Gmail workflow", () => {
       ["ana@acme.dev", "Re: Subject d2"]
     ])
     expect(await runs(id)).toEqual([{ status: "succeeded", failure: null }])
+  })
+
+  it("ignores the mails already there when Google is connected again", async () => {
+    await start()
+    const [other] = await db
+      .insert(workflows)
+      .values({
+        userId,
+        name: "Timer",
+        graph: {
+          ...graph,
+          trigger: {
+            id: "trigger",
+            type: "timer.every_n_minutes",
+            params: { minutes: 5 }
+          }
+        },
+        baselinePending: false
+      })
+      .returning()
+    await tick()
+    inbox = [mail("h2"), mail("h1")]
+    const state = encodeState({
+      userId,
+      provider: "google",
+      serviceId: "gmail",
+      callbackURL: "area://settings"
+    })
+    const response = await request(
+      "GET",
+      `/api/oauth/google/callback?${new URLSearchParams({ code: "abc", state })}`,
+      undefined,
+      null
+    )
+    expect(response.headers.get("location")).toContain("connected=gmail")
+    const saved = await db.select().from(workflows)
+    expect(saved.find(({ id }) => id === other?.id)?.baselinePending).toBe(
+      false
+    )
+    await tick()
+    expect(sentMails()).toHaveLength(0)
+    inbox = [mail("h3"), ...inbox]
+    await tick()
+    expect(sentMails().map(({ subject }) => subject)).toEqual([
+      "Re: Subject h3"
+    ])
   })
 
   it("keeps running after the access token expires", async () => {

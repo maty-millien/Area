@@ -1,7 +1,11 @@
 import { ErrorBody } from "@server/src/auth"
 import { decodeState, exchangeCode } from "@server/src/connections/oauth"
-import { isProvider } from "@server/src/connections/providers"
+import { isProvider, type ProviderId } from "@server/src/connections/providers"
 import { saveTokens } from "@server/src/connections/store"
+import { db } from "@server/src/db/client"
+import { workflows } from "@server/src/db/schema"
+import { registry } from "@server/src/services/registry"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 
 const back = (callbackURL: string, query: Record<string, string>) => {
@@ -10,6 +14,25 @@ const back = (callbackURL: string, query: Record<string, string>) => {
     url.searchParams.set(key, value)
   return url.toString()
 }
+
+const restartBaselines = (userId: string, provider: ProviderId) =>
+  db
+    .update(workflows)
+    .set({ baselinePending: true })
+    .where(
+      and(
+        eq(workflows.userId, userId),
+        inArray(
+          sql`${workflows.graph} -> 'trigger' ->> 'type'`,
+          registry.services
+            .filter(
+              service =>
+                service.auth === "oauth2" && service.provider === provider
+            )
+            .flatMap(service => service.actions.map(({ id }) => id))
+        )
+      )
+    )
 
 export const oauth = new Elysia({ prefix: "/oauth" }).get(
   "/:provider/callback",
@@ -28,6 +51,7 @@ export const oauth = new Elysia({ prefix: "/oauth" }).get(
     try {
       const tokens = await exchangeCode(state.provider, query.code)
       await saveTokens(state.userId, state.provider, tokens)
+      await restartBaselines(state.userId, state.provider)
     } catch (error) {
       console.error(error)
       return redirect(back(state.callbackURL, { error: "exchange_failed" }))
