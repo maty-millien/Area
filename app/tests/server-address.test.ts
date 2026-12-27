@@ -26,8 +26,19 @@ describe("normalizeServerAddress", () => {
     )
   })
 
-  test("adds http when the scheme is missing", () => {
-    expect(normalizeServerAddress("10.0.2.2:8080")).toBe("http://10.0.2.2:8080")
+  test.each(["10.0.2.2:8080", "192.168.1.20", "localhost:8080"])(
+    "adds http to the local address %p",
+    input => {
+      expect(normalizeServerAddress(input)).toBe(`http://${input}`)
+    }
+  )
+
+  test.each([
+    "area.example.com",
+    "area.example.com:8443/api",
+    "10.example.com"
+  ])("adds https to the domain name %p", input => {
+    expect(normalizeServerAddress(input)).toBe(`https://${input}`)
   })
 
   test("trims spaces and trailing slashes", () => {
