@@ -1,6 +1,6 @@
 import { type Href, Link } from "expo-router"
 import { Head } from "expo-router/head"
-import { type ReactNode, useState } from "react"
+import { type ComponentRef, type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Image,
@@ -10,6 +10,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  type TextInput,
   useColorScheme,
   useWindowDimensions,
   View
@@ -120,7 +121,14 @@ export const useAuthForm = (initial: Failure | null = null) => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [busy, setBusy] = useState(false)
-  const [failure, setFailure] = useState(initial)
+  const [failure, showFailure] = useState(initial)
+  const [inputs] = useState(
+    () => new Map<FieldName, ComponentRef<typeof TextInput>>()
+  )
+  const setFailure = (next: Failure | null) => {
+    showFailure(next)
+    if (next?.field) inputs.get(next.field)?.focus()
+  }
   return {
     email,
     setEmail,
@@ -130,6 +138,11 @@ export const useAuthForm = (initial: Failure | null = null) => {
     setBusy,
     failure,
     setFailure,
+    field:
+      (name: FieldName) => (input: ComponentRef<typeof TextInput> | null) => {
+        if (input) inputs.set(name, input)
+        else inputs.delete(name)
+      },
     fieldError: (field: FieldName) =>
       failure?.field === field ? failure.title : undefined,
     missing: (values: [FieldName, string][]) => {
@@ -155,6 +168,7 @@ export function Credentials({
   return (
     <>
       <Field
+        ref={form.field("email")}
         label={t("auth.email")}
         value={form.email}
         onChangeText={form.setEmail}
@@ -164,6 +178,7 @@ export function Credentials({
         inputMode="email"
       />
       <Field
+        ref={form.field("password")}
         label={t("auth.password")}
         value={form.password}
         onChangeText={form.setPassword}

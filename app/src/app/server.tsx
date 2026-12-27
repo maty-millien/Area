@@ -1,7 +1,7 @@
 import { router } from "expo-router"
-import { useState } from "react"
+import { type ComponentRef, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, type TextInput, View } from "react-native"
 
 import { createClients } from "@/src/api/client"
 import { useServer } from "@/src/api/server"
@@ -22,12 +22,16 @@ export default function Server() {
   const [invalid, setInvalid] = useState(false)
   const [failure, setFailure] = useState<RequestError | null>(null)
   const [testing, setTesting] = useState(false)
+  const field = useRef<ComponentRef<typeof TextInput>>(null)
 
   const save = async () => {
     setFailure(null)
     const address = normalizeServerAddress(input)
     setInvalid(address === null)
-    if (address === null) return
+    if (address === null) {
+      field.current?.focus()
+      return
+    }
     setTesting(true)
     const { error } = await createClients(address).api["about.json"].get()
     setTesting(false)
@@ -45,6 +49,7 @@ export default function Server() {
       <PageHeader title={t("server.title")} subtitle={t("server.intro")} />
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Field
+          ref={field}
           label={t("server.label")}
           value={input}
           onChangeText={setInput}

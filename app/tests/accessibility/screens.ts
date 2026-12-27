@@ -19,14 +19,20 @@ const scan = async (page: Page, title: string) => {
     page.getByRole("heading", { level: 1, name: title })
   ).toBeVisible()
   await expect(page.getByText("Loading", { exact: false })).toHaveCount(0)
-  const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
-  const found = violations.flatMap(({ id, impact, help, nodes }) =>
-    nodes
-      .filter(node => !falsePositive(id, node.html))
-      .map(
-        node =>
-          `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
-      )
+  const { violations, incomplete } = await new AxeBuilder({ page })
+    .withTags(tags)
+    .analyze()
+  const prohibited = incomplete.filter(
+    ({ id }) => id === "aria-prohibited-attr"
+  )
+  const found = [...violations, ...prohibited].flatMap(
+    ({ id, impact, help, nodes }) =>
+      nodes
+        .filter(node => !falsePositive(id, node.html))
+        .map(
+          node =>
+            `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
+        )
   )
   expect(found, title).toEqual([])
 }
@@ -40,6 +46,20 @@ const openRun = async (page: Page, name: string, status: string) => {
   await openWorkflow(page, name)
   await page.getByRole("link", { name: status }).first().click()
   await page.waitForURL("**/runs/*")
+}
+
+const signUpNewAccount = async (page: Page) => {
+  await page.goto("/sign-up")
+  await page.getByLabel("Name").fill("Ada")
+  await page.getByLabel("Email").fill(`${crypto.randomUUID()}@area.example`)
+  await page.getByLabel("Password").fill("a-long-enough-password")
+  await page.getByRole("button", { name: "Create account" }).click()
+}
+
+const enterWrongCode = async (page: Page) => {
+  await page.getByLabel("6-digit code").fill("000000")
+  await page.getByRole("button", { name: "Confirm my account" }).click()
+  await expect(page.getByRole("alert")).toContainText("Incorrect")
 }
 
 const weather = "Météo de Montpellier"
@@ -92,11 +112,75 @@ const signedIn: {
   }
 ]
 
+const empty = [
+  {
+    screen: "empty inbox",
+    path: "/inbox",
+    request: "inbox",
+    text: "Your inbox is empty",
+    title: "Inbox"
+  },
+  {
+    screen: "no workflows",
+    path: "/",
+    request: "workflows",
+    text: "No workflows yet",
+    title: "Workflows"
+  }
+]
+
 for (const { screen, title, path } of signedOut)
   test(screen, async ({ page }) => {
     await page.goto(path)
     await scan(page, title)
   })
+
+test("sign in focuses the missing field", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByLabel("Email").fill("demo@area.example")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  const password = page.getByLabel("Password")
+  await expect(password).toBeFocused()
+  await expect(password).toHaveAttribute("aria-invalid", "true")
+})
+
+test("sign up focuses the field the server refused", async ({ page }) => {
+  await page.goto("/sign-up")
+  await page.getByLabel("Name").fill("Ada")
+  await page.getByLabel("Email").fill("ada@area.example")
+  await page.getByLabel("Password").fill("short")
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page.getByLabel("Password")).toBeFocused()
+})
+
+test("sign in with a missing field", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await expect(page.getByText("Enter your email")).toBeVisible()
+  await scan(page, "Welcome back")
+})
+
+test("sign in refused", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByLabel("Email").fill("demo@area.example")
+  await page.getByLabel("Password").fill("not-the-password")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await expect(page.getByRole("alert")).toContainText("Wrong email or password")
+  await scan(page, "Welcome back")
+})
+
+test("confirm email", async ({ page }) => {
+  await signUpNewAccount(page)
+  await scan(page, "Confirm your email")
+  await enterWrongCode(page)
+  await scan(page, "Confirm your email")
+})
+
+test("a wrong confirmation code focuses the code field", async ({ page }) => {
+  await signUpNewAccount(page)
+  await enterWrongCode(page)
+  await expect(page.getByLabel("6-digit code")).toBeFocused()
+})
 
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => {
@@ -116,4 +200,75 @@ test.describe("signed in", () => {
       await open(page)
       await scan(page, title)
     })
+
+  for (const { screen, path, request, text, title } of empty)
+    test(screen, async ({ page }) => {
+      await page.route(`**/api/${request}`, route =>
+        route.request().method() === "GET"
+          ? route.fulfill({ json: [] })
+          : route.fallback()
+      )
+      await page.goto(path)
+      await expect(page.getByText(text)).toBeVisible()
+      await scan(page, title)
+    })
+
+  test("workflow without runs", async ({ page }) => {
+    await openWorkflow(page, "Jours fériés")
+    await expect(page.getByText("No runs yet")).toBeVisible()
+    await scan(page, "Jours fériés")
+  })
+
+  test.describe("inbox", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.route("**/api/inbox**", route =>
+        route.request().method() === "DELETE"
+          ? route.fulfill({ status: 204 })
+          : route.fallback()
+      )
+      await page.goto("/inbox")
+      await expect(page.getByRole("checkbox").first()).toBeVisible()
+    })
+
+    test("Space completes a task", async ({ page }) => {
+      const task = page.getByRole("checkbox").first()
+      const name = await task.getAttribute("aria-label")
+      await task.focus()
+      await page.keyboard.press("Space")
+      await expect(
+        page.getByRole("checkbox", { name: name ?? "" })
+      ).toHaveCount(0)
+    })
+
+    test("completing a task focuses the next one and says so", async ({
+      page
+    }) => {
+      await page.getByRole("radio", { name: "To do" }).click()
+      const [first, second] = await page.getByRole("checkbox").all()
+      const message = (await first.getAttribute("aria-label"))?.replace(
+        "Mark done: ",
+        ""
+      )
+      const next = await second.getAttribute("aria-label")
+      await first.focus()
+      await page.keyboard.press("Space")
+      await expect(
+        page.getByRole("checkbox", { name: next ?? "" })
+      ).toBeFocused()
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        `Done: ${message}`
+      )
+    })
+
+    test("dismissing every notification keeps the focus on the page", async ({
+      page
+    }) => {
+      await page.getByRole("radio", { name: "Notifications" }).click()
+      await page.getByRole("button", { name: /^Dismiss all/ }).click()
+      await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused()
+      await expect(page.locator("[aria-live=polite]")).toHaveText(
+        /notifications dismissed$/
+      )
+    })
+  })
 })

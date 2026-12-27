@@ -106,12 +106,7 @@ export default function Settings() {
               {name ? (
                 <Text style={[ui.label, { color: colors.text }]}>{name}</Text>
               ) : null}
-              <Text
-                aria-label={t("settings.signedInAs", { email })}
-                style={[ui.body, { color: colors.muted }]}
-              >
-                {email}
-              </Text>
+              <Text style={[ui.body, { color: colors.muted }]}>{email}</Text>
             </View>
             <Button
               variant="ghost"
