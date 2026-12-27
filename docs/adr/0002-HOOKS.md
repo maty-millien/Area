@@ -19,12 +19,13 @@ Why a record: the detection mechanism sets how fast workflows react, what infras
 
 All hooks poll on a schedule. A detected event's id is stored with the workflow id under a PostgreSQL unique constraint, in one `INSERT ... ON CONFLICT DO NOTHING RETURNING`. The workflow runs only when the statement returns a row, so two overlapping polls can't both treat the event as new.
 
-A new workflow's first poll, and the first poll after its trigger or trigger parameters change, records the events the provider returns without starting runs. Creating a Gmail workflow doesn't react to mails already in the inbox, and pointing a GitHub workflow at another repository doesn't replay its past runs.
+A new workflow's first poll, and the first poll after its trigger or trigger parameters change or its service is connected again, records the events the provider returns without starting runs. Creating a Gmail workflow doesn't react to mails already in the inbox, pointing a GitHub workflow at another repository doesn't replay its past runs, and connecting another Google account doesn't answer the mails it already holds.
 
 ## Accepted consequences
 
 - One detection mechanism to build and test, and no public callback endpoint. Latency depends on the polling interval, and provider rate limits cap how often we poll.
 - One event can trigger several workflows, but a recorded pair is skipped even if the event comes back out of order. This costs one stored row per event and workflow.
-- Events that appear between a workflow change and its baseline poll are treated as existing and never trigger.
+- Events that appear between a workflow change and its baseline poll are treated as existing and never trigger. The same goes for events that appear while a service is disconnected.
+- Gmail looks at the 200 most recent matching mails of the last 24 hours, which keeps a full read under Google's quota per user and minute. Past 200, deleting a recent mail can bring back an older one, which then triggers.
 - Deduplication is at most once: an event is recorded before its workflow runs, so if the server stops between the two, that event never triggers. Retrying would need a status per recorded event, which we leave out.
 - The table of recorded events grows with every polled event. It will need a cleanup job once we know how long a provider can resend an old event.
