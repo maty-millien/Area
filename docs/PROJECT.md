@@ -125,13 +125,17 @@ git checkout -- server/package.json bun.lock && bun install
 
 **Scenario.** A contributor commits a token, then removes it in a later commit. A scan of the current files passes while the token is still in Git history.
 
-**Reproduction.** With Docker running, execute `bun run verify:secrets` from the repository root. The command creates a disposable repository, generates a synthetic token locally, and runs the same two Gitleaks steps as the [CI workflow](../.github/workflows/secret-scanning.yml). The fixture is removed after the run. The synthetic token never enters the AREA repository.
+**Reproduction.** With Docker running, execute `bun run verify:secrets` from the repository root. The command creates a disposable repository, generates a synthetic token locally, and runs the same two Gitleaks steps as the [CI workflow](../.github/workflows/secret-scanning.yml). It then accepts the token through `.gitleaksignore` and hides another copy in a merge commit. The fixture is removed after the run. The synthetic token never enters the AREA repository.
 
-**Observed results.** Both scans pass on the clean fixture. The file scan detects the synthetic token when it is committed. After deletion in a new commit, the file scan passes again and the history scan still returns exit code 1. The verification checks that the token value stays masked in both findings.
+**Observed results.** Both scans pass on the clean fixture. The file scan detects the synthetic token when it is committed. After deletion in a new commit, the file scan passes again and the history scan still returns exit code 1. Once accepted, the token passes both scans in every commit. A token added in a merge commit and deleted afterwards is still found in history. The history step also fails when Git reports an error or no commit is scanned, because Gitleaks alone would report no leaks. The verification checks that the token value stays masked in every finding.
+
+**Result on AREA (2026-12-27).** Both scans report no leaks on a fresh clone: the files of `main` at `a60c236`, and 109 commits across all branches, merge commits included.
+
+**Limits.** Gitleaks finds known token formats and high-entropy values, so a weak password can pass. Commit messages are not scanned. An inline `gitleaks:allow` comment or a `.gitleaks.toml` file can also silence a finding, so reviewers must look for both.
 
 ### When a scan fails
 
-Open the **Secret scanning** run in GitHub Actions. Identify which step failed using the redacted output. A finding lists the rule, file and line, plus the commit for a history finding. Share only the run link and those details with the maintainer. Keep credential values out of issues, pull requests, messages and screenshots. Treat a finding as a real secret until its origin is confirmed.
+Open the **Secret scanning** run in GitHub Actions. Identify which step failed using the redacted output. A finding lists the rule, file and line, plus the commit for a history finding. The history scan covers every branch, so a leak on one branch fails every pull request: `git branch -r --contains <commit>` names the branch. The log masks each detected value but prints a few characters around it, so another secret on the same line can be visible. The logs are public: rotate every secret on that line. Share only the run link and those details with the maintainer. Keep credential values out of issues, pull requests, messages and screenshots. Treat a finding as a real secret until its origin is confirmed.
 
 **Real secret**
 
@@ -142,12 +146,12 @@ Open the **Secret scanning** run in GitHub Actions. Identify which step failed u
 **False positive**
 
 1. Confirm where the value comes from. For example, a test fixture may generate an inert token locally. Record the reason it is safe using the rule and location.
-2. Prefer replacing the value with a clearly inert placeholder. If the original shape is required, submit a reviewed change to the root `.gitleaksignore` with the exact `Fingerprint` from the redacted finding. Explain the exception in the pull request and keep it limited to that fingerprint. [Gitleaks documentation on fingerprints](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#gitleaksignore)
-3. Rerun **Secret scanning** to confirm the exception works. Run `bun run verify:secrets` to confirm that the scanner still detects a synthetic token in both current files and history.
+2. Prefer replacing the value with a clearly inert placeholder. If the original shape is required, submit a reviewed change to the root `.gitleaksignore` with one `file:rule:line` entry, such as `server/tests/example.test.ts:github-pat:12`. Leave out the commit that starts a history `Fingerprint`: a squash merge creates a new commit, and the scan would then fail on `main`. The entry covers that rule on that line in every commit, so explain the exception in the pull request. If the line moves, add a new entry and keep the old one for the history. [Gitleaks documentation on fingerprints](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#gitleaksignore)
+3. Rerun **Secret scanning** to confirm the exception works. `bun run verify:secrets` does not read the AREA exceptions: it only proves that the scan steps and default rules work.
 
 ### Related SYS-SECRETS evidence
 
-The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available.
+The issues below track the remaining evidence for SYS-SECRETS. Each issue will link to its verification results once they are available. No issue covers the service logs yet: a full run must be searched for secret values.
 
 | What to verify                                                                                 | Evidence tracker                                                                     |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |

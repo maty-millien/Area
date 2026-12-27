@@ -54,7 +54,12 @@ const git = (...args: string[]) => {
     )
 }
 
-const verify = (label: string, command: string, expectedExit: 0 | 1) => {
+const verify = (
+  label: string,
+  command: string,
+  expectedExit: 0 | 1,
+  expectedOutput = "github-pat"
+) => {
   const result = Bun.spawnSync(["bash", "-eo", "pipefail", "-c", command], {
     cwd: fixture,
     env: {
@@ -71,8 +76,8 @@ const verify = (label: string, command: string, expectedExit: 0 | 1) => {
     throw new Error(
       `${label}: expected exit ${expectedExit}, got ${result.exitCode}\n${output}`
     )
-  if (expectedExit === 1 && !output.includes("github-pat"))
-    throw new Error(`${label}: expected a GitHub token finding`)
+  if (expectedExit === 1 && !output.includes(expectedOutput))
+    throw new Error(`${label}: expected "${expectedOutput}" in the output`)
   console.log(`PASS: ${label} (exit ${expectedExit})`)
 }
 
@@ -80,6 +85,12 @@ try {
   git("init", "--quiet", "--template=")
   git("config", "user.name", "AREA secret scanning test")
   git("config", "user.email", "secret-scan@example.invalid")
+  verify(
+    "History scan that reads no commit fails",
+    scanHistory,
+    1,
+    "The history scan did not complete"
+  )
   await Bun.write(
     join(fixture, "README.md"),
     "Disposable secret scan fixture\n"
@@ -106,6 +117,28 @@ try {
     scanHistory,
     1
   )
+
+  await Bun.write(join(fixture, "example.txt"), `TOKEN=${fakeToken}\n`)
+  await Bun.write(
+    join(fixture, ".gitleaksignore"),
+    "example.txt:github-pat:1\n"
+  )
+  git("add", ".")
+  git("commit", "--quiet", "-m", "Accept the synthetic token")
+  verify("Accepted finding in tracked files", scanFiles, 0)
+  verify("Accepted finding in every commit", scanHistory, 0)
+
+  git("switch", "--quiet", "--create", "side")
+  git("commit", "--quiet", "--allow-empty", "-m", "Work on a branch")
+  git("switch", "--quiet", "-")
+  git("merge", "--quiet", "--no-ff", "--no-commit", "side")
+  await Bun.write(join(fixture, "merged.txt"), `TOKEN=${fakeToken}\n`)
+  git("add", "merged.txt")
+  git("commit", "--quiet", "-m", "Add a synthetic token in a merge")
+  git("rm", "--quiet", "merged.txt")
+  git("commit", "--quiet", "-m", "Remove the merged token")
+  verify("Tracked files after the merged token is removed", scanFiles, 0)
+  verify("Deleted token from a merge commit is detected", scanHistory, 1)
 } finally {
   rmSync(fixture, { recursive: true, force: true })
 }
