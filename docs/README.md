@@ -47,6 +47,8 @@ docker compose up --build -d
 
 The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on an emulator or USB phone, or build with `--build-arg ANDROID_API_URL=<address>`. Stop the stack with `docker compose down`.
 
+The server address can be changed in the app, so the APK accepts plain `http://` servers, which Android blocks by default. We can't limit this to some addresses, because the user picks them. The accepted cost: on an `http://` address, the password and the session travel unencrypted, so keep it for a local network. A domain name typed without a scheme uses `https://`; only `localhost` and IP addresses get `http://`.
+
 | Variable ([`.env.example`](../.env.example))                      | Description                                                                                                      |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password                                                                                    |
