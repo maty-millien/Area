@@ -1,32 +1,28 @@
+import type { TFunction } from "i18next"
+
 export const formatDateTime = (iso: string, locale: string) =>
   new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "medium"
   }).format(new Date(iso))
 
-const relativeSteps: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["second", 60],
-  ["minute", 60],
-  ["hour", 24],
-  ["day", 7],
-  ["week", 4.35],
-  ["month", 12],
-  ["year", Infinity]
-]
+const relativeSteps = [
+  ["seconds", 60],
+  ["minutes", 60],
+  ["hours", 24],
+  ["days", 7],
+  ["weeks", 4.35],
+  ["months", 12]
+] as const
 
-export const formatRelative = (
-  iso: string,
-  locale: string,
-  now = Date.now()
-) => {
-  let value = (new Date(iso).getTime() - now) / 1000
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
-  if (Math.abs(value) < 45) return format.format(0, "second")
+export const formatRelative = (iso: string, t: TFunction, now = Date.now()) => {
+  let value = (now - new Date(iso).getTime()) / 1000
+  if (value < 45) return t("time.now")
   for (const [unit, size] of relativeSteps) {
-    if (Math.abs(value) < size) return format.format(Math.round(value), unit)
+    if (value < size) return t(`time.${unit}`, { count: Math.round(value) })
     value /= size
   }
-  return format.format(Math.round(value), "year")
+  return t("time.years", { count: Math.round(value) })
 }
 
 export const formatTime = (iso: string, locale: string) =>

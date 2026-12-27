@@ -92,7 +92,7 @@ export function InboxItem({
   onRemove: () => void
 }) {
   const colors = useColors()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   return (
     <View role="listitem" style={styles.row}>
       {item.task ? (
@@ -113,7 +113,7 @@ export function InboxItem({
         </Text>
         <Text style={[ui.hint, { color: colors.muted }]}>
           {t(item.task ? "inbox.taskMeta" : "inbox.notificationMeta", {
-            time: formatRelative(item.createdAt, i18n.language)
+            time: formatRelative(item.createdAt, t)
           })}
         </Text>
       </View>

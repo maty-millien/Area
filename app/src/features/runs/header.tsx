@@ -13,7 +13,7 @@ import { StatusBadge } from "@/src/ui/status-badge"
 
 function RunWhen({ iso }: { iso: string }) {
   const colors = useColors()
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [hovered, setHovered] = useState(false)
   const full = formatDateTime(iso, i18n.language)
   return (
@@ -24,7 +24,7 @@ function RunWhen({ iso }: { iso: string }) {
       onHoverOut={() => setHovered(false)}
     >
       <Text style={[ui.body, { color: colors.muted }]}>
-        {formatRelative(iso, i18n.language)}
+        {formatRelative(iso, t)}
       </Text>
       {hovered ? (
         <View
