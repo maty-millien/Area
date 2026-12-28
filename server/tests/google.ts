@@ -13,6 +13,7 @@ export type Sent = {
   method: string
   token: string | null
   body: string
+  signal: AbortSignal | null | undefined
 }
 
 export const googleUser = async (email: string) => {
@@ -40,7 +41,7 @@ const fakeFetch = (
       const method = init?.method ?? "GET"
       const body = typeof init?.body === "string" ? init.body : ""
       const token = new Headers(init?.headers).get("authorization")
-      record({ url, method, token, body })
+      record({ url, method, token, body, signal: init?.signal })
       return Promise.resolve(
         url.origin === "https://oauth2.googleapis.com"
           ? json({ access_token: "ya29.new", expires_in: 3600 })

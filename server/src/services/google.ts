@@ -14,7 +14,7 @@ const describeFor = (name: string) => (status: number, body: unknown) => {
   if (status === 401) return "Google refused the connection, reconnect Google"
   if (
     status === 429 ||
-    reasons.some(reason => /^(user)?rateLimitExceeded$/i.test(reason))
+    reasons.some(reason => /^((user)?rateLimit|quota)Exceeded$/i.test(reason))
   )
     return `${name} received too many requests, try again later`
   if (reasons.includes("accessNotConfigured"))

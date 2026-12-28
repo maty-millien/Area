@@ -33,6 +33,8 @@ type FakeEvent = {
   htmlLink: string
   start: { dateTime?: string; date?: string }
   extendedProperties?: { private: Record<string, string> }
+  eventType?: string
+  attendees?: { self?: boolean; responseStatus: string }[]
 }
 
 const api = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
@@ -163,6 +165,38 @@ describe("gcalendar.event_starts_soon", () => {
     expect(await poll()).toEqual([])
   })
 
+  it("skips declined events and working locations", async () => {
+    agenda = [
+      {
+        ...event("declined"),
+        attendees: [
+          { responseStatus: "accepted" },
+          { self: true, responseStatus: "declined" }
+        ]
+      },
+      { ...event("office"), eventType: "workingLocation" },
+      {
+        ...event("accepted"),
+        eventType: "default",
+        attendees: [
+          { responseStatus: "declined" },
+          { self: true, responseStatus: "accepted" }
+        ]
+      }
+    ]
+    expect((await poll()).map(({ outputs }) => outputs.title)).toEqual([
+      "Event accepted"
+    ])
+  })
+
+  it("passes the cancellation signal to Google", async () => {
+    const { signal } = new AbortController()
+    await registry.actions
+      .get("gcalendar.event_starts_soon")
+      ?.poll({ minutes: 10 }, { userId, signal })
+    expect(sent.map(call => call.signal)).toEqual([signal])
+  })
+
   it("accepts an event without a title", async () => {
     agenda = [{ ...event("b1"), summary: undefined }]
     expect((await poll())[0]?.outputs.title).toBe("")
@@ -187,6 +221,8 @@ describe("gcalendar.event_starts_soon", () => {
     expect(await failure(poll())).toContain(
       "Google Calendar API is not enabled"
     )
+    reason = "quotaExceeded"
+    expect(await failure(poll())).toContain("too many requests")
   })
 })
 
@@ -205,6 +241,16 @@ describe("gcalendar.create_event", () => {
       }
     ])
   })
+
+  it.each(["2027-07-14", "2027-07-14 10:00:00", '"2027-07-14T10:00:00Z"'])(
+    "refuses the start %s",
+    async start => {
+      expect(await failure(create(start))).toBe(
+        `"${start}" needs a date, a time and a time zone`
+      )
+      expect(sent).toHaveLength(0)
+    }
+  )
 
   it("needs a Google connection", async () => {
     await db.delete(connections)
