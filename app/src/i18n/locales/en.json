@@ -440,7 +440,7 @@
       "name": "Google Calendar",
       "event_starts_soon": {
         "name": "Event starts within N minutes",
-        "description": "Triggers when an event of the primary calendar starts within N minutes.",
+        "description": "Triggers when an event of the primary calendar starts within N minutes. Ignores all-day events, events you declined and events created by AREA.",
         "params": {
           "minutes": "Minutes before"
         },

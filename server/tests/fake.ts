@@ -1,6 +1,5 @@
 import {
   action,
-  notImplemented,
   type Outputs,
   reaction,
   type Service
@@ -25,7 +24,7 @@ const fake: Service = {
         label: t.Optional(t.String())
       }),
       publishes: ["branch", "url"],
-      poll: notImplemented("fake.event")
+      poll: () => Promise.reject(new Error("fake.event never polls"))
     })
   ],
   reactions: [

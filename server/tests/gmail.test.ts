@@ -4,8 +4,7 @@ import {
   beforeEach,
   describe,
   expect,
-  it,
-  spyOn
+  it
 } from "bun:test"
 
 import { encodeState } from "@server/src/connections/oauth"
@@ -15,12 +14,22 @@ import { connections, workflows } from "@server/src/db/schema"
 import { tick } from "@server/src/runs/scheduler"
 import { registry } from "@server/src/services/registry"
 import type { Graph } from "@server/src/workflows/schemas"
+import {
+  connectGoogle,
+  expireToken,
+  failure,
+  googleUser,
+  json,
+  resetGoogle,
+  type Sent,
+  startWorkflow,
+  workflowRuns
+} from "@server/tests/google"
 import { request, signIn, userIdOf } from "@server/tests/request"
 import { Type as t } from "@sinclair/typebox"
 import { Value } from "@sinclair/typebox/value"
 
 type FakeMail = { id: string; from: string; subject: string; snippet: string }
-type Sent = { url: URL; method: string; token: string | null; body: string }
 
 const api = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 const email = "gmail@example.com"
@@ -33,10 +42,6 @@ let status = 200
 let reason = ""
 let missing = ""
 let sent: Sent[] = []
-let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, "fetch">> | undefined
-
-const json = (body: unknown, code = 200) =>
-  new Response(JSON.stringify(body), { status: code })
 
 const mail = (id: string): FakeMail => ({
   id,
@@ -46,8 +51,6 @@ const mail = (id: string): FakeMail => ({
 })
 
 const answer = (url: URL, method: string) => {
-  if (url.origin === "https://oauth2.googleapis.com")
-    return json({ access_token: "ya29.new", expires_in: 3600 })
   if (status !== 200)
     return json(
       { error: { message: "ya29.user", errors: [{ reason }] } },
@@ -80,20 +83,7 @@ const answer = (url: URL, method: string) => {
     : json({}, 404)
 }
 
-const fakeFetch = Object.assign(
-  (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(input instanceof Request ? input.url : input)
-    const method = init?.method ?? "GET"
-    sent.push({
-      url,
-      method,
-      token: new Headers(init?.headers).get("authorization"),
-      body: typeof init?.body === "string" ? init.body : ""
-    })
-    return Promise.resolve(answer(url, method))
-  },
-  { preconnect: globalThis.fetch.preconnect }
-)
+const runs = (id: string) => workflowRuns(session, id)
 
 const context = () => ({ userId, signal: new AbortController().signal })
 
@@ -108,12 +98,6 @@ const send = (params: { to: string; subject: string; body: string }) => {
   if (!type) throw new Error("gmail.send_mail is missing")
   return type.run(params, context())
 }
-
-const failure = (promise: Promise<unknown>) =>
-  promise.then(
-    () => "",
-    (error: unknown) => (error instanceof Error ? error.message : "")
-  )
 
 const sentMails = () =>
   sent
@@ -138,10 +122,7 @@ const sentMails = () =>
     })
 
 beforeAll(async () => {
-  process.env.GOOGLE_CLIENT_ID = "google-client"
-  process.env.GOOGLE_CLIENT_SECRET = "google-secret"
-  session = await signIn(email)
-  userId = await userIdOf(email)
+  ;({ session, userId } = await googleUser(email))
 })
 
 beforeEach(async () => {
@@ -151,15 +132,10 @@ beforeEach(async () => {
   reason = ""
   missing = ""
   sent = []
-  await saveTokens(userId, "google", { accessToken: "ya29.user" })
-  fetchSpy = spyOn(globalThis, "fetch").mockImplementation(fakeFetch)
+  await connectGoogle(userId, call => sent.push(call), answer)
 })
 
-afterEach(async () => {
-  fetchSpy?.mockRestore()
-  await db.delete(workflows)
-  await db.delete(connections)
-})
+afterEach(resetGoogle)
 
 describe("gmail.new_mail", () => {
   it("publishes received mails, oldest first", async () => {
@@ -297,24 +273,6 @@ describe("gmail.send_mail", () => {
   })
 })
 
-const runs = async (id: string) => {
-  const response = await request(
-    "GET",
-    `/api/workflows/${id}/runs`,
-    undefined,
-    session
-  )
-  return Value.Parse(
-    t.Array(
-      t.Object({
-        status: t.String(),
-        failure: t.Union([t.Null(), t.Object({ message: t.String() })])
-      })
-    ),
-    await response.json()
-  )
-}
-
 describe("Gmail workflow", () => {
   const graph: Graph = {
     trigger: {
@@ -335,20 +293,7 @@ describe("Gmail workflow", () => {
     ]
   }
 
-  const start = async () => {
-    const created = await request(
-      "POST",
-      "/api/workflows",
-      { name: "Mail", graph },
-      session
-    )
-    const { id } = Value.Parse(
-      t.Object({ id: t.String() }),
-      await created.json()
-    )
-    await request("PATCH", `/api/workflows/${id}`, { enabled: true }, session)
-    return id
-  }
+  const start = () => startWorkflow(session, graph)
 
   it("ignores existing mails, then answers each new one once", async () => {
     inbox = [mail("d1")]
@@ -413,11 +358,7 @@ describe("Gmail workflow", () => {
   it("keeps running after the access token expires", async () => {
     const id = await start()
     await tick()
-    await saveTokens(userId, "google", {
-      accessToken: "ya29.user",
-      refreshToken: "1//r",
-      expiresAt: Date.now() - 1000
-    })
+    await expireToken(userId)
     sent = []
     inbox = [mail("e1")]
     await tick()

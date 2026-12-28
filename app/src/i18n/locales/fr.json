@@ -440,7 +440,7 @@
       "name": "Google Agenda",
       "event_starts_soon": {
         "name": "Un événement commence dans N minutes",
-        "description": "Se déclenche quand un événement de l'agenda principal commence dans N minutes.",
+        "description": "Se déclenche quand un événement de l'agenda principal commence dans N minutes. Ignore les événements sur la journée, ceux que vous avez refusés et ceux créés par AREA.",
         "params": {
           "minutes": "Minutes avant"
         },

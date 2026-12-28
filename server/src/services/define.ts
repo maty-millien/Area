@@ -56,9 +56,6 @@ export const reaction = <Params extends TObject, const Key extends string>(
   type: ReactionType<Params, Key>
 ): ReactionType => type
 
-export const notImplemented = (id: string) => () =>
-  Promise.reject(new Error(`${id} is not implemented yet`))
-
 const NodeType = t.Object({
   id: t.String(),
   name: t.String(),
