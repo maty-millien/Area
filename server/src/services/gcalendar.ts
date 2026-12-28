@@ -4,7 +4,71 @@ import {
   reaction,
   type Service
 } from "@server/src/services/define"
-import { Type as t } from "@sinclair/typebox"
+import { type GoogleInit, googleInit } from "@server/src/services/google"
+import { requestJson } from "@server/src/services/http"
+import { type Static, Type as t } from "@sinclair/typebox"
+
+const api = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+const pageSize = 250
+const maxPages = 4
+
+const CalendarEvent = t.Object({
+  id: t.String(),
+  summary: t.Optional(t.String()),
+  htmlLink: t.String(),
+  start: t.Object({ dateTime: t.Optional(t.String()) }),
+  extendedProperties: t.Optional(
+    t.Object({ private: t.Optional(t.Record(t.String(), t.String())) })
+  )
+})
+
+const EventList = t.Object({
+  items: t.Array(CalendarEvent),
+  nextPageToken: t.Optional(t.String())
+})
+
+const listEvents = async (
+  from: number,
+  to: number,
+  init: GoogleInit,
+  pageToken?: string,
+  page = 1
+): Promise<Static<typeof CalendarEvent>[]> => {
+  const search = new URLSearchParams({
+    timeMin: new Date(from).toISOString(),
+    timeMax: new Date(to).toISOString(),
+    singleEvents: "true",
+    orderBy: "startTime",
+    maxResults: String(pageSize)
+  })
+  if (pageToken) search.set("pageToken", pageToken)
+  const { items, nextPageToken } = await requestJson(
+    EventList,
+    `${api}?${search}`,
+    init
+  )
+  return nextPageToken && page < maxPages
+    ? [...items, ...(await listEvents(from, to, init, nextPageToken, page + 1))]
+    : items
+}
+
+const toTrigger = (
+  event: Static<typeof CalendarEvent>,
+  from: number,
+  to: number
+) => {
+  const { dateTime } = event.start
+  if (!dateTime || event.extendedProperties?.private?.area) return []
+  const at = Date.parse(dateTime)
+  if (!(at >= from && at <= to)) return []
+  const start = new Date(at).toISOString()
+  return [
+    {
+      id: `${event.id}|${start}`,
+      outputs: { title: event.summary ?? "", start, link: event.htmlLink }
+    }
+  ]
+}
 
 export const gcalendar: Service = {
   id: "gcalendar",
@@ -19,7 +83,13 @@ export const gcalendar: Service = {
         "Triggers when an event of the primary calendar starts within N minutes.",
       parameters: t.Object({ minutes: t.Integer({ minimum: 1 }) }),
       publishes: ["title", "start", "link"],
-      poll: notImplemented("gcalendar.event_starts_soon")
+      poll: async ({ minutes }, context) => {
+        const init = await googleInit("Google Calendar", context)
+        const from = Date.now()
+        const to = from + minutes * 60_000
+        const found = await listEvents(from, to, init)
+        return found.flatMap(event => toTrigger(event, from, to))
+      }
     })
   ],
   reactions: [
