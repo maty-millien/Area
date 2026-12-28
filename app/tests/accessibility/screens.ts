@@ -95,6 +95,42 @@ const editIssueStep = async (page: Page, control: string | RegExp) => {
   await button(page, control).click()
 }
 
+const nameField = (page: Page) =>
+  page.getByRole("textbox", { name: "Workflow name" })
+
+const inboxLink = (page: Page) => page.getByRole("link", { name: /^Inbox/ })
+
+const editName = async (page: Page) => {
+  await editGithub(page)
+  await nameField(page).fill("Renamed")
+}
+
+const waysOut: {
+  way: string
+  from: (page: Page) => Locator
+  leave: (page: Page) => Promise<unknown>
+  to: RegExp
+}[] = [
+  {
+    way: "Cancel",
+    from: page => button(page, "Cancel"),
+    leave: page => button(page, "Cancel").press("Enter"),
+    to: /workflows\/[^/]+$/
+  },
+  {
+    way: "a link",
+    from: inboxLink,
+    leave: page => inboxLink(page).press("Enter"),
+    to: /inbox$/
+  },
+  {
+    way: "the browser's back button",
+    from: nameField,
+    leave: page => page.evaluate(() => history.back()),
+    to: /workflows\/[^/]+$/
+  }
+]
+
 const newWorkflow = async (page: Page, control?: string | RegExp) => {
   await page.goto("/workflows/new")
   await button(page, /^Start from scratch/).click()
@@ -144,7 +180,7 @@ const signedIn: {
 const builderStates: {
   state: string
   title: string
-  shows: "listbox" | "alert"
+  shows: "listbox" | "alert" | "dialog"
   open: (page: Page) => Promise<unknown>
 }[] = [
   {
@@ -182,6 +218,15 @@ const builderStates: {
     title: "Edit workflow",
     shows: "alert",
     open: page => editGithub(page, "Remove the condition")
+  },
+  {
+    state: "leaving with unsaved changes",
+    title: "Edit workflow",
+    shows: "dialog",
+    open: async page => {
+      await editName(page)
+      await button(page, "Cancel").click()
+    }
   }
 ]
 
@@ -451,6 +496,109 @@ test.describe("signed in", () => {
       await scan(page, "New workflow")
       await button(page, "Back to templates").press("Enter")
       await expect(button(page, /^Morning frost alert/)).toBeFocused()
+    })
+
+    test.describe("leaving", () => {
+      for (const { way, from, leave, to } of waysOut)
+        test(`${way} asks before dropping changes`, async ({ page }) => {
+          await editName(page)
+          const name = nameField(page)
+          const dialog = page.getByRole("dialog", {
+            name: "Discard your changes?"
+          })
+          const { keyboard } = page
+          const url = page.url()
+
+          await leave(page)
+          await expect(button(page, "Keep editing")).toBeFocused()
+          await keyboard.press("Tab")
+          await expect(button(page, "Discard changes")).toBeFocused()
+          await keyboard.press("Tab")
+          await expect(button(page, "Keep editing")).toBeFocused()
+          await keyboard.press("Escape")
+          await expect(dialog).toHaveCount(0)
+          await expect(from(page)).toBeFocused()
+          await expect(name).toHaveValue("Renamed")
+          expect(page.url()).toBe(url)
+
+          await leave(page)
+          await tabTo(page, button(page, "Discard changes"))
+          await keyboard.press("Enter")
+          await page.waitForURL(to)
+          await expect(dialog).toHaveCount(0)
+          await expect(page.locator("input[value=Renamed]")).toHaveCount(0)
+        })
+
+      test("coming back after leaving starts from the saved workflow", async ({
+        page
+      }) => {
+        await editName(page)
+        await inboxLink(page).click()
+        await button(page, "Discard changes").click()
+        await page.waitForURL(/inbox$/)
+        await page.goBack()
+        await expect(nameField(page)).toHaveValue(github)
+        await nameField(page).fill("Renamed")
+        await inboxLink(page).click()
+        await expect(button(page, "Keep editing")).toBeFocused()
+      })
+
+      test("a save that ends behind the question closes it for good", async ({
+        page
+      }) => {
+        const answer = Promise.withResolvers<void>()
+        await page.route("**/api/workflows/*", async route => {
+          if (route.request().method() !== "PUT") return route.fallback()
+          await answer.promise
+          return route.fulfill({ json: {} })
+        })
+        await editName(page)
+        await button(page, "Save").click()
+        await button(page, "Cancel").click()
+        await expect(page.getByRole("dialog")).toBeVisible()
+        answer.resolve()
+        await expect(page.getByRole("dialog")).toHaveCount(0)
+        await nameField(page).fill("Renamed again")
+        await expect(page.getByText("Unsaved changes")).toBeVisible()
+        await expect(page.getByRole("dialog")).toHaveCount(0)
+      })
+
+      test("closing the tab warns only with unsaved changes", async ({
+        page
+      }) => {
+        const warnings: string[] = []
+        page.on("dialog", dialog => {
+          warnings.push(dialog.type())
+          void dialog.accept()
+        })
+        await editGithub(page)
+        await page.reload()
+        expect(warnings).toEqual([])
+        await nameField(page).fill("Renamed")
+        await page.reload()
+        expect(warnings).toEqual(["beforeunload"])
+      })
+
+      test("nothing is asked without changes or after a save", async ({
+        page
+      }) => {
+        await editGithub(page)
+        await button(page, "Back").last().click()
+        await page.waitForURL(/workflows\/[^/]+$/)
+
+        const name = `Leaving ${crypto.randomUUID()}`
+        await newWorkflow(page)
+        await page.getByRole("option", { name: "Every N minutes" }).click()
+        await page.getByLabel("Minutes between runs").fill("30")
+        await nameField(page).fill(name)
+        await button(page, "Create workflow").click()
+        await expect(page.getByRole("alert")).toContainText("Workflow created")
+        await nameField(page).fill(`${name} again`)
+        await button(page, "Save").click()
+        await expect(page.getByText("All changes saved")).toBeVisible()
+        await inboxLink(page).click()
+        await page.waitForURL(/inbox$/)
+      })
     })
 
     test("a step without a type says so on its list", async ({ page }) => {

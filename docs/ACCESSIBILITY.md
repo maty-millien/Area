@@ -27,21 +27,21 @@ The same run checks the keyboard on the inbox and the forms: Space checks a task
 
 ## Screens
 
-Each state is scanned at desktop and mobile widths, in light and dark: 104 scans.
+Each state is scanned at desktop and mobile widths, in light and dark: 108 scans.
 
-| Screen                       | Scanned state                                                                                    | First scan                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Sign in, sign up             | Empty form                                                                                       | 12-17: no violation                        |
-| Sign in                      | A missing field, wrong password                                                                  | 12-21: button text contrast while hovered  |
-| Email confirmation           | Code sent, wrong code                                                                            | 12-21: no violation                        |
-| Workflows                    | Four workflows, none                                                                             | 12-17: no violation                        |
-| Workflow detail              | Condition, two branches, a failed run, no run yet                                                | 12-17: no violation                        |
-| Run detail                   | One succeeded, one failed                                                                        | 12-17: no violation                        |
-| Inbox                        | Tasks and notifications, empty                                                                   | 12-17: no violation                        |
-| Settings                     | No service connected                                                                             | 12-17: no violation                        |
-| New workflow                 | Template gallery, a template form, choosing the trigger, problems to fix                         | 12-17: no violation                        |
-| Edit workflow                | Every step closed, just created, values for a field and for the condition, both removal warnings | 12-26: contrast of the open "Value" button |
-| Server address, Android only | Not scanned, checked by hand in #60                                                              |                                            |
+| Screen                       | Scanned state                                                                                                                  | First scan                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Sign in, sign up             | Empty form                                                                                                                     | 12-17: no violation                        |
+| Sign in                      | A missing field, wrong password                                                                                                | 12-21: button text contrast while hovered  |
+| Email confirmation           | Code sent, wrong code                                                                                                          | 12-21: no violation                        |
+| Workflows                    | Four workflows, none                                                                                                           | 12-17: no violation                        |
+| Workflow detail              | Condition, two branches, a failed run, no run yet                                                                              | 12-17: no violation                        |
+| Run detail                   | One succeeded, one failed                                                                                                      | 12-17: no violation                        |
+| Inbox                        | Tasks and notifications, empty                                                                                                 | 12-17: no violation                        |
+| Settings                     | No service connected                                                                                                           | 12-17: no violation                        |
+| New workflow                 | Template gallery, a template form, choosing the trigger, problems to fix                                                       | 12-17: no violation                        |
+| Edit workflow                | Every step closed, just created, values for a field and for the condition, both removal warnings, leaving with unsaved changes | 12-26: contrast of the open "Value" button |
+| Server address, Android only | Not scanned, checked by hand in #60                                                                                            |                                            |
 
 One result is set aside in [`screens.ts`](../app/tests/accessibility/screens.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
 
@@ -59,17 +59,20 @@ The web builder is the hardest screen to use without a mouse or without seeing i
 
 **The focus follows the change, and the change is announced.**
 
-| Action              | The focus goes to                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| Add a step          | The list of types of the new step                                                      |
-| Choose a type       | Its first field                                                                        |
-| Insert a value      | Back to the field, after the value                                                     |
-| Move a step         | The same button, or the other one at the end of the list                               |
-| Remove a step       | The next step of the list, else the previous one, else "Add a step"                    |
-| Add a condition     | The value to compare                                                                   |
-| Remove what is used | "Cancel", in a warning shown in the page                                               |
-| Save with problems  | The first link of the list of problems. Each link opens its step and goes to the field |
-| Create the workflow | The same button, now named Save                                                        |
+| Action                     | The focus goes to                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| Add a step                 | The list of types of the new step                                                      |
+| Choose a type              | Its first field                                                                        |
+| Insert a value             | Back to the field, after the value                                                     |
+| Move a step                | The same button, or the other one at the end of the list                               |
+| Remove a step              | The next step of the list, else the previous one, else "Add a step"                    |
+| Add a condition            | The value to compare                                                                   |
+| Remove what is used        | "Cancel", in a warning shown in the page                                               |
+| Save with problems         | The first link of the list of problems. Each link opens its step and goes to the field |
+| Leave with unsaved changes | "Keep editing", in a dialog. Staying gives the focus back to where it was              |
+| Create the workflow        | The same button, now named Save                                                        |
+
+**Leaving asks first when something isn't saved.** Cancel, a link of the navigation and the browser's back button open a dialog that keeps the focus inside, and Escape means "Keep editing". Closing or reloading the tab shows the browser's own warning. Nothing is asked without changes or after a save ([`leave-guard.tsx`](../app/src/features/builder/leave-guard.tsx)).
 
 **Rejected options.**
 
@@ -79,9 +82,9 @@ The web builder is the hardest screen to use without a mouse or without seeing i
 | Drag and drop                  | It needs a mouse, and WCAG 2.5.7 asks for another way anyway. The buttons are that way                                                     |
 | Problems shown from the start  | A new workflow would open on a list of errors, read aloud one by one. They appear at the first save, then follow the typing                |
 
-**Evidence.** One test builds a workflow with a trigger, a step that uses its value, a condition and a step in each branch, forgets a field, follows the link to fix it and saves, all with Tab, arrows, Enter and typing. It fails if Tab or the arrows can't reach a control it needs. Another moves and removes a step and checks the focus and the announcement. In `graph.test.ts`, 200 runs of 40 random edits always leave a workflow the server can store.
+**Evidence.** One test builds a workflow with a trigger, a step that uses its value, a condition and a step in each branch, forgets a field, follows the link to fix it and saves, all with Tab, arrows, Enter and typing. It fails if Tab or the arrows can't reach a control it needs. Another moves and removes a step and checks the focus and the announcement. Others leave a changed workflow by each way out, stay, leave and save. In `graph.test.ts`, 200 runs of 40 random edits always leave a workflow the server can store.
 
-**Limits.** Each text field adds a Tab stop for its "Value" button. Leaving the page drops unsaved changes without a warning, and there is no undo.
+**Limits.** Each text field adds a Tab stop for its "Value" button. There is no undo. After a reload, the router forgets the pages visited before it, so a second press on back shows the browser's own warning instead of our dialog.
 
 ## Fixed
 
