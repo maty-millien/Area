@@ -1,9 +1,4 @@
-import {
-  action,
-  notImplemented,
-  reaction,
-  type Service
-} from "@server/src/services/define"
+import { action, reaction, type Service } from "@server/src/services/define"
 import { type GoogleInit, googleInit } from "@server/src/services/google"
 import { requestJson } from "@server/src/services/http"
 import { type Static, Type as t } from "@sinclair/typebox"
@@ -11,6 +6,7 @@ import { type Static, Type as t } from "@sinclair/typebox"
 const api = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
 const pageSize = 250
 const maxPages = 4
+const createdByArea = { private: { area: "created" } }
 
 const CalendarEvent = t.Object({
   id: t.String(),
@@ -26,6 +22,8 @@ const EventList = t.Object({
   items: t.Array(CalendarEvent),
   nextPageToken: t.Optional(t.String())
 })
+
+const CreatedEvent = t.Object({ id: t.String(), htmlLink: t.String() })
 
 const listEvents = async (
   from: number,
@@ -103,7 +101,22 @@ export const gcalendar: Service = {
         durationMinutes: t.Integer({ minimum: 1 })
       }),
       publishes: ["event_id", "link"],
-      run: notImplemented("gcalendar.create_event")
+      run: async ({ title, start, durationMinutes }, context) => {
+        const from = Date.parse(start)
+        const init = await googleInit("Google Calendar", context, {
+          method: "POST",
+          body: JSON.stringify({
+            summary: title,
+            start: { dateTime: new Date(from).toISOString() },
+            end: {
+              dateTime: new Date(from + durationMinutes * 60_000).toISOString()
+            },
+            extendedProperties: createdByArea
+          })
+        })
+        const { id, htmlLink } = await requestJson(CreatedEvent, api, init)
+        return { event_id: id, link: htmlLink }
+      }
     })
   ]
 }
