@@ -357,6 +357,12 @@
       "issues_one": "{{count}} problème à corriger",
       "issues_other": "{{count}} problèmes à corriger"
     },
+    "leave": {
+      "title": "Abandonner vos modifications ?",
+      "body": "Ce workflow a des modifications non enregistrées. Si vous partez maintenant, elles seront perdues.",
+      "stay": "Continuer à modifier",
+      "discard": "Abandonner"
+    },
     "back": "Retour",
     "create": "Créer le workflow",
     "conditionSentence": "Si {{left}} {{operator}} « {{right}} »",

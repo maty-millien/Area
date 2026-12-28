@@ -35,6 +35,7 @@ import {
   IssueSummary,
   uniqueIssues
 } from "@/src/features/builder/issue-summary"
+import { useLeaveGuard } from "@/src/features/builder/leave-guard"
 import type { Focusable } from "@/src/features/builder/listbox-model"
 import { neighbourAfterRemoval, placeOf } from "@/src/features/builder/places"
 import { StepList } from "@/src/features/builder/step-list"
@@ -66,7 +67,7 @@ export function Builder({
   const announce = useAnnounce()
   const api = useApi()
   const [draft, setDraftState] = useState(initial)
-  const [savedDraft, setSavedDraft] = useState(() => JSON.stringify(initial))
+  const [savedDraft, setSavedDraft] = useState(initial)
   const [attempted, setAttempted] = useState(false)
   const [serverIssues, setServerIssues] = useState<Issue[]>([])
   const [saving, setSaving] = useState(false)
@@ -78,9 +79,14 @@ export function Builder({
   const checked = useMemo(() => checkDraft(draft, catalog), [draft, catalog])
   const issues = attempted ? [...checked.issues, ...serverIssues] : serverIssues
   const dirty = useMemo(
-    () => JSON.stringify(draft) !== savedDraft,
+    () => JSON.stringify(draft) !== JSON.stringify(savedDraft),
     [draft, savedDraft]
   )
+  const { allowLeaving, dialog } = useLeaveGuard(dirty, () => {
+    setDraftState(savedDraft)
+    setAttempted(false)
+    setServerIssues([])
+  })
   const gallery =
     !workflowId &&
     !started &&
@@ -212,10 +218,12 @@ export function Builder({
         } else setFailure(toRequestError(response.error))
         return
       }
-      if (workflowId) {
-        setSavedDraft(JSON.stringify(draft))
-        announce(t("builder.saved"))
-      } else onCreated(response.data.id)
+      setSavedDraft(draft)
+      if (workflowId) announce(t("builder.saved"))
+      else {
+        allowLeaving()
+        onCreated(response.data.id)
+      }
     } catch {
       setFailure({ kind: "unreachable" })
     } finally {
@@ -311,6 +319,7 @@ export function Builder({
           </View>
         </ScrollView>
         {wide ? null : bar("bottom")}
+        {dialog}
       </View>
     </BuilderContext>
   )
