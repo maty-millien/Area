@@ -1,17 +1,12 @@
 import {
   action,
-  type NodeContext,
   type Outputs,
   reaction,
   type Service
 } from "@server/src/services/define"
-import {
-  connectedTokens,
-  RequestFailed,
-  requestJson
-} from "@server/src/services/http"
+import { type GoogleInit, googleInit } from "@server/src/services/google"
+import { RequestFailed, requestJson } from "@server/src/services/http"
 import { Type as t } from "@sinclair/typebox"
-import { Value } from "@sinclair/typebox/value"
 
 const api = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 const windowSeconds = 24 * 60 * 60
@@ -39,49 +34,9 @@ const Message = t.Object({
 
 const SentMessage = t.Object({ id: t.String() })
 
-const Refusal = t.Object({
-  error: t.Object({ errors: t.Array(t.Object({ reason: t.String() })) })
-})
-
 type Mail = Outputs<"from" | "subject" | "snippet" | "link">
 
 const mails = new Map<string, Mail>()
-
-const describe = (status: number, body: unknown) => {
-  const reasons = Value.Check(Refusal, body)
-    ? body.error.errors.map(({ reason }) => reason)
-    : []
-  if (status === 401) return "Google refused the connection, reconnect Google"
-  if (
-    status === 429 ||
-    reasons.some(reason => /^(user)?rateLimitExceeded$/i.test(reason))
-  )
-    return "Gmail received too many requests, try again later"
-  if (reasons.includes("accessNotConfigured"))
-    return "The Gmail API is not enabled for this AREA server"
-  return status === 403
-    ? "Google refused access to Gmail, reconnect Google and allow Gmail"
-    : `Gmail answered ${status}`
-}
-
-const gmailInit = async (
-  { userId, signal }: NodeContext,
-  init: RequestInit = {}
-) => {
-  const { accessToken } = await connectedTokens(userId, "google")
-  return {
-    ...init,
-    signal,
-    headers: {
-      accept: "application/json",
-      authorization: `Bearer ${accessToken}`,
-      ...(init.body ? { "content-type": "application/json" } : {})
-    },
-    describe
-  }
-}
-
-type GmailInit = Awaited<ReturnType<typeof gmailInit>>
 
 const receivedRecently = (query: string) => {
   const after = Math.floor(Date.now() / 1000) - windowSeconds
@@ -91,7 +46,7 @@ const receivedRecently = (query: string) => {
 
 const listIds = async (
   q: string,
-  init: GmailInit,
+  init: GoogleInit,
   pageToken?: string,
   page = 1
 ): Promise<string[]> => {
@@ -119,7 +74,7 @@ const entities: Record<string, string> = {
 const decodeEntities = (text: string) =>
   text.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => entities[entity] ?? "")
 
-const readMail = async (id: string, init: GmailInit): Promise<Mail> => {
+const readMail = async (id: string, init: GoogleInit): Promise<Mail> => {
   const search = new URLSearchParams([
     ["format", "metadata"],
     ["metadataHeaders", "From"],
@@ -141,7 +96,7 @@ const readMail = async (id: string, init: GmailInit): Promise<Mail> => {
   }
 }
 
-const cachedMail = async (userId: string, id: string, init: GmailInit) => {
+const cachedMail = async (userId: string, id: string, init: GoogleInit) => {
   const key = `${userId}:${id}`
   const known = mails.get(key)
   if (known) return [{ id, outputs: known }]
@@ -199,7 +154,7 @@ export const gmail: Service = {
       parameters: t.Object({ query: t.String() }),
       publishes: ["from", "subject", "snippet", "link"],
       poll: async ({ query }, context) => {
-        const init = await gmailInit(context)
+        const init = await googleInit("Gmail", context)
         const ids = (await listIds(receivedRecently(query), init)).toReversed()
         const batches = Array.from(
           { length: Math.ceil(ids.length / batchSize) },
@@ -233,7 +188,7 @@ export const gmail: Service = {
         const raw = Buffer.from(composeMail(to, subject, body)).toString(
           "base64url"
         )
-        const init = await gmailInit(context, {
+        const init = await googleInit("Gmail", context, {
           method: "POST",
           body: JSON.stringify({ raw })
         })
