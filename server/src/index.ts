@@ -1,9 +1,10 @@
-import { app } from "@server/src/app"
-import { migrateDatabase } from "@server/src/db/client"
-import { failInterruptedRuns } from "@server/src/runs/engine"
-import { startScheduler } from "@server/src/runs/scheduler"
+import { validateStartupConfig } from "@server/src/config"
 
-const port = Number(process.env.PORT ?? 8080)
+const { port } = validateStartupConfig(process.env)
+const { app } = await import("@server/src/app")
+const { migrateDatabase } = await import("@server/src/db/client")
+const { failInterruptedRuns } = await import("@server/src/runs/engine")
+const { startScheduler } = await import("@server/src/runs/scheduler")
 
 await migrateDatabase()
 await failInterruptedRuns()
