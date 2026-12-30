@@ -9,7 +9,7 @@ Target: WCAG 2.2 AA on the web client and the Android client. This report says w
 | Automated scan     | axe-core 4.14 in Playwright 1.66, on Chromium | Names, roles, contrast, landmarks, headings, 24 px targets on the web build    | Every screen, on every pull request                     |
 | Keyboard           | Playwright and by hand                        | Order, focus after a change, no trap                                           | Inbox, sign-in forms and builder, on every pull request |
 | Screen reader, web | VoiceOver                                     | What is actually said, and in which order                                      | [#58](https://github.com/maty-millien/Area/issues/58)   |
-| Languages          | Playwright                                    | Main flow in English and French, from sign-up to a saved workflow              | [#59](https://github.com/maty-millien/Area/issues/59)   |
+| Languages          | Playwright                                    | Main flow in English and French, from sign-up to a saved workflow              | Web, on every pull request                              |
 | Android            | Emulator, TalkBack                            | Touch targets, 200% text, rotation, and the server screen, which the web lacks | [#60](https://github.com/maty-millien/Area/issues/60)   |
 
 Both clients share the same screens, so a fix found on the web usually fixes Android too. axe can't run on Android and can't judge whether a name makes sense, which is why the other checks exist.
@@ -27,21 +27,21 @@ The same run checks the keyboard on the inbox and the forms: Space checks a task
 
 ## Screens
 
-Each state is scanned at desktop and mobile widths, in light and dark: 108 scans.
+Each state is scanned at desktop and mobile widths, in light and dark: 112 scans. The main flow adds 88, half of them in French ([Languages](#languages)).
 
-| Screen                       | Scanned state                                                                                                                  | First scan                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Sign in, sign up             | Empty form                                                                                                                     | 12-17: no violation                        |
-| Sign in                      | A missing field, wrong password                                                                                                | 12-21: button text contrast while hovered  |
-| Email confirmation           | Code sent, wrong code                                                                                                          | 12-21: no violation                        |
-| Workflows                    | Four workflows, none                                                                                                           | 12-17: no violation                        |
-| Workflow detail              | Condition, two branches, a failed run, no run yet                                                                              | 12-17: no violation                        |
-| Run detail                   | One succeeded, one failed                                                                                                      | 12-17: no violation                        |
-| Inbox                        | Tasks and notifications, empty                                                                                                 | 12-17: no violation                        |
-| Settings                     | No service connected                                                                                                           | 12-17: no violation                        |
-| New workflow                 | Template gallery, a template form, choosing the trigger, problems to fix                                                       | 12-17: no violation                        |
-| Edit workflow                | Every step closed, just created, values for a field and for the condition, both removal warnings, leaving with unsaved changes | 12-26: contrast of the open "Value" button |
-| Server address, Android only | Not scanned, checked by hand in #60                                                                                            |                                            |
+| Screen                       | Scanned state                                                                                                                  | First scan                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Sign in, sign up             | Empty form                                                                                                                     | 12-17: no violation                                    |
+| Sign in                      | A missing field, wrong password                                                                                                | 12-21: button text contrast while hovered              |
+| Email confirmation           | Code sent, wrong code                                                                                                          | 12-21: no violation                                    |
+| Workflows                    | Four workflows, none                                                                                                           | 12-17: no violation                                    |
+| Workflow detail              | Condition, two branches, a failed run, no run yet                                                                              | 12-17: no violation                                    |
+| Run detail                   | One succeeded, one failed                                                                                                      | 12-17: no violation                                    |
+| Inbox                        | Tasks and notifications, empty                                                                                                 | 12-17: no violation                                    |
+| Settings                     | No service connected                                                                                                           | 12-17: no violation                                    |
+| New workflow                 | Template gallery, a template under the mouse, a template form, choosing the trigger, problems to fix                           | 12-30: contrast of "No account needed" under the mouse |
+| Edit workflow                | Every step closed, just created, values for a field and for the condition, both removal warnings, leaving with unsaved changes | 12-26: contrast of the open "Value" button             |
+| Server address, Android only | Not scanned, checked by hand in #60                                                                                            |                                                        |
 
 One result is set aside in [`screens.ts`](../app/tests/accessibility/screens.ts): axe reads the inbox link as "Inbox9" and doesn't find that in its name, "Inbox, 9 waiting". The name starts with the visible label, which is what WCAG 2.5.3 asks, so we kept it.
 
@@ -86,6 +86,16 @@ The web builder is the hardest screen to use without a mouse or without seeing i
 
 **Limits.** Each text field adds a Tab stop for its "Value" button. There is no undo. After a reload, the router forgets the pages visited before it, so a second press on back shows the browser's own warning instead of our dialog.
 
+## Languages
+
+The subject asks for two languages from registration to the creation of an AREA. The app speaks English and French, and starts in the language of the browser or the phone, or in English when it is neither.
+
+**The language can be chosen before signing in.** The choice sits above the form on sign-in, sign-up and the email confirmation, so it comes first with the keyboard, before anything that needs reading. It is the same control as in the settings, kept on the device. Each name is written in its own language and marked with it (WCAG 3.1.2), so a screen reader reads "Français" with a French voice on the web.
+
+**Evidence.** [`languages.ts`](../app/tests/accessibility/languages.ts) follows the flow once in each language, starting from a browser set to the other one: choose the language, reload, sign up with a malformed email and then a valid one, enter the code the server sent, open the lists of Actions and REActions, apply a template and save it. Each step is scanned with axe and checks the `lang` of the page. The test then compares every text and label met in the two runs. A text found in both fails the test, unless it is in a short list of names and of words spelled the same, such as "Workflows". This catches a text written in the code and a service the catalogue has no translation for, not only a missing key, which `locales.test.ts` already refuses.
+
+**Limits.** The comparison can't judge a translation, nor see a text left in one language on a screen outside the flow. Names typed by the user stay as typed. The confirmation email is written in both languages, because the server doesn't know which one was chosen. Android shares these screens but has no builder, and is checked by hand in #60.
+
 ## Fixed
 
 | Finding                                                                                                         | WCAG         | Fix                                                                                                            |
@@ -99,6 +109,11 @@ The web builder is the hardest screen to use without a mouse or without seeing i
 | Creating a workflow opened its edit page with the focus nowhere                                                 | 2.4.3        | The focus stays on the same button, now named Save                                                             |
 | Leaving a template form lost the focus, and its Cancel button had the same name as the one that leaves the page | 2.4.3, 2.4.6 | The focus goes back to the template's card, and the button says "Back to templates"                            |
 | A step saved without a type showed its error next to the list of types, without tying them                      | 1.3.1, 3.3.1 | The list is marked invalid and described by the error                                                          |
+| The language could only be chosen after signing in                                                              |              | The choice is on every screen before the session too                                                           |
+| "Français" and "English" were read with the voice of the page's language                                        | 3.1.2        | Each name carries its own language on the web                                                                  |
+| A malformed email at sign-up showed the server's English message, away from the field                           | 3.3.1        | The error is translated and tied to the email, which takes the focus                                           |
+| An unexpected sign-in error, or too many attempts, showed the server's message in English                       | 3.1.2        | Every error of these screens is translated                                                                     |
+| "No account needed" on a template card fell to 4.09:1 in light under the mouse                                  | 1.4.3        | Its text takes the main text color while hovered, 14.36:1                                                      |
 
 The announcer the builder used now serves the whole app, so any screen can say what changed.
 
@@ -115,9 +130,10 @@ The announcer the builder used now serves the whole app, so any screen can say w
 | The fill of a field is 1.27:1 against its card, in light and dark, below 3:1                        | 1.4.11 | We keep the flat design. Every field has a visible label, a focus ring above 3:1, and a red ring with a written message when invalid, so the fill is never the only sign. Someone with low vision may still miss where an empty field starts. |
 | The track of a switch that is off is 1.47:1 against its card in light and 1.61:1 in dark, below 3:1 | 1.4.11 | Same reason. "On" or "Off" is written next to every switch, so its state never depends on the color.                                                                                                                                          |
 | The exact time of a run shows only when the mouse is over its relative time                         | 2.1.1  | The relative time, read by everyone, is enough to follow the runs. The exact time is a convenience for the mouse.                                                                                                                             |
+| The message a service or the engine gives for a failed run is in English                            | 3.1.2  | It is outside the main flow and comes from the server as text, often written by the other service. On its page, a failed run is also explained in the chosen language.                                                                        |
 
 ## Left to check
 
 - The builder with VoiceOver (#58).
 - Where the focus goes after a removal or a refused form on Android, where moving the focus doesn't move TalkBack (#60).
-- Everything marked #58, #59 and #60 in the method table.
+- Everything marked #58 and #60 in the method table.
