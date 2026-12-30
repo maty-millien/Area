@@ -1,3 +1,4 @@
+import type { ParseKeys } from "i18next"
 import { type ComponentRef, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { TextInput } from "react-native"
@@ -29,14 +30,14 @@ function ConfirmEmail({
   const auth = useAuth()
   const [otp, setOtp] = useState("")
   const [busy, setBusy] = useState<"verify" | "resend" | null>(null)
-  const [error, setError] = useState("")
+  const [error, setError] = useState<ParseKeys | null>(null)
   const [resent, setResent] = useState(false)
   const field = useRef<ComponentRef<typeof TextInput>>(null)
 
   const submit = async (action: "verify" | "resend") => {
     if (busy || (action === "verify" && otp.length !== 6)) return
     setBusy(action)
-    setError("")
+    setError(null)
     setResent(false)
     try {
       const result =
@@ -45,21 +46,21 @@ function ConfirmEmail({
           : await auth.sendVerificationEmail({ email })
       if (result.error) {
         const { status, code } = result.error
-        if (status === 429) setError(t("auth.slowDown"))
+        if (status === 429) setError("auth.slowDown")
         else if (
           code === "INVALID_OTP" ||
           code === "OTP_EXPIRED" ||
           code === "TOO_MANY_ATTEMPTS"
         )
-          setError(t("auth.invalidCode"))
-        else setError(t("auth.failure.unknownBody"))
+          setError("auth.invalidCode")
+        else setError("auth.failure.unknownBody")
         field.current?.focus()
       } else if (action === "resend") {
         setOtp("")
         setResent(true)
       }
     } catch {
-      setError(t("auth.failure.unknownBody"))
+      setError("auth.failure.unknownBody")
     } finally {
       setBusy(null)
     }
@@ -71,7 +72,7 @@ function ConfirmEmail({
       intro={t("auth.checkEmailBody", { email })}
     >
       {resent ? <Alert tone="success" title={t("auth.emailSent")} /> : null}
-      {error ? <Alert tone="error" title={error} /> : null}
+      {error ? <Alert tone="error" title={t(error)} /> : null}
       <Field
         ref={field}
         label={t("auth.code")}

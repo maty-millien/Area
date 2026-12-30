@@ -85,8 +85,8 @@ export function AuthScreen({
                 </Text>
               </View>
               {failure && !failure.field ? (
-                <Alert tone="error" title={failure.title}>
-                  {failure.body}
+                <Alert tone="error" title={t(failure.title)}>
+                  {failure.body ? t(failure.body) : null}
                 </Alert>
               ) : null}
               {children}
@@ -144,10 +144,10 @@ export const useAuthForm = (initial: Failure | null = null) => {
         else inputs.delete(name)
       },
     fieldError: (field: FieldName) =>
-      failure?.field === field ? failure.title : undefined,
+      failure?.field === field ? t(failure.title) : undefined,
     missing: (values: [FieldName, string][]) => {
       const field = values.find(([, value]) => !value)?.[0]
-      if (field) setFailure({ field, title: t(`auth.missing.${field}`) })
+      if (field) setFailure({ field, title: `auth.missing.${field}` })
       return Boolean(field)
     }
   }

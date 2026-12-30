@@ -119,7 +119,7 @@
       "googleFailed": "La connexion Google a échoué",
       "googleNotLinkedBody": "Cet e-mail a un compte qui n'est pas encore confirmé. Confirmez-le, puis réessayez.",
       "unknown": "Un problème est survenu",
-      "unknownBody": "Le serveur n'a pas répondu. Réessayez dans un instant."
+      "unknownBody": "La demande n'a pas abouti. Réessayez dans un instant."
     },
     "server": "Serveur : {{address}}",
     "changeServer": "Changer",

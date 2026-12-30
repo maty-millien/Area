@@ -119,7 +119,7 @@
       "googleFailed": "Google sign-in failed",
       "googleNotLinkedBody": "This email has an account that isn't confirmed yet. Confirm it, then try again.",
       "unknown": "Something went wrong",
-      "unknownBody": "The server didn't answer. Try again in a moment."
+      "unknownBody": "The request didn't go through. Try again in a moment."
     },
     "server": "Server: {{address}}",
     "changeServer": "Change",

@@ -1,33 +1,40 @@
-import { useTranslation } from "react-i18next"
+import type { ParseKeys } from "i18next"
 
 export type Failure = {
   field?: "name" | "email" | "password"
-  title: string
-  body?: string
+  title: ParseKeys
+  body?: ParseKeys
 }
 
-export const useDescribeFailure = () => {
-  const { t } = useTranslation()
-  const failures: Record<string, Failure> = {
-    INVALID_EMAIL: { field: "email", title: t("auth.failure.invalidEmail") },
-    PASSWORD_TOO_SHORT: {
-      field: "password",
-      title: t("auth.failure.passwordTooShort")
-    },
-    PASSWORD_TOO_LONG: {
-      field: "password",
-      title: t("auth.failure.passwordTooLong")
-    },
-    INVALID_EMAIL_OR_PASSWORD: { title: t("auth.failure.wrongCredentials") },
-    PROVIDER_NOT_FOUND: { title: t("auth.failure.googleMissing") },
-    account_not_linked: {
-      title: t("auth.failure.googleFailed"),
-      body: t("auth.failure.googleNotLinkedBody")
-    }
-  }
-  return (error: { code?: string; message?: string }): Failure =>
-    failures[error.code ?? ""] ?? {
-      title: t("auth.failure.unknown"),
-      body: error.message ?? t("auth.failure.unknownBody")
-    }
+const invalidEmail: Failure = {
+  field: "email",
+  title: "auth.failure.invalidEmail"
 }
+
+const failures: Record<string, Failure> = {
+  INVALID_EMAIL: invalidEmail,
+  VALIDATION_ERROR: invalidEmail,
+  PASSWORD_TOO_SHORT: {
+    field: "password",
+    title: "auth.failure.passwordTooShort"
+  },
+  PASSWORD_TOO_LONG: {
+    field: "password",
+    title: "auth.failure.passwordTooLong"
+  },
+  INVALID_EMAIL_OR_PASSWORD: { title: "auth.failure.wrongCredentials" },
+  PROVIDER_NOT_FOUND: { title: "auth.failure.googleMissing" },
+  account_not_linked: {
+    title: "auth.failure.googleFailed",
+    body: "auth.failure.googleNotLinkedBody"
+  }
+}
+
+export const describeFailure = (
+  { code, status }: { code?: string; status?: number },
+  body: ParseKeys = "auth.failure.unknownBody"
+): Failure =>
+  failures[code ?? ""] ??
+  (status === 429
+    ? { title: "auth.slowDown" }
+    : { title: "auth.failure.unknown", body })
