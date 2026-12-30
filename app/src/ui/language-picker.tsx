@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { changeLanguage } from "@/src/i18n"
-import { isLanguage, languages } from "@/src/i18n/languages"
+import { languages, pickLanguage } from "@/src/i18n/languages"
 import { Segmented } from "@/src/ui/segmented"
 
 export function LanguagePicker() {
@@ -9,7 +9,7 @@ export function LanguagePicker() {
   return (
     <Segmented
       label={t("settings.language")}
-      value={isLanguage(i18n.language) ? i18n.language : "en"}
+      value={pickLanguage([i18n.language])}
       options={languages.map(language => ({
         value: language,
         label: t(`languages.${language}`),
