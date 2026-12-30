@@ -61,6 +61,26 @@ describe("server startup configuration", () => {
     )
   })
 
+  it("rejects a public address that would break the OAuth callbacks", () => {
+    for (const address of [
+      "https://area.example/",
+      "https://area.example/app",
+      "https://user:password@area.example"
+    ])
+      expect(() =>
+        validateStartupConfig({ ...localEnv, BETTER_AUTH_URL: address })
+      ).toThrow("BETTER_AUTH_URL")
+  })
+
+  it("rejects a short session secret", () => {
+    expect(() =>
+      validateStartupConfig({
+        ...localEnv,
+        BETTER_AUTH_SECRET: "x".repeat(31)
+      })
+    ).toThrow("BETTER_AUTH_SECRET")
+  })
+
   it("rejects incomplete provider settings without printing supplied values", () => {
     const sentinel = "synthetic-value-to-keep-out-of-errors"
     const validate = () =>

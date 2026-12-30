@@ -21,9 +21,13 @@ export const validateStartupConfig = (env: NodeJS.ProcessEnv) => {
     authUrl.username ||
     authUrl.password ||
     authUrl.search ||
-    authUrl.hash
+    authUrl.hash ||
+    authUrl.pathname !== "/" ||
+    env.BETTER_AUTH_URL?.endsWith("/")
   )
-    problems.push("BETTER_AUTH_URL must be the public HTTP or HTTPS base URL")
+    problems.push(
+      "BETTER_AUTH_URL must be the public HTTP or HTTPS address, without a path or a final slash"
+    )
 
   if ((env.BETTER_AUTH_SECRET?.trim().length ?? 0) < 32)
     problems.push("BETTER_AUTH_SECRET must be at least 32 characters")

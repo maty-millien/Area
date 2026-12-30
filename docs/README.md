@@ -49,22 +49,22 @@ The APK embeds `http://localhost:8080`: run `adb reverse tcp:8080 tcp:8080` on a
 
 The server address can be changed in the app, so the APK accepts plain `http://` servers, which Android blocks by default. We can't limit this to some addresses, because the user picks them. The accepted cost: on an `http://` address, the password and the session travel unencrypted, so keep it for a local network. A domain name typed without a scheme uses `https://`; only `localhost` and IP addresses get `http://`.
 
-Copy the example with the command above to generate the four required Compose secrets. Leave the optional entries empty to use the local defaults. Set all entries for a provider together when enabling it.
+Copy the example with the command above to generate the four required Compose secrets. Leave the optional entries empty to use the local defaults. Set all entries for a provider together when enabling it: with only some of them, the server refuses to start and names the missing ones.
 
-| Variable ([`.env.example`](../.env.example))                      | Description                                                                                                      |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password                                                                                    |
-| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`)                                 |
-| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                                                        |
-| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32`                                 |
-| `BREVO_API_KEY`, `BREVO_EMAIL_SENDER`                             | Optional pair for sending account confirmation emails. See [Confirmation emails](#confirmation-emails).          |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google                                     |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                                                        |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                                                  |
-| `EXPO_PUBLIC_API_URL`, optional                                   | Override the API address for local Expo development. The Docker builds configure their own address.              |
-| `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback; `http://localhost:8081` by default       |
-| `AREA_DOMAIN`, optional                                           | Hostname served by Caddy. When empty, Caddy serves local HTTP.                                                   |
-| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default |
+| Variable ([`.env.example`](../.env.example))                      | Description                                                                                                                       |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`                                               | PostgreSQL superuser password                                                                                                     |
+| `AREA_DB_PASSWORD`                                                | Password of the `area` user the API connects with (letters, digits, `-` and `_`)                                                  |
+| `BETTER_AUTH_SECRET`                                              | Signs the session cookies, from `openssl rand -base64 32`                                                                         |
+| `CONNECTIONS_KEY`                                                 | Encrypts the stored service tokens (AES-256-GCM), from `openssl rand -base64 32`                                                  |
+| `BREVO_API_KEY`, `BREVO_EMAIL_SENDER`                             | Optional pair for sending account confirmation emails. See [Confirmation emails](#confirmation-emails).                           |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                        | Google OAuth client for sign-in, Gmail and Calendar, empty to disable Google                                                      |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                        | GitHub OAuth app, empty to disable GitHub                                                                                         |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN` | Discord application and its bot token, empty to disable Discord                                                                   |
+| `EXPO_PUBLIC_API_URL`, optional                                   | Override the API address for local Expo development. The Docker builds configure their own address.                               |
+| `BETTER_AUTH_URL`, optional                                       | Public address of the web client and API, base of every OAuth callback, without a final slash; `http://localhost:8081` by default |
+| `AREA_DOMAIN`, optional                                           | Hostname served by Caddy. When empty, Caddy serves local HTTP.                                                                    |
+| `AREA_API_PORT`, `AREA_WEB_PORT`, `AREA_WEB_HTTPS_PORT`, optional | Host ports of the API (localhost only) and of the web client over HTTP and HTTPS; 8080, 8081 and 8443 by default                  |
 
 Compose constructs `DATABASE_URL` from `AREA_DB_PASSWORD`. The [Azure workflow](../.github/workflows/deploy.yml) supplies the four required values from GitHub Actions secrets, sets the public HTTPS address from `AZURE_HOST`, and maps `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` to the server's `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
@@ -72,7 +72,7 @@ Compose constructs `DATABASE_URL` from `AREA_DB_PASSWORD`. The [Azure workflow](
 
 AREA sends a 6-digit code at registration and when an unconfirmed user signs in with the right password. The code expires after 5 minutes or 3 failed attempts. Requesting another code replaces it. Entering it confirms the account and starts a session.
 
-If both settings below are missing, the server prints the code in its logs. Restrict log access and configure email before inviting users. If only one setting is supplied, sending fails.
+If both settings below are missing, the server prints the code in its logs. Restrict log access and configure email before inviting users. If only one setting is supplied, the server refuses to start.
 
 1. Create a [Brevo account](https://www.brevo.com/), then register and verify a sender address in the Senders settings. Authenticate a domain you control if available. Brevo can temporarily rewrite unverified sending domains to its own domain.
 2. Create an API key in the SMTP & API settings, and enable transactional email sending if required by the account.
