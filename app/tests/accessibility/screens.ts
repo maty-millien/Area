@@ -1,41 +1,6 @@
-import { AxeBuilder } from "@axe-core/playwright"
 import { expect, type Locator, type Page, test } from "@playwright/test"
 
-const tags = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21a",
-  "wcag21aa",
-  "wcag22a",
-  "wcag22aa",
-  "best-practice"
-]
-
-const falsePositive = (rule: string, html: string) =>
-  rule === "label-content-name-mismatch" && html.startsWith('<a href="/inbox"')
-
-const scan = async (page: Page, title: string) => {
-  await expect(
-    page.getByRole("heading", { level: 1, name: title })
-  ).toBeVisible()
-  await expect(page.getByText("Loading", { exact: false })).toHaveCount(0)
-  const { violations, incomplete } = await new AxeBuilder({ page })
-    .withTags(tags)
-    .analyze()
-  const prohibited = incomplete.filter(
-    ({ id }) => id === "aria-prohibited-attr"
-  )
-  const found = [...violations, ...prohibited].flatMap(
-    ({ id, impact, help, nodes }) =>
-      nodes
-        .filter(node => !falsePositive(id, node.html))
-        .map(
-          node =>
-            `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
-        )
-  )
-  expect(found, title).toEqual([])
-}
+import { scan } from "@/tests/accessibility/scan"
 
 const openWorkflow = async (page: Page, name: string) => {
   await page.goto("/")
@@ -485,6 +450,12 @@ test.describe("signed in", () => {
         button(page, /^If yes · step 1.*Create an issue/)
       ).toBeFocused()
       await expect(live).toHaveText("If yes · step 1 removed")
+    })
+
+    test("a template under the mouse", async ({ page }) => {
+      await page.goto("/workflows/new")
+      await button(page, /^Morning frost alert/).hover()
+      await scan(page, "New workflow")
     })
 
     test("a template form gives the focus back to its card", async ({

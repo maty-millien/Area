@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
 export default defineConfig({
-  testMatch: "screens.ts",
+  testMatch: ["screens.ts", "languages.ts"],
   reporter: "list",
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: process.env.ACCESSIBILITY_WEB_URL, locale: "en-US" },
