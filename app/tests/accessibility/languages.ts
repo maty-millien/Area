@@ -121,7 +121,7 @@ test("the main flow has no text left in the other language", async ({
     followMainFlow(browser, "fr")
   ])
   const shared = english.filter(text => french.includes(text))
-  expect(shared.filter(text => !sameInBoth.has(text))).toEqual([])
+  expect(new Set(shared)).toEqual(sameInBoth)
 })
 
 test("an error follows the language chosen after it", async ({ page }) => {
