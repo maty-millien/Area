@@ -10,17 +10,15 @@ import { useAuth, useServer, useSession } from "@/src/api/server"
 import { readConnectionOutcome } from "@/src/features/settings/connections"
 import { SettingsCard, SettingsSection } from "@/src/features/settings/section"
 import { ServiceConnections } from "@/src/features/settings/service-connections"
-import { changeLanguage } from "@/src/i18n"
-import { isLanguage, languages } from "@/src/i18n/languages"
 import { font, ui, useColors } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
+import { LanguagePicker } from "@/src/ui/language-picker"
 import { PageHeader } from "@/src/ui/page-header"
 import { Screen } from "@/src/ui/screen"
-import { Segmented } from "@/src/ui/segmented"
 
 export default function Settings() {
   const colors = useColors()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const { address } = useServer()
   const auth = useAuth()
@@ -28,7 +26,6 @@ export default function Settings() {
   const params = useLocalSearchParams<{ connected?: string; error?: string }>()
   const [outcome] = useState(() => readConnectionOutcome(params))
   const returned = Boolean(params.connected ?? params.error)
-  const current = isLanguage(i18n.language) ? i18n.language : "en"
   const name = session?.user.name ?? ""
   const email = session?.user.email ?? ""
   const initial = (name || email).trim().charAt(0).toUpperCase()
@@ -48,15 +45,7 @@ export default function Settings() {
             <Text style={[ui.body, styles.grow, { color: colors.muted }]}>
               {t("settings.languageHint")}
             </Text>
-            <Segmented
-              label={t("settings.language")}
-              value={current}
-              options={languages.map(language => ({
-                value: language,
-                label: t(`languages.${language}`)
-              }))}
-              onChange={language => void changeLanguage(language)}
-            />
+            <LanguagePicker />
           </View>
         </SettingsCard>
       </SettingsSection>
