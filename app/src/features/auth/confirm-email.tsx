@@ -59,8 +59,6 @@ function ConfirmEmail({
         setOtp("")
         setResent(true)
       }
-    } catch {
-      setError("auth.failure.unknownBody")
     } finally {
       setBusy(null)
     }

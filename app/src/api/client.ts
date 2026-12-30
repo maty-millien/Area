@@ -21,9 +21,15 @@ export const defaultServerAddress =
     ? window.location.origin
     : (normalizeServerAddress(configured ?? "") ?? "http://localhost:8080")
 
+const fetchOrFail = (input: string | URL | Request, init?: RequestInit) =>
+  fetch(input instanceof URL ? input.href : input, init).catch(
+    () => new Response(null, { status: 503 })
+  )
+
 export const createClients = (address: string) => {
   const auth = createAuthClient({
     baseURL: address,
+    fetchOptions: { customFetchImpl: fetchOrFail },
     plugins: [
       emailOTPClient(),
       expoClient({
