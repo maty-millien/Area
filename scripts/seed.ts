@@ -343,7 +343,7 @@ export const seed = async () => {
       .filter(example => example.enabled)
       .flatMap(example => ids.get(example.name) ?? [])
     if (enabled.length > 0)
-      await sql`update workflows set enabled = true, baseline_pending = false where id = any(${`{${enabled.join(",")}}`}::uuid[])`
+      await sql`update workflows set enabled = true where id = any(${`{${enabled.join(",")}}`}::uuid[])`
   }
   await sql.end()
 }
