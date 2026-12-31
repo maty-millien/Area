@@ -63,14 +63,12 @@ function StatusPill({ connected }: { connected: boolean }) {
 
 function ServiceTile({
   group,
-  name,
   busy,
   disabled,
   onConnect,
   onDisconnect
 }: {
   group: Group
-  name: string
   busy: boolean
   disabled: boolean
   onConnect: () => void
@@ -78,6 +76,7 @@ function ServiceTile({
 }) {
   const colors = useColors()
   const { t } = useTranslation()
+  const { name } = group
   const connected = group.services.every(service => service.connected)
   const abouts: Record<string, string> = {
     google: t("connections.about.google"),
@@ -157,13 +156,6 @@ export function ServiceConnections({
   const serviceName = (service: ServiceConnection) =>
     t(`catalog.${service.id}.name`, { defaultValue: service.name })
 
-  const groupName = (group: Group) =>
-    group.id === "google"
-      ? t("connections.google")
-      : group.services[0]
-        ? serviceName(group.services[0])
-        : group.id
-
   const describe = (error: RequestError) =>
     error.kind === "status" && error.status === 503
       ? t("connections.notConfigured")
@@ -172,7 +164,7 @@ export function ServiceConnections({
   const connect = async (group: Group) => {
     const [service] = group.services
     if (!service) return
-    const name = groupName(group)
+    const { name } = group
     setBusy(group.id)
     setFailure(null)
     setOutcome(null)
@@ -224,22 +216,20 @@ export function ServiceConnections({
     setBusy(null)
     if (error)
       setFailure({
-        title: t("connections.disconnectFailed", { name: groupName(group) }),
+        title: t("connections.disconnectFailed", { name: group.name }),
         body: describe(error)
       })
     services.refetch()
   }
 
-  const groups = groupServices(
-    services.data?.filter(service => service.auth === "oauth2") ?? []
-  )
+  const groups = groupServices(services.data ?? [])
   const builtIn = services.data?.filter(service => service.auth === "none")
 
   const nameOf = (id: string) => {
     const group = groups.find(candidate =>
       candidate.services.some(service => service.id === id)
     )
-    return group ? groupName(group) : id
+    return group?.name ?? id
   }
 
   return (
@@ -275,7 +265,6 @@ export function ServiceConnections({
             <ServiceTile
               key={group.id}
               group={group}
-              name={groupName(group)}
               busy={busy === group.id}
               disabled={busy !== null}
               onConnect={() => void connect(group)}
