@@ -10,7 +10,7 @@ import {
 
 import { ui, useColors, useKeyboardFocus } from "@/src/lib/theme"
 
-type Option<T extends string> = { value: T; label: string }
+type Option<T extends string> = { value: T; label: string; lang?: string }
 type SegmentRef = ComponentRef<typeof Pressable>
 
 const steps: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 }
@@ -18,12 +18,14 @@ const steps: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 }
 function Segment({
   ref,
   label,
+  lang,
   checked,
   onPress,
   onKeyDown
 }: {
   ref: (element: SegmentRef | null) => void
   label: string
+  lang?: string
   checked: boolean
   onPress: () => void
   onKeyDown: (event: KeyDownEvent) => void
@@ -34,6 +36,7 @@ function Segment({
     <Pressable
       ref={ref}
       role="radio"
+      {...{ lang }}
       aria-checked={checked}
       tabIndex={Platform.OS === "web" && !checked ? -1 : 0}
       onPress={onPress}
@@ -97,6 +100,7 @@ export function Segmented<T extends string>({
             refs.current[index] = element
           }}
           label={option.label}
+          lang={option.lang}
           checked={option.value === value}
           onPress={() => onChange(option.value)}
           onKeyDown={onKeyDown(index)}

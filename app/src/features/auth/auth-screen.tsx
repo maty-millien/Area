@@ -28,6 +28,7 @@ import { Alert } from "@/src/ui/alert"
 import { Button } from "@/src/ui/button"
 import { Field } from "@/src/ui/field"
 import { Heading } from "@/src/ui/heading"
+import { LanguagePicker } from "@/src/ui/language-picker"
 
 export function AuthScreen({
   title,
@@ -76,6 +77,9 @@ export function AuthScreen({
         <View role="main" style={[styles.layout, wide && styles.wide]}>
           {wide ? <AuthShowcase /> : null}
           <View style={styles.column}>
+            <View style={styles.language}>
+              <LanguagePicker />
+            </View>
             <View style={[styles.card, { backgroundColor: colors.surface }]}>
               <View style={styles.heading}>
                 <Image source={logo} style={styles.logo} alt="" />
@@ -85,8 +89,8 @@ export function AuthScreen({
                 </Text>
               </View>
               {failure && !failure.field ? (
-                <Alert tone="error" title={failure.title}>
-                  {failure.body}
+                <Alert tone="error" title={t(failure.title)}>
+                  {failure.body ? t(failure.body) : null}
                 </Alert>
               ) : null}
               {children}
@@ -144,10 +148,10 @@ export const useAuthForm = (initial: Failure | null = null) => {
         else inputs.delete(name)
       },
     fieldError: (field: FieldName) =>
-      failure?.field === field ? failure.title : undefined,
+      failure?.field === field ? t(failure.title) : undefined,
     missing: (values: [FieldName, string][]) => {
       const field = values.find(([, value]) => !value)?.[0]
-      if (field) setFailure({ field, title: t(`auth.missing.${field}`) })
+      if (field) setFailure({ field, title: `auth.missing.${field}` })
       return Boolean(field)
     }
   }
@@ -239,6 +243,7 @@ const styles = StyleSheet.create({
     gap: 64
   },
   column: { width: "100%", maxWidth: 420, gap: 20 },
+  language: { flexDirection: "row", justifyContent: "center" },
   center: { textAlign: "center" },
   heading: { gap: 8, alignItems: "center", marginBottom: 6 },
   logo: {

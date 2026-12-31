@@ -246,7 +246,13 @@ function Card({
           <Text
             style={[
               ui.hint,
-              { color: footer.ok ? colors.successFg : colors.muted }
+              {
+                color: !footer.ok
+                  ? colors.muted
+                  : hovered
+                    ? colors.text
+                    : colors.successFg
+              }
             ]}
           >
             {footer.label}

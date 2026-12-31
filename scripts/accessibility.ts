@@ -10,7 +10,9 @@ const api = "http://localhost:8090"
 const webPort = 8091
 
 const database = await temporaryDatabase()
-const dist = await mkdtemp(join(tmpdir(), "area-accessibility-"))
+const directory = await mkdtemp(join(tmpdir(), "area-accessibility-"))
+const dist = join(directory, "web")
+const serverLog = join(directory, "server.log")
 const secret = Buffer.alloc(32, 7).toString("base64")
 Object.assign(process.env, {
   DATABASE_URL: database.url,
@@ -23,15 +25,20 @@ Object.assign(process.env, {
   EXPO_PUBLIC_API_URL: api,
   ACCESSIBILITY_WEB_URL: `http://localhost:${webPort}`,
   ACCESSIBILITY_EMAIL: demo.email,
-  ACCESSIBILITY_PASSWORD: demo.password
+  ACCESSIBILITY_PASSWORD: demo.password,
+  ACCESSIBILITY_SERVER_LOG: serverLog
 })
 
-const start = (command: string[], cwd: string) =>
+const start = (
+  command: string[],
+  cwd: string,
+  stdout: "inherit" | Bun.BunFile = "inherit"
+) =>
   Bun.spawn(command, {
     cwd,
     env: process.env,
     stdin: "inherit",
-    stdout: "inherit",
+    stdout,
     stderr: "inherit"
   })
 
@@ -79,7 +86,11 @@ const main = async (server: Bun.Subprocess) => {
   return code
 }
 
-const server = start(["bun", "src/index.ts"], `${root}/server`)
+const server = start(
+  ["bun", "src/index.ts"],
+  `${root}/server`,
+  Bun.file(serverLog)
+)
 const code = await main(server).catch((error: unknown) => {
   console.error(error)
   return 1
@@ -87,5 +98,5 @@ const code = await main(server).catch((error: unknown) => {
 server.kill()
 await server.exited
 database.remove()
-await rm(dist, { recursive: true, force: true })
+await rm(directory, { recursive: true, force: true })
 process.exit(code)

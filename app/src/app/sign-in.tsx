@@ -8,15 +8,14 @@ import {
   useAuthForm
 } from "@/src/features/auth/auth-screen"
 import { useEmailConfirmation } from "@/src/features/auth/confirm-email"
-import { useDescribeFailure } from "@/src/features/auth/failures"
+import { describeFailure } from "@/src/features/auth/failures"
 
 export default function SignIn() {
   const { t } = useTranslation()
   const auth = useAuth()
-  const describe = useDescribeFailure()
   const { error } = useLocalSearchParams<{ error?: string }>()
   const form = useAuthForm(
-    error ? describe({ code: error, message: t("auth.googleCancelled") }) : null
+    error ? describeFailure({ code: error }, "auth.googleCancelled") : null
   )
   const { email, password, failure } = form
   const confirmation = useEmailConfirmation()
@@ -37,7 +36,7 @@ export default function SignIn() {
       confirmation.confirm(email)
       return
     }
-    form.setFailure(result.error && describe(result.error))
+    form.setFailure(result.error && describeFailure(result.error))
   }
 
   if (confirmation.screen) return confirmation.screen

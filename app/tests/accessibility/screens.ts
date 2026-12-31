@@ -1,41 +1,6 @@
-import { AxeBuilder } from "@axe-core/playwright"
 import { expect, type Locator, type Page, test } from "@playwright/test"
 
-const tags = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21a",
-  "wcag21aa",
-  "wcag22a",
-  "wcag22aa",
-  "best-practice"
-]
-
-const falsePositive = (rule: string, html: string) =>
-  rule === "label-content-name-mismatch" && html.startsWith('<a href="/inbox"')
-
-const scan = async (page: Page, title: string) => {
-  await expect(
-    page.getByRole("heading", { level: 1, name: title })
-  ).toBeVisible()
-  await expect(page.getByText("Loading", { exact: false })).toHaveCount(0)
-  const { violations, incomplete } = await new AxeBuilder({ page })
-    .withTags(tags)
-    .analyze()
-  const prohibited = incomplete.filter(
-    ({ id }) => id === "aria-prohibited-attr"
-  )
-  const found = [...violations, ...prohibited].flatMap(
-    ({ id, impact, help, nodes }) =>
-      nodes
-        .filter(node => !falsePositive(id, node.html))
-        .map(
-          node =>
-            `${id} (${impact}): ${help}\n${node.html}\n${node.failureSummary}`
-        )
-  )
-  expect(found, title).toEqual([])
-}
+import { scan } from "@/tests/accessibility/scan"
 
 const openWorkflow = async (page: Page, name: string) => {
   await page.goto("/")
@@ -287,6 +252,39 @@ test("sign in refused", async ({ page }) => {
   await scan(page, "Welcome back")
 })
 
+for (const { screen, path, submit } of [
+  { screen: "sign in", path: "/sign-in", submit: "Sign in" },
+  { screen: "sign up", path: "/sign-up", submit: "Create account" },
+  { screen: "Google", path: "/sign-in", submit: "Continue with Google" }
+])
+  test(`${screen} without a network says so and can be retried`, async ({
+    page
+  }) => {
+    await page.goto(path)
+    await page.route("**/api/auth/**", route => route.abort())
+    if (path === "/sign-up") await page.getByLabel("Name").fill("Ada")
+    await page.getByLabel("Email").fill("ada@area.example")
+    await page.getByLabel("Password").fill("a-long-enough-password")
+    const send = page.getByRole("button", { name: submit, exact: true })
+    await send.click()
+    await expect(page.getByRole("alert")).toContainText(
+      "The request didn't go through"
+    )
+    await expect(send).toBeEnabled()
+  })
+
+test("a confirmation code without a network says so", async ({ page }) => {
+  await signUpNewAccount(page)
+  await page.getByLabel("6-digit code").fill("000000")
+  await page.route("**/api/auth/**", route => route.abort())
+  const send = page.getByRole("button", { name: "Confirm my account" })
+  await send.click()
+  await expect(page.getByRole("alert")).toContainText(
+    "The request didn't go through"
+  )
+  await expect(send).toBeEnabled()
+})
+
 test("confirm email", async ({ page }) => {
   await signUpNewAccount(page)
   await scan(page, "Confirm your email")
@@ -485,6 +483,12 @@ test.describe("signed in", () => {
         button(page, /^If yes · step 1.*Create an issue/)
       ).toBeFocused()
       await expect(live).toHaveText("If yes · step 1 removed")
+    })
+
+    test("a template under the mouse", async ({ page }) => {
+      await page.goto("/workflows/new")
+      await button(page, /^Morning frost alert/).hover()
+      await scan(page, "New workflow")
     })
 
     test("a template form gives the focus back to its card", async ({

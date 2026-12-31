@@ -8,13 +8,12 @@ import {
   useAuthForm
 } from "@/src/features/auth/auth-screen"
 import { useEmailConfirmation } from "@/src/features/auth/confirm-email"
-import { useDescribeFailure } from "@/src/features/auth/failures"
+import { describeFailure } from "@/src/features/auth/failures"
 import { Field } from "@/src/ui/field"
 
 export default function SignUp() {
   const { t } = useTranslation()
   const auth = useAuth()
-  const describe = useDescribeFailure()
   const form = useAuthForm()
   const { email, password, failure } = form
   const [name, setName] = useState("")
@@ -36,7 +35,7 @@ export default function SignUp() {
       password
     })
     form.setBusy(false)
-    form.setFailure(error && describe(error))
+    form.setFailure(error && describeFailure(error))
     if (!error) confirmation.confirm(email)
   }
 
