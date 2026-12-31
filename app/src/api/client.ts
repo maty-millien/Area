@@ -7,6 +7,7 @@ import { Platform } from "react-native"
 import type { App } from "server"
 
 import {
+  htmlAsNotFound,
   normalizeServerAddress,
   storagePrefixFor
 } from "@/src/api/server-address"
@@ -21,10 +22,11 @@ export const defaultServerAddress =
     ? window.location.origin
     : (normalizeServerAddress(configured ?? "") ?? "http://localhost:8080")
 
+const fetchApi = async (input: string | URL | Request, init?: RequestInit) =>
+  htmlAsNotFound(await fetch(input instanceof URL ? input.href : input, init))
+
 const fetchOrFail = (input: string | URL | Request, init?: RequestInit) =>
-  fetch(input instanceof URL ? input.href : input, init).catch(
-    () => new Response(null, { status: 503 })
-  )
+  fetchApi(input, init).catch(() => new Response(null, { status: 503 }))
 
 export const createClients = (address: string) => {
   const auth = createAuthClient({
@@ -39,6 +41,7 @@ export const createClients = (address: string) => {
     ]
   })
   const api = treaty<App>(address, {
+    fetcher: Object.assign(fetchApi, { preconnect: fetch.preconnect }),
     fetch: { credentials: isWeb ? "include" : "omit" },
     headers: async () => (isWeb ? {} : { cookie: await auth.getCookie() })
   })
