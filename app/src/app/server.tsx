@@ -5,7 +5,7 @@ import { StyleSheet, Text, type TextInput, View } from "react-native"
 
 import { createClients } from "@/src/api/client"
 import { useServer } from "@/src/api/server"
-import { normalizeServerAddress } from "@/src/api/server-address"
+import { isAreaAnswer, normalizeServerAddress } from "@/src/api/server-address"
 import { type RequestError, toRequestError } from "@/src/api/types"
 import { ui, useColors } from "@/src/lib/theme"
 import { Button } from "@/src/ui/button"
@@ -19,24 +19,38 @@ export default function Server() {
   const { t } = useTranslation()
   const server = useServer()
   const [input, setInput] = useState(server.address)
-  const [invalid, setInvalid] = useState(false)
+  const [problem, setProblem] = useState<"invalid" | "notArea" | null>(null)
   const [failure, setFailure] = useState<RequestError | null>(null)
   const [testing, setTesting] = useState(false)
   const field = useRef<ComponentRef<typeof TextInput>>(null)
 
+  const refuse = (reason: "invalid" | "notArea") => {
+    setProblem(reason)
+    field.current?.focus()
+  }
+
   const save = async () => {
     setFailure(null)
+    setProblem(null)
     const address = normalizeServerAddress(input)
-    setInvalid(address === null)
     if (address === null) {
-      field.current?.focus()
+      refuse("invalid")
       return
     }
     setTesting(true)
-    const { error } = await createClients(address).api["about.json"].get()
+    const { data, error } = await createClients(address)
+      .api["about.json"].get()
+      .catch(() => ({ data: null, error: null }))
     setTesting(false)
-    if (error) {
-      setFailure(toRequestError(error))
+    const requestError = error ? toRequestError(error) : null
+    const missing =
+      requestError?.kind === "status" && requestError.status === 404
+    if (missing || (!requestError && !isAreaAnswer(data))) {
+      refuse("notArea")
+      return
+    }
+    if (requestError) {
+      setFailure(requestError)
       return
     }
     await server.setAddress(address)
@@ -53,7 +67,7 @@ export default function Server() {
           label={t("server.label")}
           value={input}
           onChangeText={setInput}
-          error={invalid ? t("server.invalid") : undefined}
+          error={problem ? t(`server.${problem}`) : undefined}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="url"

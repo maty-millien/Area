@@ -141,6 +141,7 @@
     "current": "Current server: {{address}}",
     "save": "Test and save",
     "invalid": "Enter an http or https address, such as https://area.example.com.",
+    "notArea": "No AREA server answers at this address. Check it, including the port.",
     "intro": "The AREA server this app talks to."
   },
   "workflows": {

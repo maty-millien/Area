@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test"
 
 import {
+  htmlAsNotFound,
+  isAreaAnswer,
   normalizeServerAddress,
   storagePrefixFor
 } from "@/src/api/server-address"
@@ -76,5 +78,40 @@ describe("normalizeServerAddress", () => {
     "http://exa mple.com"
   ])("rejects %p", input => {
     expect(normalizeServerAddress(input)).toBeNull()
+  })
+})
+
+describe("isAreaAnswer", () => {
+  test("accepts the catalogue of an AREA server", () => {
+    expect(
+      isAreaAnswer({ schemaVersion: 1, server: { services: [] } })
+    ).toBeTrue()
+  })
+
+  test.each([
+    ["an HTML page", "<!doctype html><html></html>"],
+    ["an empty answer", null],
+    ["another JSON", { name: "other" }],
+    ["a missing version", { server: { services: [] } }],
+    ["a missing server", { schemaVersion: 1, server: null }],
+    ["missing services", { schemaVersion: 1, server: {} }]
+  ])("refuses %s", (_, answer) => {
+    expect(isAreaAnswer(answer)).toBeFalse()
+  })
+})
+
+describe("htmlAsNotFound", () => {
+  const html = { "content-type": "text/html; charset=utf-8" }
+
+  test("turns a page served for any path into a 404", () => {
+    const page = new Response("<!doctype html>", { headers: html })
+    expect(htmlAsNotFound(page).status).toBe(404)
+  })
+
+  test("keeps JSON answers and the status of an HTML error", () => {
+    const json = Response.json(null)
+    const badGateway = new Response("", { status: 502, headers: html })
+    expect(htmlAsNotFound(json)).toBe(json)
+    expect(htmlAsNotFound(badGateway)).toBe(badGateway)
   })
 })

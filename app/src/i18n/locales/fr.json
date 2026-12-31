@@ -141,6 +141,7 @@
     "current": "Serveur actuel : {{address}}",
     "save": "Tester et enregistrer",
     "invalid": "Saisissez une adresse http ou https, comme https://area.example.com.",
+    "notArea": "Aucun serveur AREA ne répond à cette adresse. Vérifiez-la, port compris.",
     "intro": "Le serveur AREA auquel cette application se connecte."
   },
   "workflows": {

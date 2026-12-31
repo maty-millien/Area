@@ -21,3 +21,17 @@ export const normalizeServerAddress = (input: string): string | null => {
 
 export const storagePrefixFor = (address: string) =>
   `area_${address.replace(/^https:\/\//, "").replace(/[^A-Za-z0-9.-]/g, "_")}`
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null
+
+export const isAreaAnswer = (answer: unknown) =>
+  isObject(answer) &&
+  typeof answer.schemaVersion === "number" &&
+  isObject(answer.server) &&
+  Array.isArray(answer.server.services)
+
+export const htmlAsNotFound = (response: Response) =>
+  response.ok && response.headers.get("content-type")?.startsWith("text/html")
+    ? new Response(null, { status: 404 })
+    : response
