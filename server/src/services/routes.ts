@@ -1,6 +1,6 @@
 import { ErrorBody, signedIn } from "@server/src/auth"
 import { authorizeUrl, encodeState } from "@server/src/connections/oauth"
-import { providers } from "@server/src/connections/providers"
+import { ProviderId, providers } from "@server/src/connections/providers"
 import {
   connectedProviders,
   removeConnection
@@ -12,6 +12,7 @@ const Service = t.Object({
   id: t.String(),
   name: t.String(),
   auth: t.Union([t.Literal("oauth2"), t.Literal("none")]),
+  provider: t.Optional(t.Object({ id: ProviderId, name: t.String() })),
   connected: t.Boolean()
 })
 
@@ -41,6 +42,13 @@ export const services = new Elysia({ prefix: "/services" })
         id: service.id,
         name: service.name,
         auth: service.auth,
+        provider:
+          service.auth === "oauth2"
+            ? {
+                id: service.provider,
+                name: providers[service.provider].name
+              }
+            : undefined,
         connected: service.auth === "none" || connected.has(service.provider)
       }))
     },
@@ -49,7 +57,9 @@ export const services = new Elysia({ prefix: "/services" })
       response: { 200: t.Array(Service), 401: ErrorBody },
       detail: {
         tags: ["Services"],
-        summary: "Services and their connection state"
+        summary: "Services and their connection state",
+        description:
+          "Services with the same provider share one connection. Only services with auth oauth2 have a provider."
       }
     }
   )

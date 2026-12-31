@@ -40,22 +40,20 @@ export const readConnectionOutcomeFromUrl = (url: string) => {
   return readConnectionOutcome(params)
 }
 
-const providers: Record<string, string> = {
-  gmail: "google",
-  gcalendar: "google"
-}
+type Provider = { id: string; name: string }
 
-export type ServiceGroup<T> = { id: string; services: T[] }
+export type ServiceGroup<T> = Provider & { services: T[] }
 
-export const groupServices = <T extends { id: string }>(
+export const groupServices = <T extends { provider?: Provider }>(
   services: readonly T[]
 ) => {
   const groups: ServiceGroup<T>[] = []
   for (const service of services) {
-    const id = providers[service.id] ?? service.id
-    const group = groups.find(candidate => candidate.id === id)
+    const { provider } = service
+    if (!provider) continue
+    const group = groups.find(({ id }) => id === provider.id)
     if (group) group.services.push(service)
-    else groups.push({ id, services: [service] })
+    else groups.push({ ...provider, services: [service] })
   }
   return groups
 }

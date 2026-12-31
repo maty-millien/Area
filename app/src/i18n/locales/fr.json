@@ -267,7 +267,6 @@
     "connectFailed": "Impossible de connecter {{name}}",
     "disconnectFailed": "{{name}} n'a pas été déconnecté",
     "notConfigured": "Ce service n'est pas configuré sur ce serveur.",
-    "google": "Google",
     "about": {
       "google": "Lire et envoyer des mails Gmail, et ajouter des événements à Google Agenda. Une seule connexion pour les deux.",
       "github": "Réagir aux échecs de CI et ouvrir des issues dans vos dépôts.",

@@ -60,18 +60,26 @@ describe("readConnectionOutcomeFromUrl", () => {
 })
 
 describe("groupServices", () => {
-  test("puts Gmail and Google Calendar under one Google group", () => {
+  const google = { id: "google", name: "Google" }
+  const acme = { id: "acme", name: "Acme" }
+
+  test("groups by the provider the server gives, and leaves out the services without one", () => {
     expect(
       groupServices([
-        { id: "gmail" },
-        { id: "github" },
-        { id: "gcalendar" },
-        { id: "discord" }
-      ]).map(group => [group.id, group.services.map(service => service.id)])
+        { id: "gmail", provider: google },
+        { id: "timer" },
+        { id: "acme_mail", provider: acme },
+        { id: "gcalendar", provider: google },
+        { id: "google_new", provider: google },
+        { id: "acme_files", provider: acme }
+      ]).map(({ id, name, services }) => [
+        id,
+        name,
+        services.map(service => service.id)
+      ])
     ).toEqual([
-      ["google", ["gmail", "gcalendar"]],
-      ["github", ["github"]],
-      ["discord", ["discord"]]
+      ["google", "Google", ["gmail", "gcalendar", "google_new"]],
+      ["acme", "Acme", ["acme_mail", "acme_files"]]
     ])
   })
 })

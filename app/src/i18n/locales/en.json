@@ -267,7 +267,6 @@
     "connectFailed": "{{name}} couldn't be connected",
     "disconnectFailed": "{{name}} wasn't disconnected",
     "notConfigured": "This service isn't set up on this server.",
-    "google": "Google",
     "about": {
       "google": "Read and send Gmail, and add events to Google Calendar. One connection for both.",
       "github": "React to failed CI runs and open issues in your repositories.",

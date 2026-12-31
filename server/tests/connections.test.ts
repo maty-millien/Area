@@ -74,6 +74,27 @@ describe("listing services", () => {
     })
   })
 
+  it("gives the provider of each OAuth service and none to the others", async () => {
+    const response = await request("GET", "/api/services")
+    const list = Value.Parse(
+      t.Array(t.Object({ id: t.String(), provider: t.Optional(t.Unknown()) })),
+      await response.json()
+    )
+    const google = { id: "google", name: "Google" }
+    expect(
+      Object.fromEntries(list.map(({ id, provider }) => [id, provider]))
+    ).toEqual({
+      gmail: google,
+      gcalendar: google,
+      github: { id: "github", name: "GitHub" },
+      discord: { id: "discord", name: "Discord" },
+      timer: undefined,
+      ical: undefined,
+      weather: undefined,
+      inbox: undefined
+    })
+  })
+
   it("hides another user's connections", async () => {
     await saveTokens(userId, "github", { accessToken: "gho_secret" })
     const other = await signIn("other-connections@example.com")
